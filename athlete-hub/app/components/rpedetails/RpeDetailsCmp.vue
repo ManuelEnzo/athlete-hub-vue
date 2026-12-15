@@ -2,7 +2,7 @@
 import type { ApexOptions } from 'apexcharts'
 import type { Pagination, RpeHistoricalEntryDto, RpeLastSessionOverviewDto } from '../../types/api'
 import { ClientOnly } from '#components'
-import { Activity, ArrowLeft, ChevronLeft, ChevronRight, History, TrendingUp, User2 } from 'lucide-vue-next'
+import { Activity, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, History, Pencil, TrendingUp, User2, X } from 'lucide-vue-next'
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
@@ -14,6 +14,7 @@ import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 // UI
 import { Card, CardContent } from '../ui/card'
+import { Input } from '../ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 const { t } = useI18n()
@@ -69,6 +70,55 @@ async function fetchHistory(athleteId: number, page = 1) {
   }
 }
 
+// --------------------
+// DURATA SESSIONE (correzione staff)
+// --------------------
+// Stesso limite del backend (RpeProcessor.MaxDurationMinutes)
+const MAX_DURATION_MINUTES = 600
+const editingDurationId = ref<number | null>(null)
+const durationDraft = ref<string | number>('')
+const savingDuration = ref(false)
+
+// Durata usata nel carico: quella inserita, altrimenti la prevista
+function effectiveDuration(entry: RpeHistoricalEntryDto) {
+  return entry.durationMinutes ?? entry.plannedDurationMinutes ?? null
+}
+
+function startEditDuration(entry: RpeHistoricalEntryDto) {
+  editingDurationId.value = entry.id
+  durationDraft.value = effectiveDuration(entry) ?? ''
+}
+
+function cancelEditDuration() {
+  editingDurationId.value = null
+  durationDraft.value = ''
+}
+
+async function saveDuration(entry: RpeHistoricalEntryDto) {
+  const raw = String(durationDraft.value).trim()
+  const minutes = Number(raw)
+  if (raw === '' || !Number.isInteger(minutes) || minutes < 0 || minutes > MAX_DURATION_MINUTES) {
+    notifications.error(t('rpe.duration.invalid', { max: MAX_DURATION_MINUTES }))
+    return
+  }
+  savingDuration.value = true
+  try {
+    const res = await athleteApi.updateRpeDuration(entry.id, minutes)
+    // In caso di isSuccess = false il messaggio lo mostra già l'interceptor
+    if (res.data.isSuccess) {
+      entry.durationMinutes = minutes
+      cancelEditDuration()
+      notifications.success(t('rpe.duration.saved'))
+    }
+  }
+  catch {
+    notifications.error(t('rpe.duration.error'))
+  }
+  finally {
+    savingDuration.value = false
+  }
+}
+
 // --- LOGIC ---
 const focusedAthlete = computed(() =>
   athletesOverview.value.find(a => a.athleteId === focusedAthleteId.value) ?? null,
@@ -82,6 +132,7 @@ function toggleFocus(id: number) {
 function goBack() {
   focusedAthleteId.value = null
   historicalPagination.value = null
+  cancelEditDuration()
 }
 
 // --- UI HELPERS ---
@@ -446,7 +497,7 @@ onMounted(fetchOverview)
         <template v-else-if="hasHistoryItems">
           <div
             v-for="entry in historicalPagination?.items"
-            :key="entry.sessionDate + entry.sessionType"
+            :key="entry.id"
             class="rounded-xl border border-border/60 bg-card p-5 space-y-3 hover:border-border transition-colors"
           >
             <!-- Row 1: date + rpe badge -->
@@ -477,6 +528,46 @@ onMounted(fetchOverview)
               </span>
               <span v-if="entry.targetRpe" class="flex items-center gap-1">
                 Target: <strong class="text-foreground">{{ entry.targetRpe }}/10</strong>
+              </span>
+              <!-- Durata: modificabile dallo staff -->
+              <span v-if="editingDurationId === entry.id" class="flex items-center gap-1">
+                <Clock class="w-3 h-3" />
+                <Input
+                  v-model="durationDraft"
+                  type="number"
+                  min="0"
+                  :max="MAX_DURATION_MINUTES"
+                  step="1"
+                  class="h-7 w-20 text-xs"
+                  :aria-label="t('rpe.duration.label')"
+                  :disabled="savingDuration"
+                  @keydown.enter.prevent="saveDuration(entry)"
+                  @keydown.esc.prevent="cancelEditDuration"
+                />
+                <span>min</span>
+                <Button variant="ghost" size="icon" class="h-7 w-7" :title="t('rpe.duration.save')" :disabled="savingDuration" @click="saveDuration(entry)">
+                  <Check class="w-3.5 h-3.5" />
+                </Button>
+                <Button variant="ghost" size="icon" class="h-7 w-7" :title="t('rpe.duration.cancel')" :disabled="savingDuration" @click="cancelEditDuration">
+                  <X class="w-3.5 h-3.5" />
+                </Button>
+              </span>
+              <span v-else class="flex items-center gap-1">
+                <Clock class="w-3 h-3" />
+                {{ t('rpe.duration.label') }}:
+                <strong class="text-foreground">
+                  {{ effectiveDuration(entry) != null ? t('rpe.duration.minutes', { n: effectiveDuration(entry) }) : t('rpe.duration.notSet') }}
+                </strong>
+                <span v-if="entry.durationMinutes == null && entry.plannedDurationMinutes != null" class="text-muted-foreground/70">({{ t('rpe.duration.planned') }})</span>
+                <button
+                  type="button"
+                  class="ml-0.5 p-1 rounded hover:bg-muted/60 hover:text-foreground transition-colors"
+                  :title="t('rpe.duration.edit')"
+                  :aria-label="t('rpe.duration.edit')"
+                  @click="startEditDuration(entry)"
+                >
+                  <Pencil class="w-3 h-3" />
+                </button>
               </span>
               <span v-if="entry.rpeStatus" class="font-medium text-foreground/70">{{ entry.rpeStatus }}</span>
               <span v-if="entry.notes" class="italic text-muted-foreground/70">{{ entry.notes }}</span>

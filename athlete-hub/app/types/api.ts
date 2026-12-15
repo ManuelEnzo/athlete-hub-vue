@@ -323,6 +323,9 @@ export interface RpeLastSessionOverviewDto {
 }
 
 export interface RpeHistoricalEntryDto {
+  id: number
+  durationMinutes?: number | null // durata effettiva inserita; null = vale la prevista
+  plannedDurationMinutes?: number | null // durata prevista dall'evento a calendario
   sessionDate: string // ISO 8601, es. "2026-01-08T14:00:00"
   sessionType: string // es. "Allenamento", "Partita"
   rpe: number // 0–10

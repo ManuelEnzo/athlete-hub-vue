@@ -978,7 +978,19 @@
     },
     "noAthletes": "no Athletes",
     "noHistory": "no History",
-    "target": "target"
+    "target": "target",
+    "duration": {
+      "label": "Durata",
+      "minutes": "{n} min",
+      "planned": "prevista",
+      "notSet": "n/d",
+      "edit": "Modifica durata",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "invalid": "Inserisci un numero di minuti tra 0 e {max}",
+      "saved": "Durata aggiornata",
+      "error": "Errore nell'aggiornamento della durata"
+    }
   },
   "analytics": {
     "readiness_title": "Stato di Prontezza",

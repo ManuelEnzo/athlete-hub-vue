@@ -183,6 +183,10 @@ export const athleteApi = {
   resendRpeEmail: (emailId: number) =>
     api.post(`/RpeLinkQueue/resend`, { emailId }),
 
+  // Correzione della durata effettiva di una sessione RPE (staff)
+  updateRpeDuration: (rpeId: number, durationMinutes: number) =>
+    api.put<Result<boolean>>(`/RpeLinkQueue/${rpeId}/duration`, { durationMinutes }),
+
   createNewMailAsync: (data: MailRequestDto) =>
     api.post(`/Mail/create-new-mail`, data),
 

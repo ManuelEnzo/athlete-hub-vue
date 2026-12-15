@@ -998,7 +998,19 @@
     "noAthletes": "no Athletes",
     "noHistory": "no History",
     "back": "back",
-    "target": "target"
+    "target": "target",
+    "duration": {
+      "label": "Duration",
+      "minutes": "{n} min",
+      "planned": "planned",
+      "notSet": "n/a",
+      "edit": "Edit duration",
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Enter a number of minutes between 0 and {max}",
+      "saved": "Duration updated",
+      "error": "Error updating duration"
+    }
   },
   "analytics": {
     "readiness_title": "Readiness State",
