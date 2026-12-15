@@ -34,7 +34,7 @@ export interface UserSignUpResponse {
   id: number
   userName: string
   email: string
-  role: number // O una stringa se usi l'enum come stringa
+  role: number | 'User' | 'Admin' // il backend serializza Role come stringa
   accessToken: string
   refreshToken: string
   apiKey: string
@@ -45,7 +45,7 @@ export interface UserProfileResponse {
   id: number
   userName: string
   email: string
-  role: number // Gli Enum in C# vengono serializzati come numeri (0, 1, 2...)
+  role: number | 'User' | 'Admin' // il backend serializza Role come stringa
   createdAt: string // Arriva come stringa ISO dal JSON
 }
 

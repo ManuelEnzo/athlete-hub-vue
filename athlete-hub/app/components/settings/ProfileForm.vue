@@ -189,7 +189,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
             <Badge>
               <ShieldCheck class="h-3 w-3 mr-1" />
-              {{ authStore.user?.role === 1 ? 'Admin' : 'User' }}
+              {{ authStore.user?.role === 'Admin' || authStore.user?.role === 1 ? 'Admin' : 'User' }}
             </Badge>
           </CardContent>
         </Card>
