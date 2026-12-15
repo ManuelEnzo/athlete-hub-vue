@@ -1,6 +1,5 @@
 import axios from 'axios'
 import config from '@/config'
-import { useAuthStore } from '~/stores/auth'
 
 const api = axios.create({
   baseURL: config.apiEndpoint,
@@ -9,16 +8,7 @@ const api = axios.create({
   timeout: 15000,
 })
 
-api.interceptors.request.use((cfg) => {
-  const auth = useAuthStore()
-  if (auth?.token) {
-    if (!cfg.headers) {
-      cfg.headers = {} as any
-    }
-    cfg.headers.Authorization = `Bearer ${auth.token}`
-  }
-  return cfg
-})
+// L'autenticazione viaggia nel cookie HttpOnly (withCredentials), nessun header Authorization da JS
 
 api.interceptors.response.use(res => res, (err) => {
   // Preserve original behavior but ensure rejected reason is an Error

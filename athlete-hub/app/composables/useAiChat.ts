@@ -48,8 +48,8 @@ export function useAiChat() {
     if (!trimmed) return null
 
     // Guard: require authenticated session before sending
-    if (!authStore.token) {
-      error.value = 'Unauthenticated: missing Bearer token'
+    if (!authStore.isAuthenticated) {
+      error.value = 'Unauthenticated: no active session'
       return null
     }
 

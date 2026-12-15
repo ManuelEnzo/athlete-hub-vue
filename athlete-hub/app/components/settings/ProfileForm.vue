@@ -134,7 +134,7 @@ const onSaveProfile = handleSubmit(async (values) => {
     const { isSuccess, value, error } = response.data
 
     if (isSuccess && value) {
-      authStore.setTokens(value.accessToken, value.refreshToken)
+      authStore.markLoggedIn()
       notifications.success(t('profile.toast.success'))
 
       setFieldValue('currentPassword', '')

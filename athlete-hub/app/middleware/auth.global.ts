@@ -1,5 +1,6 @@
 export default defineNuxtRouteMiddleware((to) => {
-  const token = useCookie('auth_token').value
+  // Flag di sessione (il token vero è in un cookie HttpOnly che il JS non può leggere)
+  const token = useCookie('auth_session').value === '1'
 
   const requiresAuth = to.meta.auth !== false
   const guestOnly = to.meta.guestOnly === true

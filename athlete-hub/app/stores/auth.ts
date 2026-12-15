@@ -4,21 +4,25 @@ import { authApi } from '~/api/auth'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 
 export const useAuthStore = defineStore('auth', () => {
-  // Cookie veri, mutabili
-  const cookieOptions = { path: '/', sameSite: 'lax' as const, secure: import.meta.env.PROD }
-  const tokenCookie = useCookie<string | null>('auth_token', cookieOptions)
-  const refreshCookie = useCookie<string | null>('refresh_token', cookieOptions)
+  // I token JWT stanno in cookie HttpOnly impostati dal backend: il JavaScript non li vede.
+  // Qui teniamo solo un flag (non segreto) che dice se la sessione è attiva, usato da
+  // middleware e UI. Se il backend risponde 401 e il refresh fallisce, il flag viene azzerato.
+  const SESSION_MAX_AGE = 60 * 60 * 24 * 7 // come la durata del refresh token
+  const sessionCookie = useCookie<string | null>('auth_session', {
+    path: '/',
+    sameSite: 'lax',
+    secure: import.meta.env.PROD,
+    maxAge: SESSION_MAX_AGE,
+  })
 
-  // Computed in sola lettura (ok)
-  const token = computed(() => tokenCookie.value)
-  const refreshToken = computed(() => refreshCookie.value)
+  const isAuthenticated = computed(() => sessionCookie.value === '1')
 
   const user = ref<UserProfileResponse | null>(null)
 
   const profileLoading = ref(false)
 
   async function fetchProfile() {
-    if (!token.value || profileLoading.value)
+    if (!isAuthenticated.value || profileLoading.value)
       return
 
     profileLoading.value = true
@@ -38,16 +42,27 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function setTokens(at: string | null, rt: string | null) {
-    tokenCookie.value = at
-    refreshCookie.value = rt
+  function markLoggedIn() {
+    sessionCookie.value = '1'
+    clearLegacyTokenCookies()
+  }
+
+  function clearSession() {
+    sessionCookie.value = null
+    clearLegacyTokenCookies()
+  }
+
+  // Le versioni precedenti salvavano i token in cookie leggibili da JS: li rimuoviamo
+  function clearLegacyTokenCookies() {
+    useCookie('auth_token', { path: '/' }).value = null
+    useCookie('refresh_token', { path: '/' }).value = null
   }
 
   async function logout() {
     let shouldNavigate = false
 
     try {
-      if (token.value) {
+      if (isAuthenticated.value) {
         await authApi.logout()
       }
       shouldNavigate = true
@@ -58,7 +73,7 @@ export const useAuthStore = defineStore('auth', () => {
       shouldNavigate = true
     }
     finally {
-      setTokens(null, null)
+      clearSession()
       user.value = null
 
       // Remove only auth-related localStorage keys
@@ -79,11 +94,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
-    token,
-    refreshToken,
+    isAuthenticated,
     user,
     fetchProfile,
-    setTokens,
+    markLoggedIn,
+    clearSession,
     logout,
   }
 })

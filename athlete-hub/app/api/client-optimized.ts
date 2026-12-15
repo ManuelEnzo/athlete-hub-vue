@@ -36,6 +36,8 @@ const api = axios.create({
     'ngrok-skip-browser-warning': 'true',
   },
   timeout: 30000, // 30 second timeout
+  // Invia i cookie HttpOnly di autenticazione impostati dal backend
+  withCredentials: true,
 })
 
 // ============================================
@@ -113,14 +115,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     return Promise.reject(new axios.Cancel(t('logoutInProgress')))
   }
 
-  // Add authorization token (skip for public routes — Pinia may not be ready)
-  const isPublicRequest = PUBLIC_ROUTES.some(route => config.url?.includes(route))
-  if (!isPublicRequest) {
-    const authStore = useAuthStore()
-    if (authStore.token) {
-      config.headers.Authorization = `Bearer ${authStore.token}`
-    }
-  }
+  // Nessun header Authorization: il token è nel cookie HttpOnly inviato dal browser (withCredentials)
 
   // Attach metadata for tracking
   const metadata = {
@@ -246,8 +241,8 @@ api.interceptors.response.use(
       if (isPublicRoute)
         return Promise.reject(error)
 
-      // No refresh token - immediate logout
-      if (!authStore.refreshToken) {
+      // Nessuna sessione attiva: logout immediato
+      if (!authStore.isAuthenticated) {
         await forceLogout(authStore)
         return Promise.reject(error)
       }
@@ -269,10 +264,7 @@ api.interceptors.response.use(
             retries: 0,
           })
         })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-            return api(originalRequest)
-          })
+          .then(() => api(originalRequest))
           .catch(err => Promise.reject(err))
       }
 
@@ -284,24 +276,20 @@ api.interceptors.response.use(
         try {
           const { data } = await axios.post<Result<RefreshResponse>>(
             `${config.apiEndpoint}/Auth/refresh`,
-            { refreshToken: authStore.refreshToken },
+            {}, // il refresh token arriva al backend nel cookie HttpOnly
             {
               timeout: REQUEST_TIMEOUT,
+              withCredentials: true,
             },
           )
 
-          if (data.isSuccess && data.value) {
-            // ✅ Refresh successful
-            authStore.setTokens(
-              data.value.accessToken,
-              data.value.refreshToken,
-            )
+          if (data.isSuccess) {
+            // ✅ Refresh riuscito: il backend ha già aggiornato i cookie HttpOnly
+            authStore.markLoggedIn()
 
             isRefreshing = false
-            processQueue(null, data.value.accessToken)
+            processQueue(null, null)
 
-            // Retry original request with new token
-            originalRequest.headers.Authorization = `Bearer ${data.value.accessToken}`
             return api(originalRequest)
           }
 
@@ -357,7 +345,7 @@ async function forceLogout(authStore: any) {
   isLoggingOut = true
 
   try {
-    authStore.setTokens(null, null)
+    authStore.clearSession()
     authStore.user = null
     requestCache.clear() // Clear cache on logout
     throttler.reset() // Reset rate limits

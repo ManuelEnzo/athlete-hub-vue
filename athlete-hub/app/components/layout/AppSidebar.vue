@@ -7,7 +7,7 @@ const { sidebar } = useAppSettings()
 
 onMounted(async () => {
   const authStore = useAuthStore()
-  if (authStore.token && !authStore.user) {
+  if (authStore.isAuthenticated && !authStore.user) {
     try {
       await authStore.fetchProfile()
     }

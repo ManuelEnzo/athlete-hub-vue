@@ -38,7 +38,7 @@ async function onSubmit(event: Event) {
     const result = response.data
 
     if (result.isSuccess && result.value) {
-      authStore.setTokens(result.value.accessToken, result.value.refreshToken)
+      authStore.markLoggedIn()
       notifications.success(t('auth.login.success'))
       await navigateTo('/')
     }

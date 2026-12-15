@@ -1,18 +1,22 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// eslint-disable-next-line node/prefer-global/process
+const isProd = process.env.NODE_ENV === 'production'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false, // SPA puro
   devtools: { enabled: true },
+  // Sourcemap solo in sviluppo: in produzione esporrebbero il codice sorgente
   sourcemap: {
-    server: true,
-    client: true
+    server: !isProd,
+    client: !isProd,
   },
   css: ['~/assets/css/tailwind.css'],
 
   vite: {
     build: {
-      sourcemap: true
+      sourcemap: !isProd,
     },
     css: {
       devSourcemap: true
@@ -61,7 +65,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/components': { redirect: '/components/accordion' },
     '/settings': { redirect: '/settings/profile' }
   },
 
