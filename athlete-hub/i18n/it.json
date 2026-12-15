@@ -278,7 +278,11 @@
     "weeklyLoad": "📈 Andamento Carico Settimanale & ACWR",
     "physiological": "❤️ Monitoraggio Fisiologico (HR & RPE)",
     "athleteDistribution": "🧑‍🤝‍🧑 Distribuzione Atleti per Disciplina",
-    "readiness": "✅ Stato di Prontezza (Readiness)"
+    "readiness": "✅ Stato di Prontezza (Readiness)",
+    "empty": {
+      "title": "Nessun dato da mostrare",
+      "description": "I dati compariranno qui appena saranno registrati."
+    }
   },
   "alerts": {
     "highLoadTitle": "Allerte Carico Alto (ACWR > 1.3)",
@@ -1627,9 +1631,18 @@
       "subtitle": "Stiamo costruendo il software insieme ai coach che lo usano ogni giorno.",
       "comingSoon": "In arrivo",
       "steps": [
-        { "title": "Sync Wearable", "date": "Q3 2026" },
-        { "title": "AI Insights Avanzati", "date": "Q4 2026" },
-        { "title": "App Mobile", "date": "Q1 2027" }
+        {
+          "title": "Sync Wearable",
+          "date": "Q3 2026"
+        },
+        {
+          "title": "AI Insights Avanzati",
+          "date": "Q4 2026"
+        },
+        {
+          "title": "App Mobile",
+          "date": "Q1 2027"
+        }
       ]
     },
     "waitlist": {

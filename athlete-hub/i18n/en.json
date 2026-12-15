@@ -307,7 +307,11 @@
     "weeklyLoad": "📈 Weekly Load & ACWR Trend",
     "physiological": "❤️ Physiological Monitoring (HR & RPE)",
     "athleteDistribution": "🧑‍🤝‍🧑 Athlete Distribution by Discipline",
-    "readiness": "✅ Readiness Status"
+    "readiness": "✅ Readiness Status",
+    "empty": {
+      "title": "No data to show",
+      "description": "Data will appear here as soon as it is recorded."
+    }
   },
   "alerts": {
     "highLoadTitle": "High Load Alerts (ACWR > 1.3)",
@@ -1607,9 +1611,18 @@
       "subtitle": "We're building the software together with the coaches who use it every day.",
       "comingSoon": "Coming soon",
       "steps": [
-        { "title": "Wearable Sync", "date": "Q3 2026" },
-        { "title": "Advanced AI Insights", "date": "Q4 2026" },
-        { "title": "Mobile App", "date": "Q1 2027" }
+        {
+          "title": "Wearable Sync",
+          "date": "Q3 2026"
+        },
+        {
+          "title": "Advanced AI Insights",
+          "date": "Q4 2026"
+        },
+        {
+          "title": "Mobile App",
+          "date": "Q1 2027"
+        }
       ]
     },
     "waitlist": {
