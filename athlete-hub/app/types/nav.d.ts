@@ -3,6 +3,8 @@ export interface NavLink {
   link: string
   icon?: string
   new?: boolean
+  /** Voce visibile ma non cliccabile, con il badge "Not enabled" */
+  disabled?: boolean
 }
 
 export interface NavSectionTitle {

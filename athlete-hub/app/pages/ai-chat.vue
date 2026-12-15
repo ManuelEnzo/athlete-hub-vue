@@ -2,7 +2,11 @@
 import { useI18n } from 'vue-i18n'
 import AiChat from '~/components/ai/AiChat.vue'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({
+  layout: 'default',
+  // Assistente AI disattivato: chi apre /ai-chat direttamente torna alla dashboard
+  middleware: () => navigateTo('/', { replace: true }),
+})
 const { t } = useI18n()
 </script>
 

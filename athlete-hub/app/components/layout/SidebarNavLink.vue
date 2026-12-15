@@ -16,7 +16,21 @@ const { setOpenMobile } = useSidebar()
 <template>
   <SidebarMenu>
     <SidebarMenuItem>
-      <SidebarMenuButton as-child :tooltip="item.title" :size="size" :data-active="item.link === $route.path">
+      <SidebarMenuButton
+        v-if="item.disabled"
+        :tooltip="`${item.title} (not enabled)`"
+        :size="size"
+        disabled
+        aria-disabled="true"
+        class="cursor-not-allowed opacity-50"
+      >
+        <Icon :name="item.icon || ''" />
+        <span>{{ item.title }}</span>
+        <span class="ml-auto rounded-md border px-1.5 py-0.5 text-[10px] uppercase leading-none text-muted-foreground">
+          Not enabled
+        </span>
+      </SidebarMenuButton>
+      <SidebarMenuButton v-else as-child :tooltip="item.title" :size="size" :data-active="item.link === $route.path">
         <NuxtLink :to="item.link" @click="setOpenMobile(false)">
           <Icon :name="item.icon || ''" />
           <span>{{ item.title }}</span>

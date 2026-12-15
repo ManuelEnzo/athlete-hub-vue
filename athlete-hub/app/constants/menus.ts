@@ -8,6 +8,8 @@ export const navMenu: NavMenu[] = [
         title: 'AI Assistant',
         icon: 'i-lucide-bot',
         link: '/ai-chat',
+        // Assistente AI disattivato (anche lato API: AiRouter:Enabled=false)
+        disabled: true,
       },
     ],
   },
