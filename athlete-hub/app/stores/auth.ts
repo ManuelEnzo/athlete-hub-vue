@@ -13,9 +13,13 @@ export const useAuthStore = defineStore('auth', () => {
     sameSite: 'lax',
     secure: import.meta.env.PROD,
     maxAge: SESSION_MAX_AGE,
+    // Senza decode esplicito Nuxt usa destr(), che trasforma "1" nel numero 1:
+    // il confronto con '1' falliva appena il cookie veniva riletto (logout al primo cambio pagina).
+    decode: value => decodeURIComponent(value),
+    encode: value => encodeURIComponent(String(value)),
   })
 
-  const isAuthenticated = computed(() => sessionCookie.value === '1')
+  const isAuthenticated = computed(() => String(sessionCookie.value ?? '') === '1')
 
   const user = ref<UserProfileResponse | null>(null)
 
