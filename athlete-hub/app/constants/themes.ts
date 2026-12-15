@@ -1,7 +1,7 @@
 export const THEME_COLORS = [
   {
     name: 'default',
-    value: 'oklch(0.205 0 0)',
+    value: 'oklch(0.51 0.21 268)',
   },
   {
     name: 'blue',

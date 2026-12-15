@@ -8,7 +8,7 @@
 @theme inline {
   --breakpoint-3xl: 1600px;
   --breakpoint-4xl: 2000px;
-  --font-sans: "Geist", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -26,11 +26,14 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -39,6 +42,19 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --shadow-xs: var(--shadow-card-xs);
+  --shadow-sm: var(--shadow-card);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -73,45 +89,69 @@
 
 :root {
   --header-height: 54px;
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.75rem;
+
+  /* Sport tecnico — chiaro */
+  --background: oklch(0.985 0.004 260);
+  --foreground: oklch(0.2 0.03 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.2 0.03 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --warning: oklch(85.2% 0.199 91.936);
-  --warning-foreground: oklch(42.1% 0.095 57.708);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --surface: oklch(0.98 0 0);
+  --popover-foreground: oklch(0.2 0.03 265);
+  --primary: oklch(0.51 0.21 268);
+  --primary-foreground: oklch(0.99 0.005 265);
+  --secondary: oklch(0.955 0.01 265);
+  --secondary-foreground: oklch(0.27 0.04 265);
+  --muted: oklch(0.955 0.008 265);
+  --muted-foreground: oklch(0.5 0.025 265);
+  --accent: oklch(0.95 0.02 268);
+  --accent-foreground: oklch(0.32 0.12 268);
+  --highlight: oklch(0.86 0.2 128);
+  --highlight-foreground: oklch(0.25 0.06 130);
+  --destructive: oklch(0.577 0.215 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.915 0.01 265);
+  --input: oklch(0.89 0.012 265);
+  --ring: oklch(0.51 0.21 268 / 55%);
+
+  /* Stati (riservati: mai usati come colore di una serie) */
+  --success: #0aac23;
+  --success-foreground: #ffffff;
+  --warning: #fbb315;
+  --warning-foreground: #3d2a00;
+  --danger: #dc3c3d;
+  --danger-foreground: #ffffff;
+  --info: #257de0;
+  --info-foreground: #ffffff;
+
+  /* Palette categorica dei grafici: ordine fisso, validata (dataviz) */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+
+  --sidebar: oklch(0.975 0.006 265);
+  --sidebar-foreground: oklch(0.25 0.03 265);
+  --sidebar-primary: oklch(0.51 0.21 268);
+  --sidebar-primary-foreground: oklch(0.99 0.005 265);
+  --sidebar-accent: oklch(0.935 0.02 268);
+  --sidebar-accent-foreground: oklch(0.3 0.1 268);
+  --sidebar-border: oklch(0.915 0.01 265);
+  --sidebar-ring: oklch(0.51 0.21 268 / 55%);
+  --surface: oklch(0.97 0.006 265);
   --surface-foreground: var(--foreground);
 
+  --shadow-card-xs: 0 1px 2px oklch(0.25 0.04 265 / 5%);
+  --shadow-card: 0 1px 2px oklch(0.25 0.04 265 / 5%), 0 2px 8px -2px oklch(0.25 0.04 265 / 7%);
+
+  /* Unovis (tooltip gestiti da .ah-tooltip) */
   --vis-primary-color: var(--primary);
-  /* change to any hsl value you want */
   --vis-secondary-color: var(--primary);
   --vis-text-color: var(--muted-foreground);
   --vis-tooltip-background-color: none !important;
@@ -123,49 +163,63 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.269 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --warning: oklch(79.5% 0.184 86.047);
-  --warning-foreground: oklch(42.1% 0.095 57.708);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.439 0 0);
-  --surface: oklch(0.2 0 0);
-  --surface-foreground: oklch(0.708 0 0);
-  --vis-tooltip-background-color: none !important;
-  --vis-tooltip-border-color: none !important;
-  --vis-tooltip-text-color: none !important;
-  --vis-tooltip-shadow-color: none !important;
-  --vis-tooltip-backdrop-filter: none !important;
-  --vis-tooltip-padding: none !important;
-}
+  /* Sport tecnico — scuro (blu-notte) */
+  --background: oklch(0.16 0.025 265);
+  --foreground: oklch(0.96 0.008 265);
+  --card: oklch(0.2 0.028 265);
+  --card-foreground: oklch(0.96 0.008 265);
+  --popover: oklch(0.22 0.03 265);
+  --popover-foreground: oklch(0.96 0.008 265);
+  --primary: oklch(0.66 0.18 268);
+  --primary-foreground: oklch(0.15 0.03 265);
+  --secondary: oklch(0.26 0.03 265);
+  --secondary-foreground: oklch(0.96 0.008 265);
+  --muted: oklch(0.25 0.028 265);
+  --muted-foreground: oklch(0.7 0.025 265);
+  --accent: oklch(0.28 0.05 268);
+  --accent-foreground: oklch(0.93 0.03 268);
+  --highlight: oklch(0.86 0.2 128);
+  --highlight-foreground: oklch(0.22 0.05 130);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.66 0.18 268 / 60%);
 
+  --success: #0aac23;
+  --success-foreground: #ffffff;
+  --warning: #fbb315;
+  --warning-foreground: #2b1d00;
+  --danger: #eb6263;
+  --danger-foreground: #1a0505;
+  --info: #338ced;
+  --info-foreground: #ffffff;
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-grid: oklch(1 0 0 / 8%);
+  --chart-axis: oklch(1 0 0 / 20%);
+
+  --sidebar: oklch(0.18 0.027 265);
+  --sidebar-foreground: oklch(0.93 0.01 265);
+  --sidebar-primary: oklch(0.66 0.18 268);
+  --sidebar-primary-foreground: oklch(0.15 0.03 265);
+  --sidebar-accent: oklch(0.26 0.04 268);
+  --sidebar-accent-foreground: oklch(0.96 0.008 265);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.66 0.18 268 / 60%);
+  --surface: oklch(0.19 0.027 265);
+  --surface-foreground: oklch(0.7 0.025 265);
+
+  --shadow-card-xs: none;
+  --shadow-card: none;
+}
 
 @layer base {
   * {
@@ -254,24 +308,34 @@ button,
   }
 }
 
-/* ── Unovis chart tooltips (ah-tooltip) ───────────────────────────────────── */
-.ah-tooltip {
-  background: oklch(1 0 0);
-  border: 1px solid oklch(0.922 0 0);
-  border-radius: var(--radius);
-  padding: 8px 12px;
-  color: oklch(0.145 0 0);
+/* ── Tooltip dei grafici: seguono i token del tema ─────────────────────────── */
+.ah-tooltip,
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light,
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-dark {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--popover-foreground);
   font-size: 0.8125rem;
-  box-shadow: 0 4px 12px oklch(0 0 0 / 10%);
+  box-shadow: 0 8px 24px -6px oklch(0.2 0.04 265 / 18%);
+}
+
+.ah-tooltip {
+  padding: 8px 12px;
   min-width: 140px;
 }
 
-.ah-tooltip-title {
+.ah-tooltip-title,
+.apexcharts-canvas .apexcharts-tooltip .apexcharts-tooltip-title {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--popover-foreground);
   font-weight: 600;
+}
+
+.ah-tooltip-title {
   margin-bottom: 4px;
   padding-bottom: 4px;
-  border-bottom: 1px solid oklch(0.922 0 0);
-  color: oklch(0.145 0 0);
 }
 
 .ah-tooltip-list {
@@ -283,40 +347,18 @@ button,
   gap: 2px;
 }
 
-.dark .ah-tooltip {
-  background: oklch(0.269 0 0);
-  border-color: oklch(1 0 0 / 12%);
-  color: oklch(0.985 0 0);
-  box-shadow: 0 4px 12px oklch(0 0 0 / 40%);
+.apexcharts-canvas .apexcharts-xaxistooltip {
+  background: var(--popover);
+  border-color: var(--border);
+  color: var(--popover-foreground);
 }
 
-.dark .ah-tooltip-title {
-  border-bottom-color: oklch(1 0 0 / 12%);
-  color: oklch(0.985 0 0);
+.apexcharts-canvas .apexcharts-xaxistooltip-bottom::before,
+.apexcharts-canvas .apexcharts-xaxistooltip-bottom::after {
+  border-bottom-color: var(--border);
 }
 
-/* ── ApexCharts tooltips – dark mode override ─────────────────────────────── */
-.dark .apexcharts-tooltip.apexcharts-theme-light {
-  background: oklch(0.269 0 0) !important;
-  border-color: oklch(1 0 0 / 12%) !important;
-  box-shadow: 0 4px 12px oklch(0 0 0 / 40%) !important;
-}
-
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
-  background: oklch(0.205 0 0) !important;
-  border-bottom-color: oklch(1 0 0 / 12%) !important;
-  color: oklch(0.985 0 0) !important;
-}
-
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-text,
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-text-y-label,
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-text-y-value,
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-text-goals-value,
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-text-z-value {
-  color: oklch(0.985 0 0) !important;
-}
-
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-series-group.apexcharts-active,
-.dark .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-series-group:last-child {
-  background: transparent !important;
+.tabular,
+td {
+  font-variant-numeric: tabular-nums;
 }
