@@ -10,24 +10,16 @@ const dashboardStore = useDashboardStore()
 
 const athletes = computed(() => dashboardStore.filteredData?.athleteStatusMatrix ?? [])
 
-function readinessColor(value: number): string {
-  if (value >= 80)
-    return 'bg-green-500'
-  if (value >= 60)
-    return 'bg-blue-500'
-  if (value >= 40)
-    return 'bg-yellow-500'
-  return 'bg-red-500'
+// Colore della barra readiness dal semaforo complessivo calcolato dal backend
+const BAR_CLASSES: Record<string, string> = {
+  Green: 'bg-green-500',
+  Yellow: 'bg-yellow-500',
+  Red: 'bg-red-500',
+  Grey: 'bg-slate-400',
 }
 
-function readinessTextColor(value: number): string {
-  if (value >= 80)
-    return 'text-green-700 dark:text-green-400'
-  if (value >= 60)
-    return 'text-blue-700 dark:text-blue-400'
-  if (value >= 40)
-    return 'text-yellow-700 dark:text-yellow-400'
-  return 'text-red-700 dark:text-red-400'
+function statusBarClass(status: string): string {
+  return BAR_CLASSES[status] ?? BAR_CLASSES.Grey!
 }
 
 // Semafori e soglie arrivano dal backend (useMonitoring)
@@ -75,11 +67,11 @@ const sortedAthletes = computed(() => {
           <div class="flex-1 h-2 bg-muted rounded-full overflow-hidden">
             <div
               class="h-full rounded-full transition-all duration-300"
-              :class="readinessColor(athlete.readiness)"
+              :class="statusBarClass(athlete.overallStatus)"
               :style="{ width: `${athlete.readiness}%` }"
             />
           </div>
-          <span class="text-xs font-semibold w-8 text-right shrink-0" :class="readinessTextColor(athlete.readiness)">
+          <span class="text-xs font-semibold w-10 text-center rounded-full shrink-0" :class="statusClass(athlete.overallStatus)">
             {{ athlete.readiness }}%
           </span>
         </div>
@@ -122,11 +114,11 @@ const sortedAthletes = computed(() => {
                 <div class="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                   <div
                     class="h-full rounded-full transition-all duration-300"
-                    :class="readinessColor(athlete.readiness)"
+                    :class="statusBarClass(athlete.overallStatus)"
                     :style="{ width: `${athlete.readiness}%` }"
                   />
                 </div>
-                <span class="text-xs font-semibold w-8 text-right shrink-0" :class="readinessTextColor(athlete.readiness)">
+                <span class="text-xs font-semibold w-10 text-center rounded-full shrink-0" :class="statusClass(athlete.overallStatus)">
                   {{ athlete.readiness }}%
                 </span>
               </div>

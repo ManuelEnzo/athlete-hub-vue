@@ -56,7 +56,8 @@ export function useMonitoring() {
   function reasonText(r: StatusReason): string {
     // Solo codici (es. payload AI senza valori): testo breve senza numeri
     const shortKey = `monitoring.reasonsShort.${r.code}`
-    if (r.value == null && r.threshold == null && te(shortKey))
+    // Se manca uno dei due numeri: testo breve, senza "()" vuoti
+    if ((r.value == null || r.threshold == null) && te(shortKey))
       return t(shortKey)
     const key = `monitoring.reasons.${r.code}`
     if (!te(key))

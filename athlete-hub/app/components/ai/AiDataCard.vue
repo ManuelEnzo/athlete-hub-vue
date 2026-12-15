@@ -14,9 +14,6 @@ defineProps<{
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-const readinessColor = (r: number) =>
-  r >= 80 ? 'text-green-600' : r >= 50 ? 'text-yellow-600' : 'text-red-600'
-
 // Zona ACWR calcolata dal backend (Safe/Underload/Moderate/Danger/NoData) -> semaforo
 function zoneStatus(zone: string): IndicatorStatus {
   return ({ Safe: 'Green', Underload: 'Yellow', Moderate: 'Yellow', Danger: 'Red' } as Record<string, IndicatorStatus>)[zone] ?? 'Grey'
@@ -64,17 +61,28 @@ const formatDate = (d: string) =>
   <div class="mt-3 rounded-lg border border-border bg-card p-4 space-y-3 text-sm">
 
     <!-- ── query_state ── -->
-    <template v-if="intent === 'query_state'">
+    <template v-if="intent === 'query_state' && Array.isArray(data)">
+      <ul class="space-y-1">
+        <li v-for="a in (data as any[])" :key="a.athleteName" class="flex items-center justify-between gap-2">
+          <span class="font-medium">{{ a.athleteName }}</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium" :class="statusClass(a.overallStatus)">
+            {{ statusLabel(a.overallStatus) }}
+          </span>
+        </li>
+      </ul>
+    </template>
+
+    <template v-else-if="intent === 'query_state'">
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div class="rounded-md border bg-background p-2 text-center">
           <p class="text-xs text-muted-foreground uppercase font-semibold">Readiness</p>
-          <p class="text-lg font-bold" :class="readinessColor(data.readiness)">
+          <p class="text-lg font-bold rounded-md" :class="statusClass(data.overallStatus)">
             {{ data.readiness?.toFixed(0) }}/100
           </p>
         </div>
         <div class="rounded-md border bg-background p-2 text-center">
           <p class="text-xs text-muted-foreground uppercase font-semibold">ACWR</p>
-          <p class="text-lg font-bold" :class="statusClass(data.loadStatus)">{{ formatAcwr(stateAcwr(data)) }}</p>
+          <p class="text-lg font-bold" :class="statusClass(data.loadStatus)">{{ formatAcwr(stateAcwr(data), data.loadStatus) }}</p>
         </div>
       </div>
       <div class="flex flex-wrap gap-2">

@@ -1,9 +1,25 @@
 <script setup lang="ts">
 import { BookOpen } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useMonitoring } from '~/composables/useMonitoring'
 
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
+const { config } = useMonitoring()
+
+// Fasce ACWR dalle soglie del backend (nessun numero se la config non è disponibile)
+const acwrZones = computed(() => {
+  const c = config.value
+  if (!c)
+    return []
+  return [
+    { label: `< ${c.acwrLow}`, color: 'bg-blue-500/10 text-blue-600 border-blue-200' },
+    { label: `${c.acwrLow} – ${c.acwrHigh}`, color: 'bg-green-500/10 text-green-600 border-green-200' },
+    { label: `${c.acwrHigh} – ${c.acwrDanger}`, color: 'bg-yellow-500/10 text-yellow-600 border-yellow-200' },
+    { label: `> ${c.acwrDanger}`, color: 'bg-red-500/10 text-red-600 border-red-200' },
+  ]
+})
 
 const toc = [
   { id: 's1', key: 'monitoringDoc.sections.s1' },
@@ -116,12 +132,8 @@ const toc = [
           <SectionHeader :n="3" :title="t('monitoringDoc.sections.s3.title')" />
           <p class="text-sm text-muted-foreground">{{ t('monitoringDoc.s3.intro') }}</p>
           <FormulaBlock>{{ t('monitoringDoc.s3.formula') }}</FormulaBlock>
-          <div class="grid grid-cols-3 gap-2">
-            <div v-for="zone in [
-              { label: '< 0.8', color: 'bg-blue-500/10 text-blue-600 border-blue-200' },
-              { label: '0.8 – 1.3', color: 'bg-green-500/10 text-green-600 border-green-200' },
-              { label: '> 1.3', color: 'bg-red-500/10 text-red-600 border-red-200' },
-            ]" :key="zone.label"
+          <div v-if="config" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div v-for="zone in acwrZones" :key="zone.label"
               :class="`rounded-lg border p-2 text-center text-xs font-black ${zone.color}`"
             >
               {{ zone.label }}
