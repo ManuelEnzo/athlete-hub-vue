@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { ApexOptions } from 'apexcharts'
 import type { IndicatorStatus, InjuriesAnalytics } from '@/types/api'
-import { ClientOnly } from '#components'
 import { Activity, AlertTriangle, BedDouble, Brain, Info, Scale, TrendingUp, Zap } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppChart from '@/components/charts/AppChart.vue'
+import SparklineChart from '@/components/charts/SparklineChart.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -14,8 +15,8 @@ import { useAnalyticsService } from '~/services/dataService'
 import type { RpeHistoricalEntryDto } from '@/types/api'
 
 const props = defineProps<{ athleteId: number, from?: string, to?: string }>()
-const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
 const { t } = useI18n()
+const { status: chartStatus } = useChartTheme()
 const { config, statusClass, statusLabel, reasonText } = useMonitoring()
 
 const analyticsSvc = useAnalyticsService()
@@ -106,22 +107,15 @@ const predictedChartSeries = computed(() => [
 ])
 
 const predictedChartOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
-  stroke: { curve: 'smooth', width: 3 },
-  colors: ['#6366f1'],
   markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
   xaxis: {
     categories: predicted.value.map(p => {
       const d = new Date(p.date)
       return `${d.getDate()}/${d.getMonth() + 1}`
     }),
-    labels: { style: { fontSize: '11px', fontWeight: '600' } },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
   },
   yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${v.toFixed(0)}%` } },
-  legend: { position: 'top', horizontalAlign: 'right', fontSize: '12px' },
-  grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
+  legend: { show: false },
   tooltip: { shared: true, y: { formatter: (v: number) => `${v?.toFixed(1)}%` } },
 }))
 
@@ -129,36 +123,25 @@ const predictedChartOptions = computed<ApexOptions>(() => ({
 const acwrSeries = computed(() => [{ name: t('analytics.acwr'), data: data.value?.acwr.map(a => a.acwr) ?? [] }])
 
 const acwrChartOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'area', toolbar: { show: false } },
-  stroke: { width: 3, curve: 'smooth' },
-  colors: ['#6366f1'],
-  fill: { type: 'gradient', gradient: { opacityFrom: 0.45, opacityTo: 0.05 } },
+  fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: 0.35, opacityTo: 0.02 } },
   xaxis: {
     categories: data.value?.acwr.map(a => a.week) ?? [],
-    axisBorder: { show: false },
-    axisTicks: { show: false },
   },
   yaxis: { min: 0, max: 2, labels: { formatter: (v: number) => v.toFixed(1) } },
   annotations: {
     yaxis: config.value
       ? [
-          { y: config.value.acwrLow, y2: config.value.acwrHigh, fillColor: '#22c55e', opacity: 0.06, label: { text: 'Optimal', style: { fontSize: '10px', color: '#16a34a' } } },
-          { y: config.value.acwrHigh, y2: config.value.acwrDanger, fillColor: '#f59e0b', opacity: 0.08 },
-          { y: config.value.acwrDanger, y2: 2, fillColor: '#ef4444', opacity: 0.08 },
+          { y: config.value.acwrLow, y2: config.value.acwrHigh, fillColor: chartStatus.value.success, opacity: 0.08, borderColor: 'transparent', label: { text: 'Optimal', borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.success, background: 'transparent' } } },
+          { y: config.value.acwrHigh, y2: config.value.acwrDanger, fillColor: chartStatus.value.warning, opacity: 0.1, borderColor: 'transparent' },
+          { y: config.value.acwrDanger, y2: 2, fillColor: chartStatus.value.danger, opacity: 0.1, borderColor: 'transparent' },
         ]
       : [],
   },
-  grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
+  legend: { show: false },
   tooltip: { y: { formatter: (v: number) => v.toFixed(2) } },
 }))
 
-const acwrSparkOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'area', sparkline: { enabled: true }, toolbar: { show: false } },
-  stroke: { width: 2, curve: 'smooth' },
-  fill: { type: 'gradient', gradient: { opacityFrom: 0.5, opacityTo: 0.05 } },
-  colors: ['#6366f1'],
-  tooltip: { enabled: false },
-}))
+const acwrSparkData = computed(() => data.value?.acwr.map(a => a.acwr) ?? [])
 
 // ─── READINESS ───────────────────────────────────────────────────────────────
 const readinessPercent = computed(() => Math.max(0, Math.min(100, Math.round(data.value?.athlete?.readinessScore ?? 0))))
@@ -194,16 +177,11 @@ const metricChartSeries = computed(() => {
 })
 
 const metricChartOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'line', toolbar: { show: false } },
-  stroke: { curve: 'smooth', width: 3 },
-  colors: ['#8b5cf6'],
-  markers: { size: 5, strokeWidth: 0, hover: { size: 7 } },
+  markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
   xaxis: {
     categories: (data.value?.performance.history ?? []).map(h => new Date(h.date).toLocaleDateString()),
-    axisBorder: { show: false },
-    axisTicks: { show: false },
   },
-  grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
+  legend: { show: false },
 }))
 
 const lastTestsWithTrend = computed(() => {
@@ -299,7 +277,7 @@ const rpeLoadSessions = computed(() =>
       <!-- ═══ HEADER ══════════════════════════════════════════════════════════ -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-5">
         <div class="flex items-center gap-4">
-          <div class="h-12 w-12 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-black text-lg shrink-0">
+          <div class="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-black text-lg shrink-0">
             {{ athleteInitials }}
           </div>
           <div>
@@ -365,7 +343,7 @@ const rpeLoadSessions = computed(() =>
                   <span class="kpi-value">{{ readinessPercent }}<span class="kpi-unit">%</span></span>
                   <span class="kpi-badge w-fit" :class="readinessZone.lightClass">{{ readinessZone.label }}</span>
                 </div>
-                <div class="kpi-icon bg-indigo-100 text-indigo-600"><Activity class="h-5 w-5" /></div>
+                <div class="kpi-icon bg-primary/10 text-primary"><Activity class="h-5 w-5" /></div>
               </div>
             </CardContent>
           </Card>
@@ -445,9 +423,7 @@ const rpeLoadSessions = computed(() =>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ClientOnly>
-                <VueApexCharts type="area" height="230" :options="acwrChartOptions" :series="acwrSeries" />
-              </ClientOnly>
+              <AppChart type="area" :height="230" :options="acwrChartOptions" :series="acwrSeries" />
             </CardContent>
           </Card>
 
@@ -499,9 +475,7 @@ const rpeLoadSessions = computed(() =>
                     {{ t('analytics.acwr_trend_tooltip') }}
                   </TooltipContent>
                 </Tooltip>
-                <ClientOnly>
-                  <VueApexCharts type="area" height="56" :options="acwrSparkOptions" :series="acwrSeries" />
-                </ClientOnly>
+                <SparklineChart :data="acwrSparkData" :height="56" />
               </CardContent>
             </Card>
           </div>
@@ -522,7 +496,7 @@ const rpeLoadSessions = computed(() =>
           <Card>
             <CardContent class="pt-6 pb-5 px-6">
               <div class="flex items-center gap-2 mb-4">
-                <BedDouble class="h-4 w-4 text-indigo-500" />
+                <BedDouble class="h-4 w-4 text-primary" />
                 <p class="kpi-label">{{ t('monitoring.indicators.sleep') }}</p>
               </div>
               <div class="flex flex-col items-center gap-2 py-2">
@@ -553,7 +527,7 @@ const rpeLoadSessions = computed(() =>
                   <span class="text-sm font-black">{{ currentState.readinessScore.toFixed(1) }}%</span>
                 </div>
                 <div class="h-2.5 bg-muted rounded-full overflow-hidden">
-                  <div class="h-full rounded-full bg-indigo-500 transition-all" :style="{ width: `${currentState.readinessScore}%` }" />
+                  <div class="h-full rounded-full bg-primary transition-all" :style="{ width: `${currentState.readinessScore}%` }" />
                 </div>
               </div>
               <div class="flex flex-wrap gap-2">
@@ -617,10 +591,7 @@ const rpeLoadSessions = computed(() =>
               </select>
             </CardHeader>
             <CardContent>
-              <ClientOnly>
-                <VueApexCharts v-if="metricChartSeries.length" type="line" height="230" :options="metricChartOptions" :series="metricChartSeries" />
-                <div v-else class="h-[230px] flex items-center justify-center text-sm text-muted-foreground">{{ t('analytics.no_history') }}</div>
-              </ClientOnly>
+              <AppChart type="line" :height="230" :options="metricChartOptions" :series="metricChartSeries" :empty-title="t('analytics.no_history')" empty-description="" />
             </CardContent>
           </Card>
 
@@ -664,14 +635,12 @@ const rpeLoadSessions = computed(() =>
                 <p class="text-[11px] text-muted-foreground mt-0.5">{{ t('analytics.predicted_subtitle') }}</p>
               </div>
               <div class="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-                <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-indigo-500 rounded-full" />{{ t('analytics.readiness') }}</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-chart-1 rounded-full" />{{ t('analytics.readiness') }}</span>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <ClientOnly>
-              <VueApexCharts type="line" height="220" :options="predictedChartOptions" :series="predictedChartSeries" />
-            </ClientOnly>
+            <AppChart type="line" :height="220" :options="predictedChartOptions" :series="predictedChartSeries" />
           </CardContent>
         </Card>
       </section>

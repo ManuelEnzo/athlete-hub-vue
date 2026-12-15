@@ -150,16 +150,6 @@
   --shadow-card-xs: 0 1px 2px oklch(0.25 0.04 265 / 5%);
   --shadow-card: 0 1px 2px oklch(0.25 0.04 265 / 5%), 0 2px 8px -2px oklch(0.25 0.04 265 / 7%);
 
-  /* Unovis (tooltip gestiti da .ah-tooltip) */
-  --vis-primary-color: var(--primary);
-  --vis-secondary-color: var(--primary);
-  --vis-text-color: var(--muted-foreground);
-  --vis-tooltip-background-color: none !important;
-  --vis-tooltip-border-color: none !important;
-  --vis-tooltip-text-color: none !important;
-  --vis-tooltip-shadow-color: none !important;
-  --vis-tooltip-backdrop-filter: none !important;
-  --vis-tooltip-padding: none !important;
 }
 
 .dark {
@@ -309,7 +299,6 @@ button,
 }
 
 /* ── Tooltip dei grafici: seguono i token del tema ─────────────────────────── */
-.ah-tooltip,
 .apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-light,
 .apexcharts-canvas .apexcharts-tooltip.apexcharts-theme-dark {
   background: var(--popover);
@@ -320,31 +309,11 @@ button,
   box-shadow: 0 8px 24px -6px oklch(0.2 0.04 265 / 18%);
 }
 
-.ah-tooltip {
-  padding: 8px 12px;
-  min-width: 140px;
-}
-
-.ah-tooltip-title,
 .apexcharts-canvas .apexcharts-tooltip .apexcharts-tooltip-title {
   background: transparent !important;
   border-bottom: 1px solid var(--border) !important;
   color: var(--popover-foreground);
   font-weight: 600;
-}
-
-.ah-tooltip-title {
-  margin-bottom: 4px;
-  padding-bottom: 4px;
-}
-
-.ah-tooltip-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .apexcharts-canvas .apexcharts-xaxistooltip {

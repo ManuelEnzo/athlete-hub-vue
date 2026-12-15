@@ -2,13 +2,10 @@
 import type { ApexOptions } from 'apexcharts'
 import type { SleepResponseDto } from '@/types/api'
 import { SleepDataSource } from '@/types/api'
-import { ClientOnly } from '#components'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppChart from '@/components/charts/AppChart.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-
-const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
 
 const props = defineProps<{
   history: SleepResponseDto[]
@@ -54,28 +51,12 @@ const series = computed(() => [
 ])
 
 const chartOptions = computed<ApexOptions>(() => ({
-  chart: {
-    type: 'bar',
-    stacked: true,
-    toolbar: { show: false },
-    zoom: { enabled: false },
-  },
-  colors: ['#6366f1', '#a78bfa', '#94a3b8', '#f87171'],
+  chart: { stacked: true },
   plotOptions: {
-    bar: {
-      borderRadius: 4,
-      horizontal: false,
-      columnWidth: '55%',
-      borderRadiusApplication: 'end',
-      borderRadiusWhenStacked: 'last',
-    },
+    bar: { borderRadiusWhenStacked: 'last' },
   },
-  xaxis: {
-    categories: categories.value,
-    labels: { style: { fontSize: '11px', fontWeight: 600 } },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
-  },
+  stroke: { width: 1, colors: ['transparent'] },
+  xaxis: { categories: categories.value },
   yaxis: {
     labels: { formatter: (v: number) => `${v.toFixed(1)}h` },
   },
@@ -84,9 +65,6 @@ const chartOptions = computed<ApexOptions>(() => ({
     intersect: false,
     y: { formatter: (v: number) => `${v?.toFixed(1)}h` },
   },
-  legend: { position: 'top', horizontalAlign: 'right', fontSize: '12px' },
-  grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
-  dataLabels: { enabled: false },
 }))
 </script>
 
@@ -98,20 +76,15 @@ const chartOptions = computed<ApexOptions>(() => ({
       </CardTitle>
     </CardHeader>
     <CardContent>
-      <div v-if="loading" class="space-y-2">
-        <Skeleton class="h-[220px] w-full rounded-lg" />
-      </div>
-      <div v-else-if="!sorted.length" class="h-[220px] flex items-center justify-center text-muted-foreground text-sm font-medium">
-        {{ t('sleep.noData') }}
-      </div>
-      <ClientOnly v-else>
-        <VueApexCharts
-          type="bar"
-          height="220"
-          :options="chartOptions"
-          :series="series"
-        />
-      </ClientOnly>
+      <AppChart
+        type="bar"
+        :height="220"
+        :loading="loading"
+        :options="chartOptions"
+        :series="sorted.length ? series : []"
+        :empty-title="t('sleep.noData')"
+        empty-description=""
+      />
     </CardContent>
   </Card>
 </template>

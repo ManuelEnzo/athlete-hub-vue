@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { ApexOptions } from 'apexcharts'
 import type { Pagination, RpeHistoricalEntryDto, RpeLastSessionOverviewDto } from '../../types/api'
-import { ClientOnly } from '#components'
 import { Activity, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, History, Pencil, TrendingUp, User2, X } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 import notifications from '@/lib/notificationService'
 // API
 import { athleteApi } from '../../api/business'
 
+import AppChart from '../charts/AppChart.vue'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 // UI
@@ -18,7 +18,7 @@ import { Input } from '../ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 const { t } = useI18n()
-const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
+const { status: chartStatus, neutral } = useChartTheme()
 
 // --------------------
 // STATE
@@ -238,14 +238,13 @@ const rpeDistributionSeries = computed<number[]>(() => {
 })
 
 const rpeDistributionOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'donut', background: 'transparent', toolbar: { show: false } },
   labels: ['Riposo (0)', 'Leggero (1–2)', 'Moderato (3–4)', 'Impegnativo (5–6)', 'Duro (7–8)', 'Massimale (9–10)'],
-  colors: ['#94a3b8', '#22c55e', '#eab308', '#f97316', '#ef4444', '#b91c1c'],
+  // Zone ordinate di rischio: neutro → stati (verde, giallo, arancio, rosso, rosso scuro)
+  colors: [neutral.value.axis, chartStatus.value.success, chartStatus.value.warning, '#f18a59', chartStatus.value.danger, '#a32a2b'],
   legend: { show: false },
-  dataLabels: { enabled: false },
-  plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: 'Atleti', fontSize: '11px', fontWeight: 700, color: '#64748b', formatter: () => String(athletesOverview.value.length) } } } } },
+  plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: 'Atleti', fontSize: '11px', fontWeight: 700, formatter: () => String(athletesOverview.value.length) } } } } },
   tooltip: { y: { formatter: (v: number) => `${v} atleti` } },
-  stroke: { show: false },
+  stroke: { width: 2, colors: [neutral.value.surface] },
 }))
 
 const historySparklineSeries = computed(() => {
@@ -260,24 +259,18 @@ const historySparklineCategories = computed(() => {
 })
 
 const historySparklineOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'area', background: 'transparent', toolbar: { show: false }, animations: { enabled: true } },
-  stroke: { curve: 'smooth', width: 2.5 },
-  fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.25, opacityTo: 0.02 } },
-  colors: ['#6366f1'],
+  fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: 0.3, opacityTo: 0.02 } },
   xaxis: {
     categories: historySparklineCategories.value,
-    labels: { style: { fontSize: '10px' }, rotate: -30 },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
+    labels: { rotate: -30 },
   },
-  yaxis: { min: 0, max: 10, tickAmount: 5, labels: { style: { fontSize: '10px' }, formatter: (v: number) => v.toFixed(0) } },
-  grid: { borderColor: 'rgba(148,163,184,0.2)', strokeDashArray: 4 },
+  yaxis: { min: 0, max: 10, tickAmount: 5, labels: { formatter: (v: number) => v.toFixed(0) } },
   markers: { size: 4, strokeWidth: 0 },
+  legend: { show: false },
   tooltip: { y: { formatter: (v: number) => `RPE ${v}/10` } },
-  dataLabels: { enabled: false },
   annotations: {
     yaxis: [
-      { y: 7, borderColor: '#ef4444', borderWidth: 1, strokeDashArray: 4, label: { text: 'Soglia rischio', style: { fontSize: '10px', color: '#ef4444', background: 'transparent' } } },
+      { y: 7, borderColor: chartStatus.value.danger, borderWidth: 1, strokeDashArray: 4, label: { text: 'Soglia rischio', borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.danger, background: 'transparent' } } },
     ],
   },
 }))
@@ -367,12 +360,7 @@ onMounted(fetchOverview)
           <!-- Donut chart -->
           <div class="rounded-xl border border-border/60 bg-card p-4 lg:w-56 shrink-0">
             <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1">Zone RPE</p>
-            <ClientOnly>
-              <VueApexCharts type="donut" height="168" :options="rpeDistributionOptions" :series="rpeDistributionSeries" />
-              <template #fallback>
-                <div class="h-[168px] flex items-center justify-center text-xs text-muted-foreground">Caricamento...</div>
-              </template>
-            </ClientOnly>
+            <AppChart type="donut" :height="168" :loading="loading" :options="rpeDistributionOptions" :series="rpeDistributionSeries" />
           </div>
         </div>
 
@@ -480,12 +468,7 @@ onMounted(fetchOverview)
         <div v-if="!loadingHistory && hasHistoryItems" class="rounded-xl border border-border/60 bg-card p-4">
           <p class="text-xs font-semibold text-foreground leading-none">Andamento RPE</p>
           <p class="text-[10px] text-muted-foreground mt-0.5 mb-2">Sessioni in ordine cronologico · soglia rischio a 7</p>
-          <ClientOnly>
-            <VueApexCharts type="area" height="150" :options="historySparklineOptions" :series="historySparklineSeries" />
-            <template #fallback>
-              <div class="h-[150px] flex items-center justify-center text-xs text-muted-foreground">Caricamento grafico...</div>
-            </template>
-          </ClientOnly>
+          <AppChart type="area" :height="150" :options="historySparklineOptions" :series="historySparklineSeries" />
         </div>
 
         <!-- Loading -->

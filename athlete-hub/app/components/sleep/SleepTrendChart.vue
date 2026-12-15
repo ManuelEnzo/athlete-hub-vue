@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import type { ApexOptions } from 'apexcharts'
 import type { SleepResponseDto } from '@/types/api'
-import { ClientOnly } from '#components'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppChart from '@/components/charts/AppChart.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-
-const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
 
 const props = defineProps<{
   history: SleepResponseDto[]
@@ -18,106 +15,69 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'select-date', date: string): void }>()
 
 const { t } = useI18n()
+const { palette, status } = useChartTheme()
 
 const sorted = computed(() =>
   [...props.history].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
 )
 
-const categories = computed(() => sorted.value.map(e => {
+const categories = computed(() => sorted.value.map((e) => {
   const d = new Date(e.date)
   return `${d.getDate()}/${d.getMonth() + 1}`
 }))
 
-const series = computed(() => [
-  {
-    name: t('sleep.chart.hoursSlept'),
-    type: 'area',
-    data: sorted.value.map(e => e.hoursSlept ?? null),
-  },
-  {
-    name: t('sleep.chart.quality'),
-    type: 'line',
-    data: sorted.value.map(e => e.sleepQuality != null ? e.sleepQuality / 10 : null),
-  },
-])
+const hoursSeries = computed(() => [{
+  name: t('sleep.chart.hoursSlept'),
+  data: sorted.value.map(e => e.hoursSlept ?? null),
+}])
 
-const chartOptions = computed<ApexOptions>(() => ({
-  chart: {
-    type: 'line',
-    toolbar: { show: false },
-    zoom: { enabled: false },
-    events: {
-      dataPointSelection: (_e: Event, _ctx: unknown, config: { dataPointIndex: number }) => {
-        const entry = sorted.value[config.dataPointIndex]
-        if (entry) emit('select-date', entry.date)
-      },
-    },
+// Qualità su scala 0-100 %: grafico a parte, mai su un secondo asse
+const qualitySeries = computed(() => [{
+  name: t('sleep.chart.quality'),
+  data: sorted.value.map(e => e.sleepQuality ?? null),
+}])
+
+const selectEvent = {
+  dataPointSelection: (_e: Event, _ctx: unknown, config: { dataPointIndex: number }) => {
+    const entry = sorted.value[config.dataPointIndex]
+    if (entry)
+      emit('select-date', entry.date)
   },
-  colors: ['#6366f1', '#f59e0b'],
-  stroke: {
-    curve: 'smooth',
-    width: [2, 3],
-  },
-  fill: {
-    type: ['gradient', 'solid'],
-    gradient: {
-      shadeIntensity: 0.1,
-      opacityFrom: 0.4,
-      opacityTo: 0.05,
-      stops: [0, 90, 100],
-    },
-  },
-  markers: {
-    size: [4, 5],
-    strokeWidth: 0,
-    hover: { size: 7 },
-  },
-  xaxis: {
-    categories: categories.value,
-    labels: { style: { fontSize: '11px', fontWeight: 600 } },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
-  },
-  yaxis: [
-    {
-      title: { text: t('sleep.chart.hours'), style: { fontSize: '11px' } },
-      min: 0,
-      max: 12,
-      labels: { formatter: (v: number) => `${v}h` },
-    },
-    {
-      opposite: true,
-      title: { text: t('sleep.chart.qualityScale'), style: { fontSize: '11px' } },
-      min: 0,
-      max: 10,
-      labels: { formatter: (v: number) => v.toFixed(0) },
-    },
-  ],
-  tooltip: {
-    shared: true,
-    intersect: false,
-    y: [
-      { formatter: (v: number) => `${v?.toFixed(1)}h` },
-      { formatter: (v: number) => v != null ? `${(v * 10).toFixed(0)}%` : '—' },
-    ],
-  },
+}
+
+const hoursOptions = computed<ApexOptions>(() => ({
+  chart: { group: 'sleep-trend', id: 'sleep-hours', events: selectEvent },
+  colors: [palette.value[0]],
+  fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: 0.35, opacityTo: 0.02 } },
+  markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
+  xaxis: { categories: categories.value, labels: { show: false } },
+  yaxis: { min: 0, max: 12, tickAmount: 4, labels: { minWidth: 32, formatter: (v: number) => `${v}h` } },
+  tooltip: { shared: true, intersect: false, y: { formatter: (v: number) => `${v?.toFixed(1)}h` } },
+  legend: { show: false },
   annotations: {
-    yaxis: [
-      {
-        y: 7,
-        y2: 9,
-        borderColor: '#22c55e',
-        fillColor: '#22c55e',
-        opacity: 0.05,
-        label: {
-          text: t('sleep.chart.optimalZone'),
-          style: { fontSize: '10px', color: '#22c55e' },
-        },
+    yaxis: [{
+      y: 7,
+      y2: 9,
+      borderColor: 'transparent',
+      fillColor: status.value.success,
+      opacity: 0.08,
+      label: {
+        text: t('sleep.chart.optimalZone'),
+        borderWidth: 0,
+        style: { fontSize: '10px', color: status.value.success, background: 'transparent' },
       },
-    ],
+    }],
   },
-  grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
-  legend: { position: 'top', horizontalAlign: 'right', fontSize: '12px' },
+}))
+
+const qualityOptions = computed<ApexOptions>(() => ({
+  chart: { group: 'sleep-trend', id: 'sleep-quality', events: selectEvent },
+  colors: [palette.value[1]],
+  markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
+  xaxis: { categories: categories.value },
+  yaxis: { min: 0, max: 100, tickAmount: 2, labels: { minWidth: 32, formatter: (v: number) => `${v.toFixed(0)}%` } },
+  tooltip: { shared: true, intersect: false, y: { formatter: (v: number) => v != null ? `${v.toFixed(0)}%` : '—' } },
+  legend: { show: false },
 }))
 </script>
 
@@ -128,21 +88,26 @@ const chartOptions = computed<ApexOptions>(() => ({
         {{ t('sleep.chart.trendTitle') }}
       </CardTitle>
     </CardHeader>
-    <CardContent>
-      <div v-if="loading" class="space-y-2">
-        <Skeleton class="h-[260px] w-full rounded-lg" />
-      </div>
-      <div v-else-if="!history.length" class="h-[260px] flex items-center justify-center text-muted-foreground text-sm font-medium">
-        {{ t('sleep.noData') }}
-      </div>
-      <ClientOnly v-else>
-        <VueApexCharts
-          type="line"
-          height="260"
-          :options="chartOptions"
-          :series="series"
-        />
-      </ClientOnly>
+    <CardContent class="space-y-1">
+      <AppChart
+        v-if="loading || !history.length"
+        type="area"
+        :height="260"
+        :loading="loading"
+        :series="[]"
+        :empty-title="t('sleep.noData')"
+        empty-description=""
+      />
+      <template v-else>
+        <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span class="inline-block size-2 rounded-full bg-chart-1" />{{ t('sleep.chart.hoursSlept') }}
+        </p>
+        <AppChart type="area" :height="170" :options="hoursOptions" :series="hoursSeries" />
+        <p class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span class="inline-block size-2 rounded-full bg-chart-2" />{{ t('sleep.chart.quality') }}
+        </p>
+        <AppChart type="line" :height="120" :options="qualityOptions" :series="qualitySeries" />
+      </template>
     </CardContent>
   </Card>
 </template>

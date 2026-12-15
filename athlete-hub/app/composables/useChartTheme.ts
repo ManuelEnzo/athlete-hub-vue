@@ -56,6 +56,7 @@ interface ThemeSnapshot {
   mutedText: string
   grid: string
   axis: string
+  surface: string
   fontFamily: string
 }
 
@@ -73,6 +74,7 @@ function readTheme(): ThemeSnapshot {
     mutedText: readVar(style, '--muted-foreground'),
     grid: readVar(style, '--chart-grid'),
     axis: readVar(style, '--chart-axis'),
+    surface: readVar(style, '--card'),
     fontFamily: style.fontFamily,
   }
 }
@@ -93,6 +95,8 @@ export function useChartTheme() {
 
   const palette = computed(() => snapshot.value.palette)
   const status = computed(() => snapshot.value.status)
+  /** Colori neutri: superficie delle card (per i distacchi tra segmenti) e asse */
+  const neutral = computed(() => ({ surface: snapshot.value.surface, axis: snapshot.value.axis }))
 
   const baseOptions = computed<ApexOptions>(() => {
     const s = snapshot.value
@@ -147,5 +151,5 @@ export function useChartTheme() {
     }
   })
 
-  return { palette, status, baseOptions, isDark }
+  return { palette, status, neutral, baseOptions, isDark }
 }

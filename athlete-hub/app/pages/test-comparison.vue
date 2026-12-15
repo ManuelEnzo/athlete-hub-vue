@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onMounted, computed, ref, defineAsyncComponent } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import type { ApexOptions } from 'apexcharts'
 import { useI18n } from 'vue-i18n'
 import { BarChart2, Loader2, User } from 'lucide-vue-next'
+import AppChart from '@/components/charts/AppChart.vue'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTestService } from '~/services/testService'
@@ -10,10 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAthletesStore } from '~/stores/athletesStore'
 
 const { t } = useI18n()
+const { palette, baseOptions } = useChartTheme()
 
 const svc = useTestService()
-const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
-import { ClientOnly } from '#components'
 const { data, loading, error } = svc
 
 // Athlete selection
@@ -127,8 +127,6 @@ const metricAvgSeries = computed(() => {
 })
 
 const metricAvgOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'bar', toolbar: { show: false } },
-  plotOptions: { bar: { borderRadius: 6 } },
   xaxis: {
     categories: metrics.value.map((m: any) => m.name),
     labels: { rotate: -35, hideOverlappingLabels: true },
@@ -143,10 +141,11 @@ const metricAvgOptions = computed<ApexOptions>(() => ({
     intersect: false,
     y: { formatter: (v: number) => (v == null ? '-' : `${v}%`) },
   },
-  dataLabels: { enabled: true, formatter: (v: number) => (v == null ? '-' : `${v}%`) },
+  dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '10px', colors: [baseOptions.value.chart?.foreColor ?? '#666'] }, formatter: (v: number) => (v == null ? '-' : `${v}%`) },
+  plotOptions: { bar: { dataLabels: { position: 'top' } } },
   legend: { show: false },
   responsive: [
-    { breakpoint: 768, options: { plotOptions: { bar: { borderRadius: 4 } }, xaxis: { labels: { rotate: -25 } } } },
+    { breakpoint: 768, options: { xaxis: { labels: { rotate: -25 } } } },
   ],
 }))
 
@@ -168,9 +167,7 @@ const metricDeltaSeries = computed(() => {
 })
 
 const metricDeltaOptions = computed<ApexOptions>(() => ({
-  chart: { type: 'line', toolbar: { show: false } },
-  stroke: { curve: 'smooth', width: 3 },
-  markers: { size: 4 },
+  colors: [palette.value[1]],
   xaxis: {
     categories: metrics.value.map((m: any) => m.name),
     labels: { rotate: -35, hideOverlappingLabels: true },
@@ -185,10 +182,10 @@ const metricDeltaOptions = computed<ApexOptions>(() => ({
     intersect: false,
     y: { formatter: (v: number) => (v == null ? '-' : `${v}`) },
   },
-  dataLabels: { enabled: true, formatter: (v: number) => (v == null ? '-' : `${v}`) },
+  dataLabels: { enabled: false },
   legend: { show: false },
   responsive: [
-    { breakpoint: 768, options: { markers: { size: 3 }, xaxis: { labels: { rotate: -25 } } } },
+    { breakpoint: 768, options: { xaxis: { labels: { rotate: -25 } } } },
   ],
 }))
 
@@ -308,9 +305,7 @@ const tableRows = computed(() => {
               <CardTitle class="text-sm font-semibold">{{ t('testComparison.kpi.bestMetric') }}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ClientOnly>
-                <VueApexCharts v-if="selectedTest" :options="metricAvgOptions" :series="metricAvgSeries" type="bar" height="220" />
-              </ClientOnly>
+              <AppChart type="bar" :height="220" :options="metricAvgOptions" :series="metricAvgSeries" />
             </CardContent>
           </Card>
 
@@ -319,9 +314,7 @@ const tableRows = computed(() => {
               <CardTitle class="text-sm font-semibold">{{ t('testComparison.delta') }}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ClientOnly>
-                <VueApexCharts v-if="selectedTest" :options="metricDeltaOptions" :series="metricDeltaSeries" type="line" height="220" />
-              </ClientOnly>
+              <AppChart type="bar" :height="220" :options="metricDeltaOptions" :series="metricDeltaSeries" />
             </CardContent>
           </Card>
         </div>

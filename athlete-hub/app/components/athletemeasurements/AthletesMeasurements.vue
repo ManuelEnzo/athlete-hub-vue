@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ApexOptions } from 'apexcharts'
 import type {
   AthleteMeasurementsCreateRequest,
   AthleteMeasurementsResponse,
@@ -6,10 +7,11 @@ import type {
   AthleteResponse,
 } from '@/types/api'
 import { Activity, ClipboardList, Edit3, Loader2, Plus, Trash2, TrendingUp } from 'lucide-vue-next'
-import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { athleteApi } from '@/api/business'
+import AppChart from '@/components/charts/AppChart.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -30,10 +32,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:showForm', 'refresh'])
 
-// Import ApexCharts per SSR safety
-const VueApexCharts = defineAsyncComponent(() =>
-  import('vue3-apexcharts'),
-)
 
 const { t } = useI18n()
 const notifications = useToast()
@@ -86,72 +84,28 @@ const chartData = computed(() => {
     }))
 })
 
-// ApexCharts options for line chart
-const chartOptions = computed(() => ({
-  chart: {
-    type: 'line' as const,
-    toolbar: { show: false },
-    foreColor: '#000',
-    sparkline: { enabled: false },
-    animations: { enabled: true },
-  },
-  colors: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'],
-  fill: {
-    type: 'gradient' as const,
-    gradient: {
-      shadeIntensity: 0.5,
-      opacityFrom: 0.45,
-      opacityTo: 0.05,
-      stops: [20, 100, 100, 100],
-    },
-  },
-  stroke: { curve: 'smooth' as const, width: 3 },
-  markers: { size: 6, hover: { size: 8, sizeOffset: 2 }, strokeWidth: 0 },
-  xaxis: {
-    categories: chartData.value.map(d => d.date),
-    labels: { style: { colors: 'inherit', fontSize: '12px', fontWeight: 500 } },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
-  },
-  yaxis: {
-    labels: { style: { colors: 'inherit', fontSize: '12px' } },
-    title: { text: undefined },
-    axisBorder: { show: false },
-  },
-  grid: { borderColor: 'hsl(var(--muted-foreground) / 0.15)', strokeDashArray: 4, padding: { left: 10, right: 20 } },
-  tooltip: { enabled: true, theme: 'dark' as const, style: { fontSize: '13px', fontFamily: 'system-ui' }, x: { format: 'dd MMM' } },
-  legend: { position: 'top' as const, horizontalAlign: 'right' as const, fontSize: '13px', fontFamily: 'system-ui', labels: { colors: 'inherit' }, markers: { size: 8 } },
-  responsive: [
-    {
-      breakpoint: 768,
-      options: {
-        legend: { position: 'bottom', horizontalAlign: 'center' },
-        chart: { height: 260 }
-      }
-    }
-  ],
-  states: {
-    hover: { filter: { type: 'none' } },
-    active: { filter: { type: 'none' } },
-  },
+// Opzioni specifiche: il resto (colori, griglia, tooltip) arriva da AppChart
+const chartOptions = computed<ApexOptions>(() => ({
+  markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
+  xaxis: { categories: chartData.value.map(d => d.date) },
 }))
 
 const chartSeries = computed(() => [
   {
     name: t('measurements.card.weight'),
-    data: chartData.value.map(d => d[t('measurements.card.weight')] || 0),
+    data: chartData.value.map(d => Number(d[t('measurements.card.weight')]) || null),
   },
   {
     name: t('measurements.card.waist'),
-    data: chartData.value.map(d => d[t('measurements.card.waist')] || 0),
+    data: chartData.value.map(d => Number(d[t('measurements.card.waist')]) || null),
   },
   {
     name: t('measurements.card.chest'),
-    data: chartData.value.map(d => d[t('measurements.card.chest')] || 0),
+    data: chartData.value.map(d => Number(d[t('measurements.card.chest')]) || null),
   },
   {
     name: t('measurements.card.hip'),
-    data: chartData.value.map(d => d[t('measurements.card.hip')] || 0),
+    data: chartData.value.map(d => Number(d[t('measurements.card.hip')]) || null),
   },
 ])
 
@@ -417,9 +371,7 @@ async function confirmDelete() {
           </div>
         </CardHeader>
         <CardContent class="pt-6">
-          <ClientOnly>
-            <VueApexCharts type="line" :options="chartOptions" :series="chartSeries" height="300" />
-          </ClientOnly>
+          <AppChart type="line" :height="300" :options="chartOptions" :series="chartSeries" />
         </CardContent>
       </Card>
     </Transition>
