@@ -904,6 +904,8 @@
     "fields": {
       "notes": "Note (opzionale)",
       "notesPlaceholder": "Aggiungi eventuali note...",
+      "duration": "Durata effettiva (minuti)",
+      "durationHint": "Lascia vuoto per usare la durata pianificata",
       "rpe": "rpe"
     },
     "buttons": {
@@ -926,7 +928,8 @@
       "waiting": "In attesa di compilazione"
     },
     "validation": {
-      "range": "L'RPE deve essere compreso tra 1 e 10"
+      "range": "L'RPE deve essere compreso tra 1 e 10",
+      "duration": "La durata deve essere compresa tra 0 e 600 minuti"
     },
     "success": {
       "sent": "RPE inviato con successo!",
@@ -1916,6 +1919,10 @@
     "clearChat": "Svuota chat",
     "networkError": "Errore di connessione. Riprova.",
     "fatigue": "Fatica",
+    "statusLoad": "Carico",
+    "statusSleep": "Sonno",
+    "statusInjury": "Infortunio",
+    "statusOverall": "Complessivo",
     "activeInjury": "Infortunio attivo",
     "noInjury": "Nessun infortunio",
     "avgHours": "Ore medie",
@@ -1943,5 +1950,43 @@
       "noData": "N/D"
     },
     "replyPlaceholder": "Rispondi alla domanda..."
+  },
+  "monitoring": {
+    "notAvailable": "n/d",
+    "legendTitle": "Soglie ACWR",
+    "status": {
+      "Green": "Ottimale",
+      "Yellow": "Attenzione",
+      "Red": "Critico",
+      "Grey": "Dati insufficienti"
+    },
+    "indicators": {
+      "overall": "Complessivo",
+      "load": "Carico",
+      "sleep": "Sonno",
+      "injury": "Infortunio"
+    },
+    "reasonsShort": {
+      "ACWR_HIGH": "ACWR sopra la soglia di attenzione",
+      "ACWR_DANGER": "ACWR sopra la soglia critica",
+      "ACWR_LOW": "ACWR sotto la soglia minima",
+      "MONOTONY_HIGH": "Monotonia del carico elevata",
+      "SLEEP_HOURS_LOW": "Ore di sonno sotto la soglia",
+      "SLEEP_QUALITY_LOW": "Qualità del sonno sotto la soglia",
+      "INJURY_RETURN_TO_PLAY": "Rientro recente da infortunio"
+    },
+    "reasons": {
+      "ACWR_HIGH": "ACWR {value} sopra la soglia di attenzione ({threshold})",
+      "ACWR_DANGER": "ACWR {value} sopra la soglia critica ({threshold})",
+      "ACWR_LOW": "ACWR {value} sotto la soglia minima ({threshold})",
+      "MONOTONY_HIGH": "Monotonia del carico {value} sopra {threshold}",
+      "LOAD_INSUFFICIENT_DATA": "Storico di carico insufficiente per calcolare l'ACWR",
+      "SLEEP_HOURS_LOW": "Ore di sonno {value} sotto la soglia ({threshold})",
+      "SLEEP_QUALITY_LOW": "Qualità del sonno {value} sotto la soglia ({threshold})",
+      "SLEEP_NO_DATA": "Nessun dato di sonno recente",
+      "INJURY_ACTIVE": "Infortunio attivo",
+      "INJURY_REHAB": "Infortunio in riabilitazione",
+      "INJURY_RETURN_TO_PLAY": "Rientro recente da infortunio ({value} giorni, finestra di {threshold})"
+    }
   }
 }

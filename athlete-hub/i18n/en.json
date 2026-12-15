@@ -923,6 +923,8 @@
     "fields": {
       "notes": "Notes (optional)",
       "notesPlaceholder": "Add any notes...",
+      "duration": "Actual duration (minutes)",
+      "durationHint": "Leave empty to use the planned duration",
       "rpe": "rpe"
     },
     "buttons": {
@@ -945,7 +947,8 @@
       "unknown": "unknown"
     },
     "validation": {
-      "range": "RPE must be between 1 and 10"
+      "range": "RPE must be between 1 and 10",
+      "duration": "Duration must be between 0 and 600 minutes"
     },
     "success": {
       "sent": "RPE submitted successfully!",
@@ -1893,6 +1896,10 @@
     "clearChat": "Clear chat",
     "networkError": "Connection error. Please try again.",
     "fatigue": "Fatigue",
+    "statusLoad": "Load",
+    "statusSleep": "Sleep",
+    "statusInjury": "Injury",
+    "statusOverall": "Overall",
     "activeInjury": "Active Injury",
     "noInjury": "No Injury",
     "avgHours": "Avg Hours",
@@ -1920,5 +1927,43 @@
       "noData": "N/A"
     },
     "replyPlaceholder": "Reply to the question..."
+  },
+  "monitoring": {
+    "notAvailable": "n/a",
+    "legendTitle": "ACWR thresholds",
+    "status": {
+      "Green": "Optimal",
+      "Yellow": "Caution",
+      "Red": "Critical",
+      "Grey": "Insufficient data"
+    },
+    "indicators": {
+      "overall": "Overall",
+      "load": "Load",
+      "sleep": "Sleep",
+      "injury": "Injury"
+    },
+    "reasonsShort": {
+      "ACWR_HIGH": "ACWR above the caution threshold",
+      "ACWR_DANGER": "ACWR above the critical threshold",
+      "ACWR_LOW": "ACWR below the minimum threshold",
+      "MONOTONY_HIGH": "High load monotony",
+      "SLEEP_HOURS_LOW": "Sleep hours below threshold",
+      "SLEEP_QUALITY_LOW": "Sleep quality below threshold",
+      "INJURY_RETURN_TO_PLAY": "Recent return from injury"
+    },
+    "reasons": {
+      "ACWR_HIGH": "ACWR {value} above the caution threshold ({threshold})",
+      "ACWR_DANGER": "ACWR {value} above the critical threshold ({threshold})",
+      "ACWR_LOW": "ACWR {value} below the minimum threshold ({threshold})",
+      "MONOTONY_HIGH": "Load monotony {value} above {threshold}",
+      "LOAD_INSUFFICIENT_DATA": "Not enough load history to compute ACWR",
+      "SLEEP_HOURS_LOW": "Sleep hours {value} below threshold ({threshold})",
+      "SLEEP_QUALITY_LOW": "Sleep quality {value} below threshold ({threshold})",
+      "SLEEP_NO_DATA": "No recent sleep data",
+      "INJURY_ACTIVE": "Active injury",
+      "INJURY_REHAB": "Injury in rehabilitation",
+      "INJURY_RETURN_TO_PLAY": "Recent return from injury ({value} days, window of {threshold})"
+    }
   }
 }

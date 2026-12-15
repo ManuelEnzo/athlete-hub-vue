@@ -98,7 +98,7 @@ export class AIInsightsService {
   private static assessInjuryRisk(data: CoachDashboardSummaryDto, _athletes: AthleteResponse[]): AIInsight[] {
     const insights: AIInsight[] = []
     const riskAlerts = data.riskAlerts || []
-    const highRisk = riskAlerts.filter(a => Number.parseFloat(String(a.acwrValue || 0)) > 1.5).length
+    const highRisk = riskAlerts.filter(a => a.reasons?.some(r => r.code === 'ACWR_DANGER')).length
     if (highRisk > 0) {
       insights.push({ id: 'injury_risk_high', title: 'High Injury Risk Detected', message: `${highRisk} athletes at elevated injury risk.`, severity: 'critical', icon: 'AlertTriangle', confidence: 80, timestamp: new Date() })
     }

@@ -39,7 +39,6 @@ export function useRealtimeMonitor() {
   // Configuration
   const THRESHOLDS = {
     readinessDrop: 20, // percentage points drop
-    acwrHigh: 1.5,
     injuryRiskScore: 70,
     recoveryThreshold: 80,
     performanceSpike: 15, // percentage increase
@@ -58,6 +57,7 @@ export function useRealtimeMonitor() {
           name: 'Marco Rossi',
           readiness: 65,
           acwr: 1.8,
+          loadStatus: 'Red',
           rpe: 85,
           injuries: ['knee strain'],
           performance: 78,
@@ -67,6 +67,7 @@ export function useRealtimeMonitor() {
           name: 'Luca Bianchi',
           readiness: 35,
           acwr: 1.2,
+          loadStatus: 'Green',
           rpe: 88,
           injuries: [],
           performance: 72,
@@ -106,15 +107,15 @@ export function useRealtimeMonitor() {
       })
     }
 
-    // Check ACWR
-    if (athlete.acwr > THRESHOLDS.acwrHigh && prevAthlete.acwr <= THRESHOLDS.acwrHigh) {
+    // Check carico: il semaforo (e le soglie) arrivano dal backend
+    if (athlete.loadStatus === 'Red' && prevAthlete.loadStatus !== 'Red') {
       newEvents.push({
         id: `event-${Date.now()}-acwr`,
         timestamp: new Date(),
         athleteId: athlete.id,
         athleteName: athlete.name,
         type: 'acwr_high',
-        severity: athlete.acwr > 2.0 ? 'critical' : 'warning',
+        severity: 'critical',
         message: `ACWR alto: ${athlete.acwr.toFixed(2)} - Rischio infortunio`,
         previousValue: prevAthlete.acwr,
         currentValue: athlete.acwr,

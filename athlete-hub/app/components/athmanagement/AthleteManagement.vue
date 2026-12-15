@@ -45,16 +45,16 @@ const form = reactive({
   height: 0,
   gender: 'F',
   tokenSleepId: '',
-  preferredSleepSource: 0 as PreferredSleepSource,
+  preferredSleepSource: 'Unknown' as PreferredSleepSource,
 })
 
 // UI state
 const searchQuery = ref('')
 
 const sleepSourceOptions = computed(() => [
-  { value: 1 as PreferredSleepSource, label: t('fields.sleepSourceDevice'), icon: Smartphone },
-  { value: 2 as PreferredSleepSource, label: t('fields.sleepSourceQuestionnaire'), icon: ClipboardList },
-  { value: 0 as PreferredSleepSource, label: t('fields.sleepSourceUnknown'), icon: HelpCircle },
+  { value: 'Device' as PreferredSleepSource, label: t('fields.sleepSourceDevice'), icon: Smartphone },
+  { value: 'Questionnaire' as PreferredSleepSource, label: t('fields.sleepSourceQuestionnaire'), icon: ClipboardList },
+  { value: 'Unknown' as PreferredSleepSource, label: t('fields.sleepSourceUnknown'), icon: HelpCircle },
 ])
 
 const displayedAthletes = computed(() => {
@@ -211,7 +211,7 @@ function editAthlete(a: AthleteResponse) {
     height: a.height,
     gender: a.gender || 'F',
     tokenSleepId: a.tokenSleepId,
-    preferredSleepSource: (a.preferredSleepSource ?? 0) as PreferredSleepSource,
+    preferredSleepSource: (a.preferredSleepSource ?? 'Unknown') as PreferredSleepSource,
   })
 
   emit('update:showForm', true)
@@ -261,7 +261,7 @@ function resetForm() {
     height: 0,
     gender: 'F',
     tokenSleepId: '',
-    preferredSleepSource: 0 as PreferredSleepSource,
+    preferredSleepSource: 'Unknown' as PreferredSleepSource,
   })
 
   emit('update:showForm', false)

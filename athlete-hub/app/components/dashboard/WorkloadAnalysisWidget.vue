@@ -53,19 +53,20 @@ const workloadTrend = computed(() => {
   return Math.round(((current - previous) / previous) * 100)
 })
 
+function hasReason(athlete: any, ...codes: string[]): boolean {
+  return (athlete?.reasons ?? []).some((r: { code: string }) => codes.includes(r.code))
+}
+
 const acwrStatuses = computed(() => {
   const athletes = dashboardStore.athletes
   if (!athletes || athletes.length === 0)
     return []
 
   const list = athletes as any[]
-  const optimal = list.filter((a) => {
-    const acwr = a.acwr || 0
-    return acwr >= 0.8 && acwr <= 1.3
-  }).length
-
-  const high = list.filter(a => (a.acwr || 0) > 1.3).length
-  const low = list.filter(a => (a.acwr || 0) < 0.8).length
+  // Classificazione dai codici motivazione calcolati dal backend
+  const optimal = list.filter(a => a.loadStatus === 'Green').length
+  const high = list.filter(a => hasReason(a, 'ACWR_HIGH', 'ACWR_DANGER')).length
+  const low = list.filter(a => hasReason(a, 'ACWR_LOW')).length
 
   const total = list.length
 
@@ -102,10 +103,7 @@ const spikes = computed(() => {
     return []
 
   return (athletes as any[])
-    .filter((a) => {
-      const acwr = a.acwr || 0
-      return acwr > 1.5
-    })
+    .filter(a => hasReason(a, 'ACWR_DANGER'))
     .map(a => ({
       id: a.id,
       athleteName: a.name || a.displayName,
@@ -125,7 +123,7 @@ const topAthletesByWorkload = computed(() => {
       name: a.name || a.displayName || 'Unknown',
       workload: Math.round(a.recentWorkload || 0),
       acwr: (a.acwr || 0).toFixed(2),
-      acwrStatus: (a.acwr || 0) > 1.3 ? 'High' : (a.acwr || 0) < 0.8 ? 'Low' : 'Optimal',
+      acwrStatus: hasReason(a, 'ACWR_HIGH', 'ACWR_DANGER') ? 'High' : hasReason(a, 'ACWR_LOW') ? 'Low' : 'Optimal',
     }))
     .sort((a, b) => b.workload - a.workload)
     .slice(0, 5)

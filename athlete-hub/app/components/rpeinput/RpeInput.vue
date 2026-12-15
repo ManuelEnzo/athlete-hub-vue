@@ -31,7 +31,30 @@ const sessionInfo = ref<RpeLinkQueueResponseDto | null>(null)
 const form = reactive({
   rpeValue: 1,
   notes: '',
+  // minuti effettivi; stringa vuota = usa la durata pianificata
+  durationMinutes: '' as number | string | null,
 })
+
+const MAX_DURATION_MINUTES = 600
+const durationError = ref('')
+
+// Normalizza il campo: vuoto -> null; altrimenti il numero (può essere fuori range)
+function parseDuration(): number | null {
+  const v = form.durationMinutes
+  if (v === '' || v === null || v === undefined)
+    return null
+  return Number(v)
+}
+
+function validateDuration(): boolean {
+  const d = parseDuration()
+  if (d !== null && (!Number.isInteger(d) || d < 0 || d > MAX_DURATION_MINUTES)) {
+    durationError.value = t('rpe.validation.duration')
+    return false
+  }
+  durationError.value = ''
+  return true
+}
 
 function getRpeLabel(val: number) {
   if (val === 0)
@@ -56,6 +79,8 @@ async function fetchSessionDetails() {
   try {
     const res = await athleteApi.getAllInfoFromToken(rpeToken)
     sessionInfo.value = res.data.value
+    // Precompila con la durata pianificata (vuoto se non impostata)
+    form.durationMinutes = sessionInfo.value?.plannedDurationMinutes ?? ''
   }
   catch (err: any) {
     const msg = err?.payload?.error?.message || t('rpe.error.invalidToken')
@@ -72,19 +97,27 @@ async function submitRpe() {
     return
   }
 
+  if (!validateDuration())
+    return
+
   loading.value = true
   try {
     const payload: RpeLinkQueueSubmitRpeDto = {
       tokenId: rpeToken,
       rpeValue: form.rpeValue,
       notes: form.notes,
+      durationMinutes: parseDuration(),
     }
     await athleteApi.submitRpe(payload)
     submitted.value = true
     notifications.success(t('rpe.success.sent'))
   }
   catch (err: any) {
-    const msg = err?.payload?.error?.message || t('rpe.error.sending')
+    // Include il messaggio del backend (es. INVALID_DURATION)
+    const apiError = err?.payload?.error ?? err?.response?.data?.error
+    const msg = apiError?.message || t('rpe.error.sending')
+    if (apiError?.code === 'INVALID_DURATION')
+      durationError.value = msg
     notifications.error(msg)
   }
   finally {
@@ -159,6 +192,28 @@ onMounted(() => {
                 {{ getRpeLabel(form.rpeValue) }}
               </Badge>
             </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="rpe-duration" class="text-xs font-semibold uppercase text-muted-foreground ml-1">
+              {{ t('rpe.fields.duration') }}
+            </label>
+            <input
+              id="rpe-duration"
+              v-model.number="form.durationMinutes"
+              type="number" min="0" max="600" step="1"
+              inputmode="numeric"
+              :disabled="submitted"
+              :class="durationError ? 'border-destructive' : 'border-input'"
+              class="w-full p-2 rounded-md bg-background border focus:ring-1 focus:ring-primary transition-all text-sm"
+              @input="durationError = ''"
+            >
+            <p v-if="durationError" class="text-xs text-destructive ml-1" role="alert">
+              {{ durationError }}
+            </p>
+            <p v-else class="text-[11px] text-muted-foreground ml-1">
+              {{ t('rpe.fields.durationHint') }}
+            </p>
           </div>
 
           <div class="space-y-2">

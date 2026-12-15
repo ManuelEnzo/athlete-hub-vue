@@ -49,7 +49,8 @@ export interface UserProfileResponse {
   createdAt: string // Arriva come stringa ISO dal JSON
 }
 
-export type PreferredSleepSource = 0 | 1 | 2 | 3 // Unknown=0, Device=1, Questionnaire=2, Mixed=3
+// Gli enum arrivano come stringhe (JsonStringEnumConverter)
+export type PreferredSleepSource = 'Unknown' | 'Device' | 'Questionnaire' | 'Mixed'
 
 export interface AthleteResponse {
   id: number
@@ -301,6 +302,7 @@ export interface RpeLinkQueueResponseDto {
   id: number
   athleteFullName: string
   eventName: string
+  plannedDurationMinutes?: number | null
 }
 
 // DTO per inviare il voto RPE (POST)
@@ -308,6 +310,7 @@ export interface RpeLinkQueueSubmitRpeDto {
   tokenId: string
   rpeValue: number
   notes?: string
+  durationMinutes?: number | null
 }
 
 export interface RpeLastSessionOverviewDto {
@@ -341,16 +344,70 @@ export interface Pagination<T> {
 
 // Shared/types/api.ts (o dove gestisci i tuoi DTO in TS)
 
+// --- Monitoraggio: semafori, motivazioni e soglie calcolati dal backend ---
+export type IndicatorStatus = 'Green' | 'Yellow' | 'Red' | 'Grey'
+
+export interface StatusReason {
+  code: string
+  indicator: 'Load' | 'Sleep' | 'Injury' | string
+  value?: number | null
+  threshold?: number | null
+}
+
+export interface ReadinessBreakdown {
+  base: number
+  loadPenalty: number
+  sleepPenalty: number
+  injuryPenalty: number
+  total: number
+}
+
+// Soglie e finestre del modello (GET /Monitoring/config)
+export interface MonitoringConfig {
+  seriesDays: number
+  acuteDays: number
+  chronicDays: number
+  minHistoryDays: number
+  acwrLow: number
+  acwrHigh: number
+  acwrDanger: number
+  monotonyHigh: number
+  sleepBaselineDays: number
+  sleepBaselineMinLogs: number
+  sleepZYellow: number
+  sleepZRed: number
+  sleepHoursYellow: number
+  sleepHoursRed: number
+  sleepQualityYellow: number
+  sleepQualityRed: number
+  returnToPlayDays: number
+  loadPenaltyYellow: number
+  loadPenaltyRed: number
+  sleepPenaltyYellow: number
+  sleepPenaltyRed: number
+}
+
 export interface AthleteCurrentStateDto {
   athleteId: number
   date: string
   acuteLoad: number
   chronicLoad: number
   acwr: number
-  sleepFactor: number
-  recoveryScore: number
-  fatigueScore: number
   readinessScore: number
+  sleepDataAvailable?: boolean
+  injuryImpact?: 'None' | 'Recovering' | 'Active' | 'Severe'
+  injuryPenalty?: number
+  isSufficientData?: boolean
+  recentRpeDays?: number
+  acwrEwma?: number | null
+  monotony?: number | null
+  strain?: number | null
+  loadStatus: IndicatorStatus
+  sleepStatus: IndicatorStatus
+  injuryStatus: IndicatorStatus
+  overallStatus: IndicatorStatus
+  reasons: StatusReason[]
+  readiness?: ReadinessBreakdown | null
 }
 
 export type AthletePredictedDto = AthleteCurrentStateDto
@@ -387,6 +444,7 @@ export interface AcwrDetails {
   chronic: number
   acwr: number
   zone: number
+  loadStatus?: IndicatorStatus
 }
 
 // --- Sezione Performance (Dinamica) ---
@@ -480,12 +538,18 @@ export interface AthleteReadinessVsLoadDto {
   name: string
   readiness: number
   acwr: number
+  loadStatus: IndicatorStatus
+  overallStatus: IndicatorStatus
+  reasons: StatusReason[]
 }
 
 export interface AthleteRiskAlertDto {
   athleteName: string
   discipline: string
   acwrValue: number
+  loadStatus: IndicatorStatus
+  overallStatus: IndicatorStatus
+  reasons: StatusReason[]
   riskTrend: string
 }
 
@@ -527,16 +591,16 @@ export interface MailRequestDto {
 // -------------------- SLEEP DTOs --------------------
 
 export enum SleepDataSource {
-  Manual = 0,
-  Device = 1,
-  Mixed = 2,
+  Manual = 'Manual',
+  Device = 'Device',
+  Mixed = 'Mixed',
 }
 
 export enum SleepStatus {
-  Awake = 0,
-  Core = 1,
-  REM = 2,
-  Deep = 3,
+  Awake = 'Awake',
+  Core = 'Core',
+  REM = 'REM',
+  Deep = 'Deep',
 }
 
 export interface SleepSegmentDto {

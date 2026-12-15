@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import type { IndicatorStatus } from '~/types/api'
 import { useI18n } from 'vue-i18n'
 import { Badge } from '@/components/ui/badge'
+import { useMonitoring } from '~/composables/useMonitoring'
 
 const { t } = useI18n()
+const { statusClass, statusLabel, reasonText, formatAcwr } = useMonitoring()
 
 defineProps<{
   intent: string
@@ -14,11 +17,32 @@ defineProps<{
 const readinessColor = (r: number) =>
   r >= 80 ? 'text-green-600' : r >= 50 ? 'text-yellow-600' : 'text-red-600'
 
-const acwrColor = (v: number) =>
-  v > 1.5 ? 'text-red-600' : v > 1.3 ? 'text-yellow-600' : v < 0.8 ? 'text-blue-600' : 'text-green-600'
+// Zona ACWR calcolata dal backend (Safe/Underload/Moderate/Danger/NoData) -> semaforo
+function zoneStatus(zone: string): IndicatorStatus {
+  return ({ Safe: 'Green', Underload: 'Yellow', Moderate: 'Yellow', Danger: 'Red' } as Record<string, IndicatorStatus>)[zone] ?? 'Grey'
+}
 
-const acwrBadgeVariant = (v: number): 'destructive' | 'outline' | 'secondary' | 'default' =>
-  v > 1.5 ? 'destructive' : v > 1.3 ? 'outline' : v < 0.8 ? 'secondary' : 'default'
+function acwrColor(zone: string): string {
+  return ({ Green: 'text-green-600', Yellow: 'text-yellow-600', Red: 'text-red-600', Grey: 'text-muted-foreground' })[zoneStatus(zone)]
+}
+
+function acwrBadgeVariant(zone: string): 'destructive' | 'outline' | 'secondary' | 'default' {
+  return ({ Green: 'default', Yellow: 'outline', Red: 'destructive', Grey: 'secondary' } as const)[zoneStatus(zone)]
+}
+
+// query_state: ACWR EWMA se presente, altrimenti ACWR; null = non disponibile
+function stateAcwr(d: Record<string, any>): number | null {
+  return d.acwrEwma ?? d.acwr ?? null
+}
+
+function stateStatuses(d: Record<string, any>) {
+  return [
+    { key: 'load', label: t('aiChat.statusLoad'), status: d.loadStatus as IndicatorStatus },
+    { key: 'sleep', label: t('aiChat.statusSleep'), status: d.sleepStatus as IndicatorStatus },
+    { key: 'injury', label: t('aiChat.statusInjury'), status: d.injuryStatus as IndicatorStatus },
+    { key: 'overall', label: t('aiChat.statusOverall'), status: d.overallStatus as IndicatorStatus },
+  ]
+}
 
 const trendLabel = (trend: string) =>
   ({ Improving: '↑ ' + t('aiChat.trend.improving'), Declining: '↓ ' + t('aiChat.trend.declining'), Stable: '→ ' + t('aiChat.trend.stable'), NoData: t('aiChat.trend.noData') })[trend] ?? trend
@@ -50,17 +74,22 @@ const formatDate = (d: string) =>
         </div>
         <div class="rounded-md border bg-background p-2 text-center">
           <p class="text-xs text-muted-foreground uppercase font-semibold">ACWR</p>
-          <p class="text-lg font-bold" :class="acwrColor(data.acwr)">{{ data.acwr?.toFixed(2) }}</p>
-        </div>
-        <div class="rounded-md border bg-background p-2 text-center">
-          <p class="text-xs text-muted-foreground uppercase font-semibold">Sleep</p>
-          <p class="text-lg font-bold text-blue-600">{{ ((data.sleepFactor ?? 0) * 100).toFixed(0) }}%</p>
-        </div>
-        <div class="rounded-md border bg-background p-2 text-center">
-          <p class="text-xs text-muted-foreground uppercase font-semibold">{{ t('aiChat.fatigue') }}</p>
-          <p class="text-lg font-bold text-muted-foreground">{{ data.fatigueScore?.toFixed(0) }}/100</p>
+          <p class="text-lg font-bold" :class="statusClass(data.loadStatus)">{{ formatAcwr(stateAcwr(data)) }}</p>
         </div>
       </div>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="st in stateStatuses(data)"
+          :key="st.key"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
+          :class="statusClass(st.status)"
+        >
+          {{ st.label }}: {{ statusLabel(st.status) }}
+        </span>
+      </div>
+      <ul v-if="data.reasonCodes?.length" class="list-disc pl-5 text-muted-foreground space-y-0.5">
+        <li v-for="code in data.reasonCodes" :key="code">{{ reasonText({ code, indicator: '' }) }}</li>
+      </ul>
       <Badge :variant="data.hasActiveInjury ? 'destructive' : 'default'">
         {{ data.hasActiveInjury ? t('aiChat.activeInjury') : t('aiChat.noInjury') }}
       </Badge>
@@ -100,11 +129,11 @@ const formatDate = (d: string) =>
         </div>
         <div class="rounded-md border bg-background p-2 text-center">
           <p class="text-xs text-muted-foreground uppercase font-semibold">ACWR</p>
-          <p class="text-lg font-bold" :class="acwrColor(data.acwr)">{{ data.acwr?.toFixed(2) }}</p>
+          <p class="text-lg font-bold" :class="acwrColor(data.acwrZone)">{{ data.acwrZone === 'NoData' ? formatAcwr(null) : data.acwr?.toFixed(2) }}</p>
         </div>
         <div class="rounded-md border bg-background p-2 text-center">
           <p class="text-xs text-muted-foreground uppercase font-semibold">Zona</p>
-          <Badge :variant="acwrBadgeVariant(data.acwr)" class="mt-1">{{ data.acwrZone }}</Badge>
+          <Badge :variant="acwrBadgeVariant(data.acwrZone)" class="mt-1">{{ data.acwrZone }}</Badge>
         </div>
       </div>
     </template>

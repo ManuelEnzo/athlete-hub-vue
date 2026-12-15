@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { StatusReason } from '~/types/api'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useMonitoring } from '~/composables/useMonitoring'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
 const { t } = useI18n()
@@ -28,30 +30,11 @@ function readinessTextColor(value: number): string {
   return 'text-red-700 dark:text-red-400'
 }
 
-// ACWR safe zone: 0.8 – 1.3
-function acwrBadgeClass(acwr: number): string {
-  if (acwr === 0)
-    return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-  if (acwr >= 0.8 && acwr <= 1.3)
-    return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
-  if (acwr > 1.3 && acwr <= 1.5)
-    return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'
-  if (acwr > 1.5)
-    return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400'
-  // < 0.8 undertraining
-  return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-}
+// Semafori e soglie arrivano dal backend (useMonitoring)
+const { config, statusClass, statusLabel, reasonText, formatAcwr } = useMonitoring()
 
-function acwrLabel(acwr: number): string {
-  if (acwr === 0)
-    return t('dashboard.acwrZone.noData')
-  if (acwr >= 0.8 && acwr <= 1.3)
-    return t('dashboard.acwrZone.optimal')
-  if (acwr > 1.3 && acwr <= 1.5)
-    return t('dashboard.acwrZone.caution')
-  if (acwr > 1.5)
-    return t('dashboard.acwrZone.critical')
-  return t('dashboard.acwrZone.low')
+function reasonsTitle(athlete: { reasons?: StatusReason[] }): string {
+  return (athlete.reasons ?? []).map(reasonText).join('\n')
 }
 
 const sortedAthletes = computed(() => {
@@ -82,9 +65,10 @@ const sortedAthletes = computed(() => {
           <span class="font-semibold text-sm text-foreground">{{ athlete.name }}</span>
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium"
-            :class="acwrBadgeClass(athlete.acwr)"
+            :class="statusClass(athlete.loadStatus)"
+            :title="reasonsTitle(athlete)"
           >
-            {{ acwrLabel(athlete.acwr) }}
+            {{ statusLabel(athlete.loadStatus) }}
           </span>
         </div>
         <div class="flex items-center gap-2 mb-1">
@@ -100,7 +84,7 @@ const sortedAthletes = computed(() => {
           </span>
         </div>
         <div class="text-[11px] text-muted-foreground">
-          {{ t('dashboard.table.acwr') }}: <span class="font-mono font-semibold text-foreground">{{ athlete.acwr.toFixed(2) }}</span>
+          {{ t('dashboard.table.acwr') }}: <span class="font-mono font-semibold text-foreground">{{ formatAcwr(athlete.acwr, athlete.loadStatus) }}</span>
         </div>
       </div>
     </div>
@@ -149,15 +133,16 @@ const sortedAthletes = computed(() => {
             </td>
             <td class="py-2.5 pr-4 text-center">
               <span class="text-sm font-mono font-semibold text-foreground">
-                {{ athlete.acwr.toFixed(2) }}
+                {{ formatAcwr(athlete.acwr, athlete.loadStatus) }}
               </span>
             </td>
             <td class="py-2.5 text-center">
               <span
                 class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium"
-                :class="acwrBadgeClass(athlete.acwr)"
+                :class="statusClass(athlete.loadStatus)"
+                :title="reasonsTitle(athlete)"
               >
-                {{ acwrLabel(athlete.acwr) }}
+                {{ statusLabel(athlete.loadStatus) }}
               </span>
             </td>
           </tr>
@@ -170,23 +155,23 @@ const sortedAthletes = computed(() => {
       {{ t('dashboard.noData') }}
     </div>
 
-    <!-- ACWR legend -->
+    <!-- ACWR legend: numeri dalla configurazione del backend -->
     <div class="shrink-0 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground border-t border-border pt-2">
       <span class="flex items-center gap-1">
         <span class="inline-block w-2 h-2 rounded-full bg-slate-400" />
-        {{ t('dashboard.acwrZone.low') }} (&lt;0.8)
+        {{ t('dashboard.acwrZone.low') }}<template v-if="config"> (&lt;{{ config.acwrLow }})</template>
       </span>
       <span class="flex items-center gap-1">
         <span class="inline-block w-2 h-2 rounded-full bg-green-500" />
-        {{ t('dashboard.acwrZone.optimal') }} (0.8–1.3)
+        {{ t('dashboard.acwrZone.optimal') }}<template v-if="config"> ({{ config.acwrLow }}–{{ config.acwrHigh }})</template>
       </span>
       <span class="flex items-center gap-1">
         <span class="inline-block w-2 h-2 rounded-full bg-yellow-500" />
-        {{ t('dashboard.acwrZone.caution') }} (1.3–1.5)
+        {{ t('dashboard.acwrZone.caution') }}<template v-if="config"> ({{ config.acwrHigh }}–{{ config.acwrDanger }})</template>
       </span>
       <span class="flex items-center gap-1">
         <span class="inline-block w-2 h-2 rounded-full bg-red-500" />
-        {{ t('dashboard.acwrZone.critical') }} (&gt;1.5)
+        {{ t('dashboard.acwrZone.critical') }}<template v-if="config"> (&gt;{{ config.acwrDanger }})</template>
       </span>
     </div>
   </div>

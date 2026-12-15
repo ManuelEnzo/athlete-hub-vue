@@ -239,7 +239,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       result.averageReadinessScore = Math.round(
         matrix.reduce((s, a) => s + a.readiness, 0) / matrix.length,
       )
-      result.criticalAcwrCount = matrix.filter(a => a.acwr > 1.5).length
+      result.criticalAcwrCount = matrix.filter(a => a.reasons?.some(r => r.code === 'ACWR_HIGH' || r.code === 'ACWR_DANGER')).length
     }
     else {
       result.averageReadinessScore = 0
@@ -321,6 +321,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
         name: a.name,
         readinessScore: a.readiness,
         acwr: a.acwr,
+        loadStatus: a.loadStatus,
+        overallStatus: a.overallStatus,
+        reasons: a.reasons,
       }))
     }
 

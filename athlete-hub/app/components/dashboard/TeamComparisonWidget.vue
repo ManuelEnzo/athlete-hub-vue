@@ -24,7 +24,6 @@ interface AthleteComparison {
 function getMetricValue(athlete: any, metric: string): number {
   switch (metric) {
     case 'readiness': return athlete.readinessScore || 0
-    case 'fatigue': return athlete.fatigueScore || 0
     case 'soreness': return athlete.sorenessScore || 0
     case 'workload': return athlete.recentWorkload || 0
     default: return 0
@@ -147,9 +146,6 @@ onUnmounted(() => {
         >
           <option value="readiness">
             {{ t('dashboard.performance.readiness') }}
-          </option>
-          <option value="fatigue">
-            {{ t('dashboard.performance.fatigue') }}
           </option>
           <option value="soreness">
             {{ t('dashboard.performance.soreness', 'Soreness') }}

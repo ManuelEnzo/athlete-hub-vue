@@ -2,9 +2,11 @@
 import { AlertTriangle, ArrowUp, CheckCircle2, Minus, TrendingUp } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useMonitoring } from '~/composables/useMonitoring'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
 const { t } = useI18n()
+const { statusClass, reasonText, formatAcwr } = useMonitoring()
 const dashboardStore = useDashboardStore()
 
 // Backend RiskManagementAction enum values:
@@ -48,16 +50,6 @@ function trendRowClass(trend: number): string {
   if (trend === 1)
     return 'border-l-4 border-l-yellow-400 bg-yellow-50/50 dark:bg-yellow-950/20'
   return 'border-l-4 border-l-green-400 bg-green-50/50 dark:bg-green-950/20'
-}
-
-function acwrBadgeClass(acwr: number): string {
-  if (acwr > 1.5)
-    return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400'
-  if (acwr > 1.3)
-    return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'
-  if (acwr >= 0.8)
-    return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
-  return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
 }
 
 function trendLabel(trend: number): string {
@@ -147,9 +139,10 @@ function trendTextClass(trend: number): string {
           </div>
           <span
             class="text-xs font-mono font-bold px-2 py-0.5 rounded-full shrink-0"
-            :class="acwrBadgeClass(alert.acwrValue)"
+            :class="statusClass(alert.loadStatus)"
+            :title="(alert.reasons ?? []).map(reasonText).join('\n')"
           >
-            ACWR {{ alert.acwrValue.toFixed(2) }}
+            ACWR {{ formatAcwr(alert.acwrValue, alert.loadStatus) }}
           </span>
           <span
             class="text-xs font-semibold shrink-0 flex items-center gap-0.5"

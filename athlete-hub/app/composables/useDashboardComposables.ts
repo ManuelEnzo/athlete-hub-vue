@@ -313,24 +313,21 @@ export function useRiskAssessment(athlete: any): RiskAssessment {
   const factors: string[] = []
   let score = 0
 
-  // Check readiness
-  if (athlete?.readiness < 40) {
-    factors.push('Readiness basso')
+  // Gli stati a semaforo sono calcolati dal backend: nessuna soglia numerica nel frontend
+  if (athlete?.overallStatus === 'Red') {
+    factors.push('Stato complessivo critico')
     score += 30
   }
-  else if (athlete?.readiness < 60) {
+  else if (athlete?.overallStatus === 'Yellow') {
     score += 15
   }
 
-  // Check ACWR (Acute:Chronic Workload Ratio)
-  const _idealAcwr = 0.8 // 0.8-1.3 is optimal
-  const acwr = athlete?.acwr || 0
-  if (acwr > 1.5) {
-    factors.push('Carico acuto troppo alto')
+  if (athlete?.loadStatus === 'Red') {
+    factors.push('Carico fuori zona critica')
     score += 35
   }
-  else if (acwr < 0.6) {
-    factors.push('Carico acuto troppo basso')
+  else if (athlete?.loadStatus === 'Yellow') {
+    factors.push('Carico fuori zona ottimale')
     score += 15
   }
 

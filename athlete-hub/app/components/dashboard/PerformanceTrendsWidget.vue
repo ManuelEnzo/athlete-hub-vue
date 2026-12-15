@@ -42,9 +42,6 @@ const currentTeamValue = computed(() => {
   else if (selectedMetric.value === 'performance') {
     total = athletes.reduce((sum, _a) => sum + (_a.performanceScore || 50), 0)
   }
-  else if (selectedMetric.value === 'fatigue') {
-    total = athletes.reduce((sum, _a) => sum + (100 - (_a.fatigueScore || 0)), 0)
-  }
 
   return Math.round(total / athletes.length)
 })
@@ -157,9 +154,6 @@ onUnmounted(() => {
           </option>
           <option value="performance">
             {{ t('dashboard.performance.performance') }}
-          </option>
-          <option value="fatigue">
-            {{ t('dashboard.performance.fatigue') }}
           </option>
         </select>
         <button

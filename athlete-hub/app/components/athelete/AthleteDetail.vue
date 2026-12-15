@@ -9,12 +9,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { athleteApi } from '~/api/business'
+import { useMonitoring } from '~/composables/useMonitoring'
 import { useAnalyticsService } from '~/services/dataService'
 import type { RpeHistoricalEntryDto } from '@/types/api'
 
 const props = defineProps<{ athleteId: number, from?: string, to?: string }>()
 const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
 const { t } = useI18n()
+const { config, statusClass, statusLabel, reasonText } = useMonitoring()
 
 const analyticsSvc = useAnalyticsService()
 const data = computed(() => analyticsSvc.data.value)
@@ -103,51 +105,17 @@ const acwrBorderClass = computed(() => {
 // ─── CURRENT STATE ────────────────────────────────────────────────────────────
 const currentState = computed(() => data.value?.currentState ?? null)
 
-const sleepFactorPercent = computed(() =>
-  currentState.value != null ? Math.round(currentState.value.sleepFactor * 100) : null,
-)
-
-function sleepFactorLabel(v: number): string {
-  if (v >= 70) return t('sleep.quality.excellent')
-  if (v >= 50) return t('sleep.quality.good')
-  if (v >= 35) return t('sleep.quality.fair')
-  return t('sleep.quality.poor')
-}
-
-// invert=true → high value is bad (fatigue)
-function colorBar(v: number, invert = false): string {
-  const good = invert ? v <= 30 : v >= 70
-  const ok = invert ? v <= 50 : v >= 50
-  const warn = invert ? v <= 65 : v >= 30
-  if (good) return 'bg-emerald-500'
-  if (ok) return 'bg-blue-400'
-  if (warn) return 'bg-amber-400'
-  return 'bg-red-500'
-}
-
-function colorText(v: number, invert = false): string {
-  const good = invert ? v <= 30 : v >= 70
-  const ok = invert ? v <= 50 : v >= 50
-  const warn = invert ? v <= 65 : v >= 30
-  if (good) return 'text-emerald-600'
-  if (ok) return 'text-blue-600'
-  if (warn) return 'text-amber-600'
-  return 'text-red-600'
-}
-
 // ─── PREDICTIONS ─────────────────────────────────────────────────────────────
 const predicted = computed(() => data.value?.predicted ?? [])
 
 const predictedChartSeries = computed(() => [
   { name: t('analytics.readiness'), data: predicted.value.map(p => +(p.readinessScore.toFixed(1))) },
-  { name: t('analytics.recovery_score'), data: predicted.value.map(p => +(p.recoveryScore.toFixed(1))) },
-  { name: t('analytics.fatigue_score'), data: predicted.value.map(p => +(p.fatigueScore.toFixed(1))) },
 ])
 
 const predictedChartOptions = computed<ApexOptions>(() => ({
   chart: { type: 'line', toolbar: { show: false }, zoom: { enabled: false } },
-  stroke: { curve: 'smooth', width: [3, 2, 2], dashArray: [0, 5, 5] },
-  colors: ['#6366f1', '#10b981', '#f59e0b'],
+  stroke: { curve: 'smooth', width: 3 },
+  colors: ['#6366f1'],
   markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
   xaxis: {
     categories: predicted.value.map(p => {
@@ -179,11 +147,13 @@ const acwrChartOptions = computed<ApexOptions>(() => ({
   },
   yaxis: { min: 0, max: 2, labels: { formatter: (v: number) => v.toFixed(1) } },
   annotations: {
-    yaxis: [
-      { y: 0.8, y2: 1.3, fillColor: '#22c55e', opacity: 0.06, label: { text: 'Optimal', style: { fontSize: '10px', color: '#16a34a' } } },
-      { y: 1.3, y2: 1.5, fillColor: '#f59e0b', opacity: 0.08 },
-      { y: 1.5, y2: 2, fillColor: '#ef4444', opacity: 0.08 },
-    ],
+    yaxis: config.value
+      ? [
+          { y: config.value.acwrLow, y2: config.value.acwrHigh, fillColor: '#22c55e', opacity: 0.06, label: { text: 'Optimal', style: { fontSize: '10px', color: '#16a34a' } } },
+          { y: config.value.acwrHigh, y2: config.value.acwrDanger, fillColor: '#f59e0b', opacity: 0.08 },
+          { y: config.value.acwrDanger, y2: 2, fillColor: '#ef4444', opacity: 0.08 },
+        ]
+      : [],
   },
   grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
   tooltip: { y: { formatter: (v: number) => v.toFixed(2) } },
@@ -440,23 +410,10 @@ const rpeLoadSessions = computed(() =>
             <CardContent class="kpi-cell">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-col gap-1 min-w-0">
-                  <Tooltip>
-                    <TooltipTrigger as-child>
-                      <span class="kpi-label kpi-label--tip">
-                        {{ t('analytics.recovery_score') }}
-                        <Info class="h-3 w-3 opacity-40 shrink-0" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" class="max-w-[260px] text-xs leading-relaxed">
-                      {{ t('analytics.recovery_score_tooltip') }}
-                    </TooltipContent>
-                  </Tooltip>
-                  <span class="kpi-value">
-                    {{ currentState?.recoveryScore != null ? currentState.recoveryScore.toFixed(1) : '—' }}<span v-if="currentState?.recoveryScore != null" class="kpi-unit">%</span>
+                  <span class="kpi-label">{{ t('monitoring.indicators.overall') }}</span>
+                  <span class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-semibold" :class="statusClass(currentState?.overallStatus)">
+                    {{ statusLabel(currentState?.overallStatus) }}
                   </span>
-                  <div v-if="currentState?.recoveryScore != null" class="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div class="h-full rounded-full" :class="colorBar(currentState.recoveryScore)" :style="{ width: `${currentState.recoveryScore}%` }" />
-                  </div>
                 </div>
                 <div class="kpi-icon bg-emerald-100 text-emerald-600"><Brain class="h-5 w-5" /></div>
               </div>
@@ -467,27 +424,12 @@ const rpeLoadSessions = computed(() =>
             <CardContent class="kpi-cell">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-col gap-1 min-w-0">
-                  <Tooltip>
-                    <TooltipTrigger as-child>
-                      <span class="kpi-label kpi-label--tip">
-                        {{ t('analytics.fatigue_score') }}
-                        <Info class="h-3 w-3 opacity-40 shrink-0" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" class="max-w-[260px] text-xs leading-relaxed">
-                      {{ t('analytics.fatigue_score_tooltip') }}
-                    </TooltipContent>
-                  </Tooltip>
-                  <span class="kpi-value" :class="currentState?.fatigueScore != null && currentState.fatigueScore > 60 ? 'text-red-500' : ''">
-                    {{ currentState?.fatigueScore != null ? currentState.fatigueScore.toFixed(1) : '—' }}<span v-if="currentState?.fatigueScore != null" class="kpi-unit">%</span>
+                  <span class="kpi-label">{{ t('monitoring.indicators.load') }}</span>
+                  <span class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-xs font-semibold" :class="statusClass(currentState?.loadStatus)">
+                    {{ statusLabel(currentState?.loadStatus) }}
                   </span>
-                  <div v-if="currentState?.fatigueScore != null" class="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div class="h-full rounded-full" :class="colorBar(currentState.fatigueScore, true)" :style="{ width: `${currentState.fatigueScore}%` }" />
-                  </div>
                 </div>
-                <div class="kpi-icon" :class="currentState?.fatigueScore != null && currentState.fatigueScore > 60 ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'">
-                  <AlertTriangle class="h-5 w-5" />
-                </div>
+                <div class="kpi-icon bg-amber-100 text-amber-600"><AlertTriangle class="h-5 w-5" /></div>
               </div>
             </CardContent>
           </Card>
@@ -583,81 +525,24 @@ const rpeLoadSessions = computed(() =>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
           <!-- Sleep Factor -->
+          <!-- Stato sonno (semaforo calcolato dal backend) -->
           <Card>
             <CardContent class="pt-6 pb-5 px-6">
               <div class="flex items-center gap-2 mb-4">
                 <BedDouble class="h-4 w-4 text-indigo-500" />
-                <Tooltip>
-                  <TooltipTrigger as-child>
-                    <p class="kpi-label kpi-label--tip">
-                      {{ t('analytics.sleep_factor') }}
-                      <Info class="h-3 w-3 opacity-40 shrink-0" />
-                    </p>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" class="max-w-[260px] text-xs leading-relaxed">
-                    {{ t('analytics.sleep_factor_tooltip') }}
-                  </TooltipContent>
-                </Tooltip>
+                <p class="kpi-label">{{ t('monitoring.indicators.sleep') }}</p>
               </div>
               <div class="flex flex-col items-center gap-2 py-2">
-                <span class="text-5xl font-black leading-none" :class="sleepFactorPercent != null ? colorText(sleepFactorPercent) : 'text-muted-foreground'">
-                  {{ sleepFactorPercent ?? '—' }}<span v-if="sleepFactorPercent != null" class="text-xl font-semibold">%</span>
+                <span class="text-sm font-bold px-3 py-1 rounded-full" :class="statusClass(currentState.sleepStatus)">
+                  {{ statusLabel(currentState.sleepStatus) }}
                 </span>
-                <span v-if="sleepFactorPercent != null" class="text-xs font-bold px-2.5 py-1 rounded-full bg-muted">
-                  {{ sleepFactorLabel(sleepFactorPercent) }}
-                </span>
-                <div v-if="sleepFactorPercent != null" class="w-full h-2.5 bg-muted rounded-full overflow-hidden mt-1">
-                  <div class="h-full rounded-full transition-all" :class="colorBar(sleepFactorPercent)" :style="{ width: `${sleepFactorPercent}%` }" />
-                </div>
-                <p class="text-[10px] text-muted-foreground text-center mt-1">{{ t('analytics.sleep_factor_desc') }}</p>
               </div>
             </CardContent>
           </Card>
 
-          <!-- Scores bars -->
+          <!-- Readiness, stati e motivazioni -->
           <Card>
             <CardContent class="pt-6 pb-5 px-6 flex flex-col gap-5">
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <Tooltip>
-                    <TooltipTrigger as-child>
-                      <p class="kpi-label kpi-label--tip">
-                        {{ t('analytics.recovery_score') }}
-                        <Info class="h-3 w-3 opacity-40 shrink-0" />
-                      </p>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" class="max-w-[260px] text-xs leading-relaxed">
-                      {{ t('analytics.recovery_score_tooltip') }}
-                    </TooltipContent>
-                  </Tooltip>
-                  <span class="text-sm font-black">{{ currentState.recoveryScore.toFixed(1) }}%</span>
-                </div>
-                <div class="h-2.5 bg-muted rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all" :class="colorBar(currentState.recoveryScore)" :style="{ width: `${currentState.recoveryScore}%` }" />
-                </div>
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <Tooltip>
-                    <TooltipTrigger as-child>
-                      <p class="kpi-label kpi-label--tip">
-                        {{ t('analytics.fatigue_score') }}
-                        <Info class="h-3 w-3 opacity-40 shrink-0" />
-                        <span class="text-[10px] opacity-50 normal-case font-normal">({{ t('analytics.fatigue_high_bad') }})</span>
-                      </p>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" class="max-w-[260px] text-xs leading-relaxed">
-                      {{ t('analytics.fatigue_score_tooltip') }}
-                    </TooltipContent>
-                  </Tooltip>
-                  <span class="text-sm font-black" :class="currentState.fatigueScore > 60 ? 'text-red-500' : ''">
-                    {{ currentState.fatigueScore.toFixed(1) }}%
-                  </span>
-                </div>
-                <div class="h-2.5 bg-muted rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all" :class="colorBar(currentState.fatigueScore, true)" :style="{ width: `${currentState.fatigueScore}%` }" />
-                </div>
-              </div>
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <Tooltip>
@@ -678,6 +563,19 @@ const rpeLoadSessions = computed(() =>
                   <div class="h-full rounded-full bg-indigo-500 transition-all" :style="{ width: `${currentState.readinessScore}%` }" />
                 </div>
               </div>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  v-for="st in [{ k: 'overall', v: currentState.overallStatus }, { k: 'load', v: currentState.loadStatus }, { k: 'sleep', v: currentState.sleepStatus }, { k: 'injury', v: currentState.injuryStatus }]"
+                  :key="st.k"
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  :class="statusClass(st.v)"
+                >
+                  {{ t(`monitoring.indicators.${st.k}`) }}: {{ statusLabel(st.v) }}
+                </span>
+              </div>
+              <ul v-if="currentState.reasons?.length" class="list-disc pl-5 text-xs text-muted-foreground space-y-0.5">
+                <li v-for="r in currentState.reasons" :key="`${r.indicator}-${r.code}`">{{ reasonText(r) }}</li>
+              </ul>
             </CardContent>
           </Card>
 
@@ -774,8 +672,6 @@ const rpeLoadSessions = computed(() =>
               </div>
               <div class="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                 <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-indigo-500 rounded-full" />{{ t('analytics.readiness') }}</span>
-                <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-emerald-500 rounded-full opacity-70" />{{ t('analytics.recovery_score') }}</span>
-                <span class="flex items-center gap-1.5"><span class="inline-block w-5 h-0.5 bg-amber-500 rounded-full opacity-70" />{{ t('analytics.fatigue_score') }}</span>
               </div>
             </div>
           </CardHeader>
