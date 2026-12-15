@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApexOptions } from 'apexcharts'
-import type { InjuriesAnalytics } from '@/types/api'
+import type { IndicatorStatus, InjuriesAnalytics } from '@/types/api'
 import { ClientOnly } from '#components'
 import { Activity, AlertTriangle, BedDouble, Brain, Info, Scale, TrendingUp, Zap } from 'lucide-vue-next'
 import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
@@ -65,41 +65,34 @@ const latestAcwr = computed(() => {
   return current
 })
 
-function getRiskColor(zone?: number) {
-  switch (zone) {
-    case RiskManagementAction.DangerSpike: return 'text-red-500'
-    case RiskManagementAction.ModerateRisk:
-    case RiskManagementAction.LoadRising: return 'text-yellow-500'
-    case RiskManagementAction.HighFatigue: return 'text-orange-500'
-    case RiskManagementAction.Optimal: return 'text-green-500'
-    default: return 'text-gray-400'
-  }
+// Colore ed etichetta del riquadro ACWR seguono il semaforo Carico calcolato dal backend,
+// così il numero e il badge "Carico" della stessa scheda non si contraddicono mai.
+const ACWR_TEXT_CLASSES: Record<IndicatorStatus, string> = {
+  Green: 'text-green-500',
+  Yellow: 'text-yellow-500',
+  Red: 'text-red-500',
+  Grey: 'text-gray-400',
 }
 
-function getRiskLabel(zone?: number) {
-  switch (zone) {
-    case RiskManagementAction.InsufficientData: return t('analytics.acwr_insufficient_data')
-    case RiskManagementAction.BaselinePhase: return t('analytics.risk.baseline')
-    case RiskManagementAction.LoadRising: return t('analytics.risk.load_rising')
-    case RiskManagementAction.DangerSpike: return t('analytics.risk.danger_spike')
-    case RiskManagementAction.ModerateRisk: return t('analytics.risk.moderate_risk')
-    case RiskManagementAction.HighFatigue: return t('analytics.risk.high_fatigue')
-    case RiskManagementAction.Optimal: return t('analytics.risk.optimal')
-    default: return t('fallback.notAvailable')
-  }
+const acwrLoadStatus = computed<IndicatorStatus>(() => latestAcwr.value?.loadStatus ?? 'Grey')
+
+function getRiskColor(status?: IndicatorStatus) {
+  return ACWR_TEXT_CLASSES[status ?? 'Grey'] ?? ACWR_TEXT_CLASSES.Grey
 }
 
-const acwrAlertVisible = computed(() =>
-  latestAcwr.value?.zone === RiskManagementAction.DangerSpike
-  || latestAcwr.value?.zone === RiskManagementAction.HighFatigue,
-)
+function getRiskLabel(status?: IndicatorStatus) {
+  return latestAcwr.value ? statusLabel(status) : t('analytics.acwr_insufficient_data')
+}
+
+const acwrAlertVisible = computed(() => acwrLoadStatus.value === 'Red')
 
 const acwrBorderClass = computed(() => {
-  const z = latestAcwr.value?.zone
-  if (z === RiskManagementAction.DangerSpike || z === RiskManagementAction.HighFatigue) return 'border-l-4 border-l-red-500'
-  if (z === RiskManagementAction.LoadRising || z === RiskManagementAction.ModerateRisk) return 'border-l-4 border-l-yellow-400'
-  if (z === RiskManagementAction.Optimal) return 'border-l-4 border-l-green-500'
-  return ''
+  switch (acwrLoadStatus.value) {
+    case 'Red': return 'border-l-4 border-l-red-500'
+    case 'Yellow': return 'border-l-4 border-l-yellow-400'
+    case 'Green': return 'border-l-4 border-l-green-500'
+    default: return ''
+  }
 })
 
 // ─── CURRENT STATE ────────────────────────────────────────────────────────────
@@ -341,7 +334,7 @@ const rpeLoadSessions = computed(() =>
         <Zap class="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
         <div>
           <p class="text-sm font-bold text-red-700">{{ t('analytics.acwr_alert_title') }}</p>
-          <p class="text-xs text-red-600 mt-0.5">{{ getRiskLabel(latestAcwr?.zone) }} — {{ t('analytics.acwr_alert_desc') }}</p>
+          <p class="text-xs text-red-600 mt-0.5">{{ getRiskLabel(acwrLoadStatus) }} — {{ t('analytics.acwr_alert_desc') }}</p>
         </div>
       </div>
 
@@ -392,9 +385,9 @@ const rpeLoadSessions = computed(() =>
                       {{ t('analytics.current_acwr_tooltip') }}
                     </TooltipContent>
                   </Tooltip>
-                  <span v-if="latestAcwr" class="kpi-value" :class="getRiskColor(latestAcwr.zone)">{{ latestAcwr.acwr.toFixed(2) }}</span>
+                  <span v-if="latestAcwr" class="kpi-value" :class="getRiskColor(acwrLoadStatus)">{{ latestAcwr.acwr.toFixed(2) }}</span>
                   <span v-else class="text-sm text-muted-foreground">{{ t('analytics.acwr_insufficient_data') }}</span>
-                  <span class="text-[11px] text-muted-foreground">{{ getRiskLabel(latestAcwr?.zone) }}</span>
+                  <span class="text-[11px] text-muted-foreground">{{ getRiskLabel(acwrLoadStatus) }}</span>
                 </div>
                 <div class="kpi-icon" :class="acwrAlertVisible ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'">
                   <Zap class="h-5 w-5" />
