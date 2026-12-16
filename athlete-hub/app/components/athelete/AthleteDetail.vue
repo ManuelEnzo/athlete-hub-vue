@@ -384,6 +384,9 @@ const rpeLoadSessions = computed(() =>
                     {{ latestAcwr.acwr.toFixed(2) }}
                     <span v-if="loadEstimated" class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{{ t('loadBaseline.estimatedBadge') }}</span>
                   </span>
+                  <span v-else-if="loadProgress && loadProgress.current === 0" class="text-sm font-semibold text-foreground">
+                    {{ t('loadBaseline.noHistory') }}
+                  </span>
                   <span v-else-if="loadProgress && loadProgress.remaining > 0" class="text-sm font-semibold text-foreground">
                     {{ t('loadBaseline.availableIn', { days: loadProgress.remaining }, loadProgress.remaining) }}
                   </span>

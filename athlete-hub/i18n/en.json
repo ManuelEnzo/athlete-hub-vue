@@ -2366,6 +2366,7 @@
     "edit": "Edit history",
     "estimatedBadge": "estimate",
     "estimatedHint": "Partly based on the declared history",
+    "noHistory": "No RPE recorded yet",
     "availableIn": "Available tomorrow | Available in {days} days",
     "historyProgress": "Load history: {current}/{required} days",
     "sleepBaseline": "Personal sleep baseline",

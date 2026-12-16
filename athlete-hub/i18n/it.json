@@ -2397,6 +2397,7 @@
     "edit": "Modifica storico",
     "estimatedBadge": "stima",
     "estimatedHint": "Basato in parte sullo storico dichiarato",
+    "noHistory": "Nessun RPE ancora registrato",
     "availableIn": "Disponibile domani | Disponibile tra {days} giorni",
     "historyProgress": "Storico di carico: {current}/{required} giorni",
     "sleepBaseline": "Baseline personale del sonno",
