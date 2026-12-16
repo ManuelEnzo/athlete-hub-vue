@@ -796,7 +796,8 @@
       "networkError": "Errore di rete durante la registrazione",
       "validation": {
         "fillAll": "Compila tutti i campi",
-        "passwordMismatch": "Le password non coincidono"
+        "passwordMismatch": "Le password non coincidono",
+        "weakPassword": "La password deve avere almeno 10 caratteri, almeno una lettera e una cifra e non può coincidere con l'email"
       },
       "errors": {
         "general": "Errore durante la registrazione"
@@ -1312,6 +1313,7 @@
       "emailInvalid": "Inserisci un indirizzo email valido",
       "currentPasswordRequired": "Inserisci la password attuale per salvare",
       "passwordTooShort": "La nuova password deve avere almeno 8 caratteri",
+      "passwordTooWeak": "La password deve avere almeno 10 caratteri, almeno una lettera e una cifra e non può coincidere con l'email",
       "passwordsDontMatch": "Le password non coincidono"
     },
     "toast": {

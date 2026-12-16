@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import notifications from '@/lib/notificationService'
+import { isStrongPassword } from '@/lib/passwordPolicy'
 import { cn } from '@/lib/utils'
 import { authApi } from '../../api/auth'
 import { useAuthStore } from '../../stores/auth'
@@ -40,6 +41,12 @@ async function onSubmit(event: Event) {
 
   if (password.value !== confirmPassword.value) {
     notifications.error(t('auth.errors.passwordMismatch'))
+    return
+  }
+
+  // S-07: stessa policy del backend (Shared/Infrastructure/PasswordPolicy)
+  if (!isStrongPassword(password.value, email.value)) {
+    notifications.error(t('auth.signup.validation.weakPassword'))
     return
   }
 
@@ -114,6 +121,12 @@ async function onSubmit(event: Event) {
             :disabled="isLoading"
             required
           />
+          <p
+            v-if="password && !isStrongPassword(password, email)"
+            class="text-xs font-medium text-destructive"
+          >
+            {{ t('auth.signup.validation.weakPassword') }}
+          </p>
         </div>
 
         <!-- CONFIRM PASSWORD -->

@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import notifications from '@/lib/notificationService'
+import { isStrongPassword } from '@/lib/passwordPolicy'
 import { authApi } from '~/api/auth'
 
 // --- CONFIG ---
@@ -36,6 +37,12 @@ onMounted(() => {
 async function onResetSubmit() {
   if (newPassword.value !== confirmPassword.value) {
     return notifications.error(t('auth.signup.validation.passwordMismatch'))
+  }
+
+  // S-07: stessa policy del backend (Shared/Infrastructure/PasswordPolicy)
+  if (!isStrongPassword(newPassword.value)) {
+    notifications.error(t('auth.signup.validation.weakPassword'))
+    return
   }
 
   loadingStore.start()
@@ -84,6 +91,12 @@ async function onResetSubmit() {
               placeholder="••••••••"
               :disabled="loadingStore.isLoading"
             />
+            <p
+              v-if="newPassword && !isStrongPassword(newPassword)"
+              class="text-xs font-medium text-destructive"
+            >
+              {{ t('auth.signup.validation.weakPassword') }}
+            </p>
           </div>
 
           <div class="grid gap-2">

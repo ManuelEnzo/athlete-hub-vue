@@ -809,7 +809,8 @@
       "networkError": "Network error during registration",
       "validation": {
         "fillAll": "Please fill in all fields",
-        "passwordMismatch": "Passwords do not match"
+        "passwordMismatch": "Passwords do not match",
+        "weakPassword": "The password must be at least 10 characters long, include a letter and a number, and cannot match the email"
       },
       "errors": {
         "general": "Error during registration"
@@ -1320,6 +1321,7 @@
       "emailInvalid": "Please enter a valid email address",
       "currentPasswordRequired": "Please enter your current password to save changes",
       "passwordTooShort": "New password must be at least 8 characters long",
+      "passwordTooWeak": "The password must be at least 10 characters long, include a letter and a number, and cannot match the email",
       "passwordsDontMatch": "Passwords do not match"
     },
     "toast": {

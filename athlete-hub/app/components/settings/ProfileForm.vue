@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 
 import notifications from '@/lib/notificationService'
+import { isStrongPassword } from '@/lib/passwordPolicy'
 import { authApi } from '~/api/auth'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import { useAuthStore } from '~/stores/auth'
@@ -61,8 +62,12 @@ const profileSchema = toTypedSchema(
   z.object({
     email: z.string().email({ message: t('profile.errors.emailInvalid') }),
     currentPassword: z.string().min(1, t('profile.errors.currentPasswordRequired')),
-    newPassword: z.string().min(8, t('profile.errors.passwordTooShort')).optional().or(z.literal('')),
+    // S-07: vuota = nessun cambio; valorizzata deve rispettare la policy di backend
+    newPassword: z.string().optional().or(z.literal('')),
     confirmPassword: z.string().optional().or(z.literal('')),
+  }).refine(data => !data.newPassword || isStrongPassword(data.newPassword, data.email), {
+    message: t('profile.errors.passwordTooWeak'),
+    path: ['newPassword'],
   }).refine(data => data.newPassword === data.confirmPassword, {
     message: t('profile.errors.passwordsDontMatch'),
     path: ['confirmPassword'],
