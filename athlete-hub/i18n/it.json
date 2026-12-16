@@ -980,8 +980,8 @@
     "actions": {
       "resend": "Reinvia Email"
     },
-    "noAthletes": "no Athletes",
-    "noHistory": "no History",
+    "noAthletes": "Nessun atleta con sessioni RPE recenti",
+    "noHistory": "Nessuna sessione storica disponibile",
     "target": "target",
     "duration": {
       "label": "Durata",
@@ -994,7 +994,8 @@
       "invalid": "Inserisci un numero di minuti tra 0 e {max}",
       "saved": "Durata aggiornata",
       "error": "Errore nell'aggiornamento della durata"
-    }
+    },
+    "noEmailsForFilters": "Nessuna email trovata per i filtri selezionati"
   },
   "analytics": {
     "readiness_title": "Stato di Prontezza",

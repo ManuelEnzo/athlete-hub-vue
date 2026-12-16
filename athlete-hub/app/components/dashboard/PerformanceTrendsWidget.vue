@@ -107,10 +107,10 @@ const performanceRanges = computed(() => {
   const poor = athletes.filter(_a => (_a.readinessScore || 0) < 40).length
 
   return [
-    { label: '80-100', count: excellent, color: 'bg-green-500' },
-    { label: '60-79', count: good, color: 'bg-blue-500' },
-    { label: '40-59', count: fair, color: 'bg-yellow-500' },
-    { label: '0-39', count: poor, color: 'bg-red-500' },
+    { label: '80-100', count: excellent, color: 'bg-success' },
+    { label: '60-79', count: good, color: 'bg-info' },
+    { label: '40-59', count: fair, color: 'bg-warning' },
+    { label: '0-39', count: poor, color: 'bg-danger' },
   ]
 })
 
@@ -214,7 +214,7 @@ onUnmounted(() => {
             <span class="font-semibold text-foreground">{{ forecast3Days }}%</span>
           </div>
           <div class="w-full bg-muted rounded-full h-2">
-            <div class="bg-blue-500 h-2 rounded-full" :style="{ width: `${forecast3Days}%` }" />
+            <div class="bg-info h-2 rounded-full" :style="{ width: `${forecast3Days}%` }" />
           </div>
 
           <div class="flex items-center justify-between pt-2">
@@ -222,7 +222,7 @@ onUnmounted(() => {
             <span class="font-semibold text-foreground">{{ forecast7Days }}%</span>
           </div>
           <div class="w-full bg-muted rounded-full h-2">
-            <div class="bg-green-500 h-2 rounded-full" :style="{ width: `${forecast7Days}%` }" />
+            <div class="bg-success h-2 rounded-full" :style="{ width: `${forecast7Days}%` }" />
           </div>
         </div>
         <p class="text-xs text-muted-foreground mt-3">
@@ -231,27 +231,27 @@ onUnmounted(() => {
       </div>
 
       <!-- Top Improvers -->
-      <div class="p-3 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
-        <p class="text-sm font-semibold text-green-900 dark:text-green-100 mb-2">
+      <div class="p-3 rounded-lg border border-success/30 bg-success/10">
+        <p class="text-sm font-semibold text-success-ink mb-2">
           {{ t('dashboard.performance.topImprovers') }}
         </p>
         <div class="space-y-1">
           <div v-for="(athlete, idx) in topImprovers" :key="athlete.id" class="flex items-center justify-between text-sm">
-            <span class="text-green-800 dark:text-green-200">{{ idx + 1 }}. {{ athlete.name }}</span>
-            <span class="font-semibold text-green-600 dark:text-green-400">+{{ athlete.improvement }}%</span>
+            <span class="text-success-ink">{{ idx + 1 }}. {{ athlete.name }}</span>
+            <span class="font-semibold text-success-ink">+{{ athlete.improvement }}%</span>
           </div>
         </div>
       </div>
 
       <!-- Declining Athletes -->
-      <div v-if="decliningAthletes.length > 0" class="p-3 rounded-lg border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950">
-        <p class="text-sm font-semibold text-orange-900 dark:text-orange-100 mb-2">
+      <div v-if="decliningAthletes.length > 0" class="p-3 rounded-lg border border-warning/30 bg-warning/10">
+        <p class="text-sm font-semibold text-warning-ink mb-2">
           {{ t('dashboard.performance.needAttention') }}
         </p>
         <div class="space-y-1">
           <div v-for="(athlete, idx) in decliningAthletes" :key="athlete.id" class="flex items-center justify-between text-sm">
-            <span class="text-orange-800 dark:text-orange-200">{{ idx + 1 }}. {{ athlete.name }}</span>
-            <span class="font-semibold text-orange-600 dark:text-orange-400">{{ athlete.decline }}%</span>
+            <span class="text-warning-ink">{{ idx + 1 }}. {{ athlete.name }}</span>
+            <span class="font-semibold text-warning-ink">{{ athlete.decline }}%</span>
           </div>
         </div>
       </div>

@@ -44,12 +44,12 @@ const sortedAlerts = computed(() => {
 
 function trendRowClass(trend: number): string {
   if (trend >= 3)
-    return 'border-l-4 border-l-red-500 bg-red-50/50 dark:bg-red-950/20'
+    return 'border-l-4 border-l-danger bg-danger/5'
   if (trend === 2)
-    return 'border-l-4 border-l-orange-400 bg-orange-50/50 dark:bg-orange-950/20'
+    return 'border-l-4 border-l-warning bg-warning/5'
   if (trend === 1)
-    return 'border-l-4 border-l-yellow-400 bg-yellow-50/50 dark:bg-yellow-950/20'
-  return 'border-l-4 border-l-green-400 bg-green-50/50 dark:bg-green-950/20'
+    return 'border-l-4 border-l-warning bg-warning/5'
+  return 'border-l-4 border-l-success bg-success/5'
 }
 
 function trendLabel(trend: number): string {
@@ -64,12 +64,12 @@ function trendLabel(trend: number): string {
 
 function trendTextClass(trend: number): string {
   if (trend >= 3)
-    return 'text-red-600 dark:text-red-400'
+    return 'text-danger-ink'
   if (trend === 2)
-    return 'text-orange-500 dark:text-orange-400'
+    return 'text-warning-ink'
   if (trend === 1)
-    return 'text-yellow-600 dark:text-yellow-400'
-  return 'text-green-600 dark:text-green-400'
+    return 'text-warning-ink'
+  return 'text-success-ink'
 }
 </script>
 
@@ -87,34 +87,34 @@ function trendTextClass(trend: number): string {
     <div class="grid grid-cols-3 gap-2 shrink-0">
       <div
         class="rounded-lg p-2.5 text-center"
-        :class="criticalCount > 0 ? 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800' : 'bg-muted border border-border'"
+        :class="criticalCount > 0 ? 'bg-danger/10 border border-danger/30' : 'bg-muted border border-border'"
       >
         <p class="text-[11px] text-muted-foreground">
           {{ t('dashboard.riskTrend.critical') }}
         </p>
-        <p class="text-xl font-bold" :class="criticalCount > 0 ? 'text-red-600' : 'text-muted-foreground'">
+        <p class="text-xl font-bold" :class="criticalCount > 0 ? 'text-danger-ink' : 'text-muted-foreground'">
           {{ criticalCount }}
         </p>
       </div>
       <div
         class="rounded-lg p-2.5 text-center"
-        :class="warningCount > 0 ? 'bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800' : 'bg-muted border border-border'"
+        :class="warningCount > 0 ? 'bg-warning/10 border border-warning/30' : 'bg-muted border border-border'"
       >
         <p class="text-[11px] text-muted-foreground">
           {{ t('dashboard.riskTrend.increasing') }}
         </p>
-        <p class="text-xl font-bold" :class="warningCount > 0 ? 'text-yellow-600' : 'text-muted-foreground'">
+        <p class="text-xl font-bold" :class="warningCount > 0 ? 'text-warning-ink' : 'text-muted-foreground'">
           {{ warningCount }}
         </p>
       </div>
       <div
         class="rounded-lg p-2.5 text-center"
-        :class="safeCount > 0 ? 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800' : 'bg-muted border border-border'"
+        :class="safeCount > 0 ? 'bg-success/10 border border-success/30' : 'bg-muted border border-border'"
       >
         <p class="text-[11px] text-muted-foreground">
           {{ t('dashboard.risk.safe') }}
         </p>
-        <p class="text-xl font-bold" :class="safeCount > 0 ? 'text-green-600' : 'text-muted-foreground'">
+        <p class="text-xl font-bold" :class="safeCount > 0 ? 'text-success-ink' : 'text-muted-foreground'">
           {{ safeCount }}
         </p>
       </div>

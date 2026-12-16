@@ -9,10 +9,10 @@ import { useErrorHandler } from '~/composables/useErrorHandler'
 import { useNotificationStore } from '~/stores/notificationStore'
 import { useAthletesStore } from '~/stores/athletesStore'
 import { athleteApi } from '../../api/business'
+import ConfirmDialog from '../common/ConfirmDialog.vue'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 
 import { Input } from '../ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
@@ -424,7 +424,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
                     <Button
                       type="button" size="icon" variant="ghost"
                       class="h-9 w-9 shrink-0 transition-colors"
-                      :class="tokenCopied ? 'text-green-600 hover:text-green-600' : ''"
+                      :class="tokenCopied ? 'text-success-ink hover:text-success-ink' : ''"
                       @click="copyToken(form.tokenSleepId)"
                     >
                       <ClipboardCheck v-if="tokenCopied" class="h-4 w-4" />
@@ -616,32 +616,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
     </div>
   </div>
 
-  <Dialog v-model:open="isDeleteDialogOpen">
-    <DialogContent class="max-w-md">
-      <DialogHeader>
-        <DialogTitle>{{ t('athlete.deleteConfirm') }}</DialogTitle>
-      </DialogHeader>
-      <div class="py-4">
-        <p class="text-sm">
-          {{ t('athlete.deleteQuestion') }}
-          <span class="font-bold text-foreground">{{ athleteToDelete?.firstName }} {{ athleteToDelete?.lastName
-          }}</span>?
-        </p>
-        <p class="text-[12px] text-destructive mt-2">
-          {{ t('athlete.deleteWarning') }}
-        </p>
-      </div>
-      <div class="flex justify-end gap-2">
-        <Button variant="ghost" @click="isDeleteDialogOpen = false">
-          {{ t('common.cancel') }}
-        </Button>
-        <Button variant="destructive" :disabled="loading" @click="confirmDelete">
-          <Loader2 v-if="loading" class="mr-2 h-4 w-4 animate-spin" />
-          {{ t('common.delete') }}
-        </Button>
-      </div>
-    </DialogContent>
-  </Dialog>
+  <ConfirmDialog
+    v-model:open="isDeleteDialogOpen"
+    :title="t('athlete.deleteConfirm')"
+    :warning="t('athlete.deleteWarning')"
+    :loading="loading"
+    @confirm="confirmDelete"
+  >
+    {{ t('athlete.deleteQuestion') }}
+    <span class="font-bold text-foreground">{{ athleteToDelete?.firstName }} {{ athleteToDelete?.lastName }}</span>?
+  </ConfirmDialog>
 </template>
 
 <style scoped>

@@ -16,10 +16,10 @@ import {
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import notifications from '@/lib/notificationService'
@@ -180,12 +180,12 @@ function resetForm() {
 
 function getSeverityBadge(sev: number) {
   const styles = [
-    'bg-green-100 text-green-700 border-green-200',
-    'bg-yellow-100 text-yellow-700 border-yellow-200',
-    'bg-orange-100 text-orange-700 border-orange-200',
-    'bg-red-100 text-red-700 border-red-200',
+    'bg-success/10 text-success-ink border-success/30',
+    'bg-warning/10 text-warning-ink border-warning/30',
+    'bg-warning/10 text-warning-ink border-warning/30',
+    'bg-danger/10 text-danger-ink border-danger/30',
   ]
-  return styles[sev] || 'bg-slate-100'
+  return styles[sev] || 'bg-muted'
 }
 
 function getStatusIcon(status: number) {
@@ -242,7 +242,7 @@ watch(() => props.athleteId, () => {
             <div class="flex items-center gap-2">
               <component
                 :is="getStatusIcon(item.status)" class="h-3.5 w-3.5"
-                :class="item.status === 2 ? 'text-green-500' : 'text-orange-500'"
+                :class="item.status === 2 ? 'text-success-ink' : 'text-warning-ink'"
               />
               <span class="text-[9px] font-black uppercase">{{ t(`injuries.statuses.${item.status === 0 ? 'active' : item.status === 1 ? 'rehab' : 'returned'}`) }}</span>
             </div>
@@ -265,7 +265,7 @@ watch(() => props.athleteId, () => {
               <Edit3 class="h-3.5 w-3.5 text-muted-foreground" />
             </Button>
             <Button
-              variant="ghost" size="icon" class="h-7 w-7 rounded-full hover:bg-red-50"
+              variant="ghost" size="icon" class="h-7 w-7 rounded-full hover:bg-danger/10"
               @click="deleteInjury(item)"
             >
               <Trash2 class="h-3.5 w-3.5 text-destructive" />
@@ -369,29 +369,15 @@ watch(() => props.athleteId, () => {
     </div>
 
     <!-- DELETE DIALOG -->
-    <Dialog v-model:open="isDeleteDialogOpen">
-      <DialogContent class="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{{ t('injuries.deleteConfirm') }}</DialogTitle>
-        </DialogHeader>
-        <div class="py-4">
-          <p class="text-sm">
-            {{ t('injuries.deleteQuestion') }} <span class="font-bold text-foreground">{{ injuryToDelete?.injury }}</span>?
-          </p>
-          <p class="text-[12px] text-destructive mt-2">
-            {{ t('injuries.deleteWarning') }}
-          </p>
-        </div>
-        <div class="flex justify-end gap-2">
-          <Button variant="ghost" @click="isDeleteDialogOpen = false">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="destructive" :disabled="isSubmitting" @click="confirmDelete">
-            <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
-            {{ t('common.delete') }}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="isDeleteDialogOpen"
+      :title="t('injuries.deleteConfirm')"
+      :warning="t('injuries.deleteWarning')"
+      :loading="isSubmitting"
+      @confirm="confirmDelete"
+    >
+      {{ t('injuries.deleteQuestion') }}
+      <span class="font-bold text-foreground">{{ injuryToDelete?.injury }}</span>?
+    </ConfirmDialog>
   </div>
 </template>

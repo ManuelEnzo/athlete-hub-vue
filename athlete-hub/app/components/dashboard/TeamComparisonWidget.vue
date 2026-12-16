@@ -80,10 +80,10 @@ const performanceTiers = computed(() => {
   const poor = values.filter(v => v < avg - 20).length
 
   return [
-    { label: `Excellent (>${avg + 20})`, count: excellent, color: 'bg-green-500' },
-    { label: `Good (${avg}-${avg + 20})`, count: good, color: 'bg-blue-500' },
-    { label: `Fair (${avg - 20}-${avg})`, count: fair, color: 'bg-yellow-500' },
-    { label: `Needs Support (<${avg - 20})`, count: poor, color: 'bg-red-500' },
+    { label: `Excellent (>${avg + 20})`, count: excellent, color: 'bg-success' },
+    { label: `Good (${avg}-${avg + 20})`, count: good, color: 'bg-info' },
+    { label: `Fair (${avg - 20}-${avg})`, count: fair, color: 'bg-warning' },
+    { label: `Needs Support (<${avg - 20})`, count: poor, color: 'bg-danger' },
   ]
 })
 
@@ -98,12 +98,12 @@ const bottomPerformers = computed(() => {
 function getBarColor(value: number): string {
   const threshold = teamStats.value.average
   if (value >= threshold + 20)
-    return 'bg-green-500'
+    return 'bg-success'
   if (value >= threshold)
-    return 'bg-blue-500'
+    return 'bg-info'
   if (value >= threshold - 20)
-    return 'bg-yellow-500'
-  return 'bg-red-500'
+    return 'bg-warning'
+  return 'bg-danger'
 }
 
 async function refresh() {
@@ -244,7 +244,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Deviation from average -->
-            <div class="w-16 text-right text-xs" :class="athlete.deviation >= 0 ? 'text-green-600' : 'text-red-600'">
+            <div class="w-16 text-right text-xs" :class="athlete.deviation >= 0 ? 'text-success-ink' : 'text-danger-ink'">
               {{ athlete.deviation >= 0 ? '+' : '' }}{{ athlete.deviation }}
             </div>
           </div>
@@ -270,15 +270,15 @@ onUnmounted(() => {
       <!-- Best & Worst Performers -->
       <div class="grid grid-cols-2 gap-2">
         <!-- Top Performers -->
-        <div class="p-3 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
-          <p class="text-sm font-semibold text-green-900 dark:text-green-100 mb-2">
+        <div class="p-3 rounded-lg border border-success/30 bg-success/10">
+          <p class="text-sm font-semibold text-success-ink mb-2">
             ⭐ Top 3
           </p>
           <div class="space-y-1">
             <div
               v-for="(athlete, idx) in topPerformers"
               :key="athlete.id"
-              class="text-xs text-green-800 dark:text-green-200 flex items-center gap-1"
+              class="text-xs text-success-ink flex items-center gap-1"
             >
               <span class="font-bold">{{ idx + 1 }}.</span>
               <span class="flex-1 truncate">{{ athlete.name }}</span>
@@ -288,15 +288,15 @@ onUnmounted(() => {
         </div>
 
         <!-- Bottom Performers -->
-        <div class="p-3 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950">
-          <p class="text-sm font-semibold text-red-900 dark:text-red-100 mb-2">
+        <div class="p-3 rounded-lg border border-danger/30 bg-danger/10">
+          <p class="text-sm font-semibold text-danger-ink mb-2">
             📍 Bottom 3
           </p>
           <div class="space-y-1">
             <div
               v-for="(athlete, idx) in bottomPerformers"
               :key="athlete.id"
-              class="text-xs text-red-800 dark:text-red-200 flex items-center gap-1"
+              class="text-xs text-danger-ink flex items-center gap-1"
             >
               <span class="font-bold">{{ idx + 1 }}.</span>
               <span class="flex-1 truncate">{{ athlete.name }}</span>
@@ -307,8 +307,8 @@ onUnmounted(() => {
       </div>
 
       <!-- Notes -->
-      <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800">
-        <p class="text-xs text-blue-800 dark:text-blue-200">
+      <div class="p-2 rounded-lg bg-info/10 border border-info/30">
+        <p class="text-xs text-info-ink">
           💡 Lower variance indicates consistent team performance. Consider team building for more balanced results.
         </p>
       </div>

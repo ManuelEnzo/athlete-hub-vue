@@ -116,7 +116,7 @@ const onSubmit = handleSubmit((values) => {
           :class="injuryAlerts ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30 bg-card opacity-60'"
           @click="injuryAlerts = !injuryAlerts"
         >
-          <div class="mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0" :class="injuryAlerts ? 'bg-amber-500/10 text-amber-500' : 'bg-muted text-muted-foreground'">
+          <div class="mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0" :class="injuryAlerts ? 'bg-warning/10 text-warning-ink' : 'bg-muted text-muted-foreground'">
             <AlertTriangle class="h-4 w-4" />
           </div>
           <div class="min-w-0 flex-1">

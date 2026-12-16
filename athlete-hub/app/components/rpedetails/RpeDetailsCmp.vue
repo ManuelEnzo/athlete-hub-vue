@@ -10,6 +10,8 @@ import notifications from '@/lib/notificationService'
 import { athleteApi } from '../../api/business'
 
 import AppChart from '../charts/AppChart.vue'
+import EmptyState from '../common/EmptyState.vue'
+import PageHeader from '../common/PageHeader.vue'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 // UI
@@ -139,34 +141,34 @@ function goBack() {
 
 function getRpeColor(val: number) {
   if (val === 0)
-    return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+    return 'bg-muted text-muted-foreground border-border'
   if (val <= 2)
-    return 'bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-400'
+    return 'bg-success/10 text-success-ink border-success/20'
   if (val <= 4)
-    return 'bg-yellow-500/10 text-yellow-700 border-yellow-500/20 dark:text-yellow-400'
+    return 'bg-warning/10 text-warning-ink border-warning/20'
   if (val <= 6)
-    return 'bg-orange-500/10 text-orange-700 border-orange-500/20 dark:text-orange-400'
+    return 'bg-warning/10 text-warning-ink border-warning/20'
   if (val <= 8)
-    return 'bg-red-500/10 text-red-700 border-red-500/20 dark:text-red-400'
-  return 'bg-red-600/15 text-red-800 border-red-600/25 dark:text-red-300'
+    return 'bg-danger/10 text-danger-ink border-danger/20'
+  return 'bg-danger/15 text-danger-ink border-danger/25'
 }
 
 function getRpeDotColor(val: number) {
-  if (val === 0) return 'bg-slate-400'
-  if (val <= 2) return 'bg-green-500'
-  if (val <= 4) return 'bg-yellow-500'
-  if (val <= 6) return 'bg-orange-500'
-  if (val <= 8) return 'bg-red-500'
-  return 'bg-red-700'
+  if (val === 0) return 'bg-muted-foreground'
+  if (val <= 2) return 'bg-success'
+  if (val <= 4) return 'bg-warning'
+  if (val <= 6) return 'bg-warning'
+  if (val <= 8) return 'bg-danger'
+  return 'bg-danger'
 }
 
 function getRpeBarColor(val: number) {
-  if (val === 0) return 'bg-slate-300'
-  if (val <= 2) return 'bg-green-500'
-  if (val <= 4) return 'bg-yellow-500'
-  if (val <= 6) return 'bg-orange-500'
-  if (val <= 8) return 'bg-red-500'
-  return 'bg-red-700'
+  if (val === 0) return 'bg-muted'
+  if (val <= 2) return 'bg-success'
+  if (val <= 4) return 'bg-warning'
+  if (val <= 6) return 'bg-warning'
+  if (val <= 8) return 'bg-danger'
+  return 'bg-danger'
 }
 
 function getRpeLabel(val: number) {
@@ -283,26 +285,9 @@ onMounted(fetchOverview)
 
     <!-- ── OVERVIEW VIEW ─────────────────────────────────────────── -->
     <template v-if="!focusedAthleteId">
-      <!-- Page Header -->
-      <div class="border-b border-border/60 bg-background/95 backdrop-blur-sm sticky top-0 z-10">
-        <div class="px-6 py-5">
-          <div class="flex items-center gap-3">
-            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 border border-primary/20">
-              <Activity class="h-4.5 w-4.5 text-primary" />
-            </div>
-            <div>
-              <h1 class="text-base font-semibold tracking-tight text-foreground leading-none">
-                {{ t('rpe.dashboardTitle') }}
-              </h1>
-              <p class="text-xs text-muted-foreground mt-0.5">
-                {{ t('rpe.pageDescription') || 'Monitora i livelli di sforzo percepito (RPE) dei tuoi atleti' }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHeader :icon="Activity" :title="t('rpe.dashboardTitle')" :description="t('rpe.pageDescription')" />
 
-      <div class="px-6 py-6 space-y-5">
+      <div class="space-y-5">
         <!-- Filter + Legend row -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <Select v-model="selectedAthleteFilter">
@@ -321,11 +306,11 @@ onMounted(fetchOverview)
 
           <!-- Inline legend -->
           <div class="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500 inline-block" />0–2 {{ t('rpe.labels.light') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block" />3–4 {{ t('rpe.labels.moderate') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block" />5–6 {{ t('rpe.labels.challenging') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500 inline-block" />7–8 {{ t('rpe.labels.hard') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-700 inline-block" />9–10 {{ t('rpe.labels.maximal') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success inline-block" />0–2 {{ t('rpe.labels.light') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning inline-block" />3–4 {{ t('rpe.labels.moderate') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning inline-block" />5–6 {{ t('rpe.labels.challenging') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-danger inline-block" />7–8 {{ t('rpe.labels.hard') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-danger inline-block" />9–10 {{ t('rpe.labels.maximal') }}</span>
           </div>
         </div>
 
@@ -341,20 +326,20 @@ onMounted(fetchOverview)
               <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">RPE medio</p>
               <p
                 class="text-2xl font-black"
-                :class="rpeStats.avg >= 7 ? 'text-red-600 dark:text-red-400' : rpeStats.avg >= 5 ? 'text-orange-500' : 'text-green-600 dark:text-green-400'"
+                :class="rpeStats.avg >= 7 ? 'text-danger-ink' : rpeStats.avg >= 5 ? 'text-warning-ink' : 'text-success-ink'"
               >
                 {{ rpeStats.avg }}
               </p>
             </div>
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
               <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">A rischio (≥7)</p>
-              <p class="text-2xl font-black" :class="rpeStats.atRisk > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'">
+              <p class="text-2xl font-black" :class="rpeStats.atRisk > 0 ? 'text-danger-ink' : 'text-success-ink'">
                 {{ rpeStats.atRisk }}
               </p>
             </div>
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
               <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Zona verde (≤4)</p>
-              <p class="text-2xl font-black text-green-600 dark:text-green-400">{{ rpeStats.safe }}</p>
+              <p class="text-2xl font-black text-success-ink">{{ rpeStats.safe }}</p>
             </div>
           </div>
           <!-- Donut chart -->
@@ -423,23 +408,15 @@ onMounted(fetchOverview)
         </div>
 
         <!-- Empty state -->
-        <div v-else class="py-24 flex flex-col items-center gap-4 text-center">
-          <div class="w-14 h-14 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-muted-foreground/30">
-            <User2 class="w-6 h-6" />
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-muted-foreground">{{ t('common.noRecords') }}</p>
-            <p class="text-xs text-muted-foreground/60 mt-1">{{ t('rpe.noAthletes') || 'Nessun atleta con sessioni RPE recenti' }}</p>
-          </div>
-        </div>
+        <EmptyState v-else :icon="User2" class="py-24" :title="t('common.noRecords')" :description="t('rpe.noAthletes')" />
       </div>
     </template>
 
     <!-- ── HISTORY VIEW ───────────────────────────────────────────── -->
     <template v-else-if="focusedAthlete">
       <!-- Header -->
-      <div class="border-b border-border/60 bg-background/95 backdrop-blur-sm sticky top-0 z-10">
-        <div class="px-6 py-4 flex items-center justify-between gap-4">
+      <div class="sticky top-(--header-height) z-[5] -mx-4 -mt-4 mb-4 lg:-mx-6 lg:-mt-6 lg:mb-6 border-b border-border/60 bg-background/95 backdrop-blur-sm">
+        <div class="px-4 lg:px-6 py-3 md:py-4 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
             <button
               class="flex items-center justify-center w-8 h-8 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors shrink-0"
@@ -463,7 +440,7 @@ onMounted(fetchOverview)
         </div>
       </div>
 
-      <div class="px-6 py-6 space-y-3">
+      <div class="space-y-3">
         <!-- RPE Trend Sparkline -->
         <div v-if="!loadingHistory && hasHistoryItems" class="rounded-xl border border-border/60 bg-card p-4">
           <p class="text-xs font-semibold text-foreground leading-none">Andamento RPE</p>
@@ -559,12 +536,7 @@ onMounted(fetchOverview)
         </template>
 
         <!-- Empty history -->
-        <div v-else class="py-20 flex flex-col items-center gap-3 text-center">
-          <div class="w-12 h-12 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-muted-foreground/30">
-            <History class="w-5 h-5" />
-          </div>
-          <p class="text-sm font-semibold text-muted-foreground">{{ t('rpe.noHistory') || 'Nessuna sessione storica disponibile' }}</p>
-        </div>
+        <EmptyState v-else :icon="History" class="py-20" :title="t('rpe.noHistory')" />
 
         <!-- Pagination -->
         <div v-if="historicalPagination && historicalPagination.totalPages > 1" class="flex items-center justify-between pt-2 border-t border-border/60">

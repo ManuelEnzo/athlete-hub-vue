@@ -16,6 +16,7 @@ import {
 import { onMounted, ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -23,12 +24,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -354,38 +349,15 @@ onMounted(fetchTests)
     </div>
 
     <!-- DELETE DIALOG -->
-    <Dialog v-model:open="isDeleteDialogOpen">
-      <DialogContent class="max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('tests.deleteConfirm') }}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div class="py-4">
-          <p class="text-sm">
-            {{ t('tests.deleteQuestion') }}
-            <span class="font-bold text-foreground">
-              {{ testToDelete?.name }}
-            </span>?
-          </p>
-
-          <p class="text-[12px] text-destructive mt-2">
-            {{ t('tests.deleteWarning') }}
-          </p>
-        </div>
-
-        <div class="flex justify-end gap-2">
-          <Button variant="ghost" @click="isDeleteDialogOpen = false">
-            {{ t('common.cancel') }}
-          </Button>
-
-          <Button variant="destructive" :disabled="loading" @click="confirmDelete">
-            <Loader2 v-if="loading" class="mr-2 h-4 w-4 animate-spin" />
-            {{ t('common.delete') }}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="isDeleteDialogOpen"
+      :title="t('tests.deleteConfirm')"
+      :warning="t('tests.deleteWarning')"
+      :loading="loading"
+      @confirm="confirmDelete"
+    >
+      {{ t('tests.deleteQuestion') }}
+      <span class="font-bold text-foreground">{{ testToDelete?.name }}</span>?
+    </ConfirmDialog>
   </div>
 </template>

@@ -12,9 +12,9 @@ import { useI18n } from 'vue-i18n'
 
 import { athleteApi } from '@/api/business'
 import AppChart from '@/components/charts/AppChart.vue'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
@@ -376,23 +376,14 @@ async function confirmDelete() {
       </Card>
     </Transition>
 
-    <Dialog v-model:open="isDeleteDialogOpen">
-      <DialogContent class="max-w-xs">
-        <DialogHeader><DialogTitle>{{ t('common.delete') }}</DialogTitle></DialogHeader>
-        <p class="text-sm py-2 text-muted-foreground">
-          {{ t('measurements.toast.deleted') }}?
-        </p>
-        <div class="flex flex-col gap-2">
-          <Button variant="destructive" :disabled="deleting" @click="confirmDelete">
-            <Loader2 v-if="deleting" class="mr-2 h-4 w-4 animate-spin" />
-            {{ t('common.delete') }}
-          </Button>
-          <Button variant="ghost" @click="isDeleteDialogOpen = false">
-            {{ t('common.cancel') }}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="isDeleteDialogOpen"
+      :title="t('common.delete')"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    >
+      {{ t('measurements.toast.deleted') }}?
+    </ConfirmDialog>
   </div>
 </template>
 

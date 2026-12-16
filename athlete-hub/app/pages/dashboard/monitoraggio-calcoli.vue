@@ -2,6 +2,7 @@
 import { BookOpen } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PageHeader from '~/components/common/PageHeader.vue'
 import { useMonitoring } from '~/composables/useMonitoring'
 
 definePageMeta({ layout: 'default' })
@@ -14,10 +15,10 @@ const acwrZones = computed(() => {
   if (!c)
     return []
   return [
-    { label: `< ${c.acwrLow}`, color: 'bg-blue-500/10 text-blue-600 border-blue-200' },
-    { label: `${c.acwrLow} – ${c.acwrHigh}`, color: 'bg-green-500/10 text-green-600 border-green-200' },
-    { label: `${c.acwrHigh} – ${c.acwrDanger}`, color: 'bg-yellow-500/10 text-yellow-600 border-yellow-200' },
-    { label: `> ${c.acwrDanger}`, color: 'bg-red-500/10 text-red-600 border-red-200' },
+    { label: `< ${c.acwrLow}`, color: 'bg-info/10 text-info-ink border-info/30' },
+    { label: `${c.acwrLow} – ${c.acwrHigh}`, color: 'bg-success/10 text-success-ink border-success/30' },
+    { label: `${c.acwrHigh} – ${c.acwrDanger}`, color: 'bg-warning/10 text-warning-ink border-warning/30' },
+    { label: `> ${c.acwrDanger}`, color: 'bg-danger/10 text-danger-ink border-danger/30' },
   ]
 })
 
@@ -40,27 +41,13 @@ const toc = [
 <template>
   <div class="w-full flex flex-col gap-6 mx-auto max-w-[1600px]">
 
-    <!-- ── Page Header ───────────────────────────────────────────────────── -->
-    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b pb-6">
-      <div class="flex items-center gap-3">
-        <div class="p-2 bg-primary/10 rounded-xl">
-          <BookOpen class="h-6 w-6 text-primary" />
-        </div>
-        <div>
-          <h2 class="text-2xl font-black uppercase tracking-tighter">
-            {{ t('monitoringDoc.title') }}
-          </h2>
-          <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            {{ t('monitoringDoc.subtitle') }}
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center gap-6 shrink-0">
-        <span class="text-xs text-muted-foreground hidden md:block">
+    <PageHeader :icon="BookOpen" :title="t('monitoringDoc.title')" :description="t('monitoringDoc.subtitle')">
+      <template #actions>
+        <span class="text-xs text-muted-foreground hidden sm:block">
           {{ t('monitoringDoc.lastUpdated') }}: {{ new Date().toLocaleDateString() }}
         </span>
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
     <!-- ── Summary banner ────────────────────────────────────────────────── -->
     <div class="rounded-xl border border-border bg-primary/5 px-5 py-4 text-sm text-muted-foreground">
@@ -180,15 +167,15 @@ const toc = [
           <p class="text-sm text-muted-foreground">{{ t('monitoringDoc.s6.intro') }}</p>
           <div class="space-y-2">
             <div class="flex items-start gap-2 text-sm">
-              <span class="mt-0.5 text-green-500 shrink-0">↑</span>
+              <span class="mt-0.5 text-success-ink shrink-0">↑</span>
               <span class="text-muted-foreground">{{ t('monitoringDoc.s6.recovery') }}</span>
             </div>
             <div class="flex items-start gap-2 text-sm">
-              <span class="mt-0.5 text-red-500 shrink-0">↓</span>
+              <span class="mt-0.5 text-danger-ink shrink-0">↓</span>
               <span class="text-muted-foreground">{{ t('monitoringDoc.s6.fatigue') }}</span>
             </div>
             <div class="flex items-start gap-2 text-sm">
-              <span class="mt-0.5 text-blue-500 shrink-0">+</span>
+              <span class="mt-0.5 text-info-ink shrink-0">+</span>
               <span class="text-muted-foreground">{{ t('monitoringDoc.s6.fitness') }}</span>
             </div>
           </div>
@@ -201,7 +188,7 @@ const toc = [
           <p class="text-sm text-muted-foreground">{{ t('monitoringDoc.s7.intro') }}</p>
           <ul class="space-y-2 text-sm text-muted-foreground">
             <li class="flex items-start gap-2">
-              <span class="mt-0.5 text-green-500 shrink-0">✓</span>
+              <span class="mt-0.5 text-success-ink shrink-0">✓</span>
               <span>{{ t('monitoringDoc.s7.statusReturned') }}</span>
             </li>
             <li class="flex items-start gap-2">

@@ -14,6 +14,8 @@ import {
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { athleteApi } from '@/api/business'
+import EmptyState from '@/components/common/EmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -45,15 +47,15 @@ const selectedAthlete = ref<string>('__all__')
 function getStatusConfig(status: number) {
   switch (status) {
     case 0:
-      return { label: t('rpe.status.pending'), color: 'bg-amber-500/10 text-amber-600 border-amber-200/50', icon: Clock }
+      return { label: t('rpe.status.pending'), color: 'bg-warning/10 text-warning-ink border-warning/50', icon: Clock }
     case 1:
-      return { label: t('rpe.status.processing'), color: 'bg-blue-500/10 text-blue-600 border-blue-200/50', icon: Loader }
+      return { label: t('rpe.status.processing'), color: 'bg-info/10 text-info-ink border-info/50', icon: Loader }
     case 2:
-      return { label: t('rpe.status.completed'), color: 'bg-green-500/10 text-green-600 border-green-200/50', icon: CheckCircle2 }
+      return { label: t('rpe.status.completed'), color: 'bg-success/10 text-success-ink border-success/50', icon: CheckCircle2 }
     case 3:
-      return { label: t('rpe.status.failed'), color: 'bg-red-500/10 text-red-600 border-red-200/50', icon: AlertCircle }
+      return { label: t('rpe.status.failed'), color: 'bg-danger/10 text-danger-ink border-danger/50', icon: AlertCircle }
     default:
-      return { label: t('rpe.status.unknown'), color: 'bg-slate-500/10 text-slate-600', icon: Clock }
+      return { label: t('rpe.status.unknown'), color: 'bg-muted-foreground/10 text-muted-foreground', icon: Clock }
   }
 }
 
@@ -175,54 +177,40 @@ const stats = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-full bg-background">
-    <!-- Page Header -->
-    <div class="border-b border-border/60 bg-background/95 backdrop-blur-sm sticky top-0 z-10">
-      <div class="px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 border border-primary/20">
-            <Mail class="h-4.5 w-4.5 text-primary" />
-          </div>
-          <div>
-            <h1 class="text-base font-semibold tracking-tight text-foreground leading-none">
-              {{ t('rpe.pageTitle') }}
-            </h1>
-            <p class="text-xs text-muted-foreground mt-0.5">
-              {{ t('rpe.pageDescription') }}
-            </p>
-          </div>
-        </div>
+  <div class="min-h-full">
+    <PageHeader :icon="Mail" :title="t('rpe.pageTitle')" :description="t('rpe.pageDescription')">
+      <template #actions>
         <Button
           variant="outline"
           size="sm"
           :disabled="isLoading"
-          class="gap-1.5 h-8 text-xs font-medium border-border/60 self-start sm:self-auto"
+          class="gap-1.5 h-9 sm:h-8 text-xs font-medium border-border/60 w-full sm:w-auto"
           @click="fetchStatuses"
         >
           <RefreshCcw class="h-3.5 w-3.5" :class="{ 'animate-spin': isLoading }" />
-          {{ t('common.refresh') || 'Aggiorna' }}
+          {{ t('common.refresh') }}
         </Button>
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
-    <div class="px-6 py-6 space-y-6">
+    <div class="space-y-6">
       <!-- Stats Row -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1">
           <span class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Totale</span>
           <span class="text-2xl font-bold text-foreground tabular-nums">{{ stats.total }}</span>
         </div>
-        <div class="rounded-xl border border-green-500/20 bg-green-500/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-green-600 uppercase tracking-wider">Completati</span>
-          <span class="text-2xl font-bold text-green-600 tabular-nums">{{ stats.completed }}</span>
+        <div class="rounded-xl border border-success/20 bg-success/5 p-4 flex flex-col gap-1">
+          <span class="text-xs font-medium text-success-ink uppercase tracking-wider">Completati</span>
+          <span class="text-2xl font-bold text-success-ink tabular-nums">{{ stats.completed }}</span>
         </div>
-        <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-amber-600 uppercase tracking-wider">In attesa</span>
-          <span class="text-2xl font-bold text-amber-600 tabular-nums">{{ stats.pending }}</span>
+        <div class="rounded-xl border border-warning/20 bg-warning/5 p-4 flex flex-col gap-1">
+          <span class="text-xs font-medium text-warning-ink uppercase tracking-wider">In attesa</span>
+          <span class="text-2xl font-bold text-warning-ink tabular-nums">{{ stats.pending }}</span>
         </div>
-        <div class="rounded-xl border border-red-500/20 bg-red-500/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-red-600 uppercase tracking-wider">Falliti</span>
-          <span class="text-2xl font-bold text-red-600 tabular-nums">{{ stats.failed }}</span>
+        <div class="rounded-xl border border-danger/20 bg-danger/5 p-4 flex flex-col gap-1">
+          <span class="text-xs font-medium text-danger-ink uppercase tracking-wider">Falliti</span>
+          <span class="text-2xl font-bold text-danger-ink tabular-nums">{{ stats.failed }}</span>
         </div>
       </div>
 
@@ -337,7 +325,7 @@ const stats = computed(() => {
                     <span class="text-sm text-muted-foreground tabular-nums">{{ formatDate(row.dataInvio) }}</span>
                   </td>
                   <td class="px-5 py-4">
-                    <div v-if="row.dataInserimento" class="flex items-center gap-1.5 text-green-600">
+                    <div v-if="row.dataInserimento" class="flex items-center gap-1.5 text-success-ink">
                       <CheckCircle2 class="h-3.5 w-3.5 shrink-0" />
                       <span class="text-sm font-medium tabular-nums">{{ formatDate(row.dataInserimento) }}</span>
                     </div>
@@ -361,15 +349,7 @@ const stats = computed(() => {
               <template v-else>
                 <tr>
                   <td colspan="5" class="py-20">
-                    <div class="flex flex-col items-center gap-3 text-muted-foreground/40">
-                      <div class="w-12 h-12 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center">
-                        <Mail class="h-5 w-5" />
-                      </div>
-                      <div class="text-center">
-                        <p class="text-sm font-semibold">{{ t('common.noRecords') }}</p>
-                        <p class="text-xs mt-0.5 opacity-70">Nessuna email trovata per i filtri selezionati</p>
-                      </div>
-                    </div>
+                    <EmptyState :icon="Mail" compact :title="t('common.noRecords')" :description="t('rpe.noEmailsForFilters')" />
                   </td>
                 </tr>
               </template>
@@ -441,7 +421,7 @@ const stats = computed(() => {
                 </div>
                 <div class="space-y-0.5">
                   <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.table.submission') }}</p>
-                  <div v-if="row.dataInserimento" class="flex items-center gap-1 text-green-600">
+                  <div v-if="row.dataInserimento" class="flex items-center gap-1 text-success-ink">
                     <CheckCircle2 class="h-3 w-3 shrink-0" />
                     <span class="text-xs font-medium tabular-nums">{{ formatDate(row.dataInserimento) }}</span>
                   </div>
@@ -462,12 +442,7 @@ const stats = computed(() => {
         </template>
 
         <!-- Empty -->
-        <div v-else class="py-20 flex flex-col items-center gap-3 text-muted-foreground/40">
-          <div class="w-12 h-12 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center">
-            <Mail class="h-5 w-5" />
-          </div>
-          <p class="text-sm font-semibold">{{ t('common.noRecords') }}</p>
-        </div>
+        <EmptyState v-else :icon="Mail" class="py-20" :title="t('common.noRecords')" :description="t('rpe.noEmailsForFilters')" />
 
         <!-- Mobile Pagination -->
         <div class="flex items-center justify-between pt-1">

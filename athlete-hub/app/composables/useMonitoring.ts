@@ -29,10 +29,10 @@ function loadConfig(): Promise<void> {
 
 // Classi esistenti (good/warning/danger/neutral) usate nei badge della dashboard.
 const STATUS_CLASSES: Record<IndicatorStatus, string> = {
-  Green: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-  Yellow: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400',
-  Red: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
-  Grey: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+  Green: 'bg-success/12 text-success-ink',
+  Yellow: 'bg-warning/18 text-warning-ink',
+  Red: 'bg-danger/12 text-danger-ink',
+  Grey: 'bg-muted text-muted-foreground',
 }
 
 function round2(n: number | null | undefined): string {

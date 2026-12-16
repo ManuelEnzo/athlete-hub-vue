@@ -999,8 +999,8 @@
     "actions": {
       "resend": "Resend Email"
     },
-    "noAthletes": "no Athletes",
-    "noHistory": "no History",
+    "noAthletes": "No athletes with recent RPE sessions",
+    "noHistory": "No past sessions available",
     "back": "back",
     "target": "target",
     "duration": {
@@ -1014,7 +1014,8 @@
       "invalid": "Enter a number of minutes between 0 and {max}",
       "saved": "Duration updated",
       "error": "Error updating duration"
-    }
+    },
+    "noEmailsForFilters": "No emails match the selected filters"
   },
   "analytics": {
     "readiness_title": "Readiness State",

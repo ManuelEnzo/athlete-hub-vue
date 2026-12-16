@@ -103,9 +103,9 @@ function sourceLabel(source: SleepDataSource): string {
                 {{ entry.hoursSlept != null ? `${entry.hoursSlept.toFixed(1)}h` : '—' }}
               </span>
               <!-- Mini bar -->
-              <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
-                  class="h-full rounded-full bg-indigo-500 transition-all"
+                  class="h-full rounded-full bg-primary transition-all"
                   :style="{ width: `${Math.min(100, ((entry.hoursSlept ?? 0) / 10) * 100)}%` }"
                 />
               </div>

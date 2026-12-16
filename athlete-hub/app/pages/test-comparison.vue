@@ -2,11 +2,15 @@
 import { onMounted, computed, ref } from 'vue'
 import type { ApexOptions } from 'apexcharts'
 import { useI18n } from 'vue-i18n'
-import { BarChart2, Loader2, User } from 'lucide-vue-next'
+import { BarChart2, User } from 'lucide-vue-next'
 import AppChart from '@/components/charts/AppChart.vue'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTestService } from '~/services/testService'
+import AthleteSelect from '@/components/common/AthleteSelect.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
+import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAthletesStore } from '~/stores/athletesStore'
 
@@ -200,64 +204,32 @@ const tableRows = computed(() => {
     const delta = r && r.delta != null ? Number(r.delta) : null
     const percent = r && r.percentOfStandard != null ? Math.round(r.percentOfStandard) + '%' : null
     const status = r?.status ?? null
-    const deltaClass = delta == null ? null : (delta > 0 ? 'inline-flex items-center px-2 py-1 rounded text-green-700 bg-green-100' : (delta < 0 ? 'inline-flex items-center px-2 py-1 rounded text-red-700 bg-red-100' : 'inline-flex items-center px-2 py-1 rounded text-gray-700 bg-gray-100'))
-    const pClass = status === 'Better' ? 'text-green-600' : (status === 'Worse' ? 'text-red-600' : 'text-gray-600')
-    return { metric: m, value: r?.value ?? null, delta, deltaClass, deltaText: delta == null ? null : (delta > 0 ? `+${delta}` : `${delta}`), percent, percentClass: pClass, status }
+    const deltaTone = delta == null ? 'neutral' as const : (delta > 0 ? 'success' as const : (delta < 0 ? 'danger' as const : 'neutral' as const))
+    const pClass = status === 'Better' ? 'text-success-ink' : (status === 'Worse' ? 'text-danger-ink' : 'text-muted-foreground')
+    return { metric: m, value: r?.value ?? null, delta, deltaTone, deltaText: delta == null ? null : (delta > 0 ? `+${delta}` : `${delta}`), percent, percentClass: pClass, status }
   })
 })
 </script>
 
 <template>
-  <div class="min-h-full bg-background">
-    <!-- Page Header -->
-    <div class="border-b border-border/60 bg-background/95 backdrop-blur-sm sticky top-0 z-10">
-      <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 border border-primary/20">
-            <BarChart2 class="h-4 w-4 text-primary" />
-          </div>
-          <div>
-            <h1 class="text-base font-semibold tracking-tight text-foreground leading-none">
-              {{ t('testComparison.pageTitle') }}
-            </h1>
-            <p class="text-xs text-muted-foreground mt-0.5">
-              {{ t('testComparison.pageDescription') }}
-            </p>
-          </div>
-        </div>
+  <div class="min-h-full">
+    <PageHeader :icon="BarChart2" :title="t('testComparison.pageTitle')" :description="t('testComparison.pageDescription')">
+      <template #actions>
+        <AthleteSelect v-model="selectedAthleteId" :athletes="athletes" :loading="loadingAthletes" />
+        <Select v-model="selectedTestIndex">
+          <SelectTrigger class="h-9 w-full sm:w-64 text-sm border-border/60 font-medium">
+            <SelectValue :placeholder="t('testComparison.selectTest')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="(c, idx) in comparisonsList" :key="c.eventId" :value="idx">
+              {{ c.testName }} ({{ c.eventId }})
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </template>
+    </PageHeader>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <Loader2 v-if="loadingAthletes" class="h-4 w-4 animate-spin text-muted-foreground" />
-
-          <Select v-model="selectedAthleteId">
-            <SelectTrigger class="h-9 w-52 text-sm border-border/60 font-medium">
-              <div class="flex items-center gap-2">
-                <User class="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                <SelectValue :placeholder="t('measurements.validation.selectAthlete')" />
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="ath in athletes" :key="ath.id" :value="ath.id">
-                {{ ath.firstName }} {{ ath.lastName }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select v-model="selectedTestIndex">
-            <SelectTrigger class="h-9 w-64 text-sm border-border/60 font-medium">
-              <SelectValue :placeholder="t('testComparison.selectTest')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="(c, idx) in comparisonsList" :key="c.eventId" :value="idx">
-                {{ c.testName }} ({{ c.eventId }})
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-    </div>
-
-    <div class="px-6 py-6 space-y-6">
+    <div class="space-y-6">
       <!-- KPI summary row -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div class="p-4 bg-card border border-border/60 rounded-xl">
@@ -274,11 +246,11 @@ const tableRows = computed(() => {
         </div>
         <div class="p-4 bg-card border border-border/60 rounded-xl">
           <div class="text-xs text-muted-foreground">Positive</div>
-          <div class="text-2xl font-bold mt-1 text-green-600">{{ positiveCount }}</div>
+          <div class="text-2xl font-bold mt-1 text-success-ink">{{ positiveCount }}</div>
         </div>
         <div class="p-4 bg-card border border-border/60 rounded-xl">
           <div class="text-xs text-muted-foreground">Negative</div>
-          <div class="text-2xl font-bold mt-1 text-red-600">{{ negativeCount }}</div>
+          <div class="text-2xl font-bold mt-1 text-danger-ink">{{ negativeCount }}</div>
         </div>
       </div>
 
@@ -288,7 +260,7 @@ const tableRows = computed(() => {
       </div>
 
       <div v-else-if="error">
-        <p class="text-red-600">{{ error?.message }}</p>
+        <p class="text-danger-ink">{{ error?.message }}</p>
       </div>
 
       <div v-else-if="data">
@@ -321,12 +293,7 @@ const tableRows = computed(() => {
 
         <div class="mb-3 text-xs text-muted-foreground">{{ t('testComparison.metricsCount') }}: {{ metrics.length }}</div>
 
-        <div v-if="!selectedComparison" class="py-16 flex flex-col items-center gap-3 text-center">
-          <div class="w-14 h-14 rounded-full border-2 border-dashed border-muted-foreground/20 flex items-center justify-center text-muted-foreground/30">
-            <User class="h-6 w-6" />
-          </div>
-          <p class="text-sm text-muted-foreground">{{ t('testComparison.selectAthletePrompt') }}</p>
-        </div>
+        <EmptyState v-if="!selectedComparison" :icon="User" :title="t('testComparison.selectAthletePrompt')" />
 
         <div v-else class="overflow-auto rounded-xl border border-border/60">
           <table class="w-full table-auto border-collapse">
@@ -347,7 +314,7 @@ const tableRows = computed(() => {
                 </td>
                 <td class="px-3 py-2.5 align-top font-mono text-sm">{{ row.value ?? '-' }}</td>
                 <td class="px-3 py-2.5 align-top">
-                  <span v-if="row.delta != null" :class="row.deltaClass">{{ row.deltaText }}</span>
+                  <StatusBadge v-if="row.delta != null" :status="row.deltaTone" :label="row.deltaText ?? ''" />
                   <span v-else class="text-muted-foreground">-</span>
                 </td>
                 <td class="px-3 py-2.5 align-top">
@@ -355,7 +322,7 @@ const tableRows = computed(() => {
                   <span v-else class="text-muted-foreground">-</span>
                 </td>
                 <td class="px-3 py-2.5 align-top">
-                  <span :class="{'text-green-600 font-medium': row.status==='Better', 'text-red-600 font-medium': row.status==='Worse', 'text-muted-foreground': !row.status}">
+                  <span :class="{'text-success-ink font-medium': row.status==='Better', 'text-danger-ink font-medium': row.status==='Worse', 'text-muted-foreground': !row.status}">
                     {{ getStatusLabel(row.status) }}
                   </span>
                 </td>

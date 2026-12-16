@@ -12,10 +12,10 @@ const athletes = computed(() => dashboardStore.filteredData?.athleteStatusMatrix
 
 // Colore della barra readiness dal semaforo complessivo calcolato dal backend
 const BAR_CLASSES: Record<string, string> = {
-  Green: 'bg-green-500',
-  Yellow: 'bg-yellow-500',
-  Red: 'bg-red-500',
-  Grey: 'bg-slate-400',
+  Green: 'bg-success',
+  Yellow: 'bg-warning',
+  Red: 'bg-danger',
+  Grey: 'bg-muted-foreground',
 }
 
 function statusBarClass(status: string): string {
@@ -150,19 +150,19 @@ const sortedAthletes = computed(() => {
     <!-- ACWR legend: numeri dalla configurazione del backend -->
     <div class="shrink-0 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground border-t border-border pt-2">
       <span class="flex items-center gap-1">
-        <span class="inline-block w-2 h-2 rounded-full bg-slate-400" />
+        <span class="inline-block w-2 h-2 rounded-full bg-muted-foreground" />
         {{ t('dashboard.acwrZone.low') }}<template v-if="config"> (&lt;{{ config.acwrLow }})</template>
       </span>
       <span class="flex items-center gap-1">
-        <span class="inline-block w-2 h-2 rounded-full bg-green-500" />
+        <span class="inline-block w-2 h-2 rounded-full bg-success" />
         {{ t('dashboard.acwrZone.optimal') }}<template v-if="config"> ({{ config.acwrLow }}–{{ config.acwrHigh }})</template>
       </span>
       <span class="flex items-center gap-1">
-        <span class="inline-block w-2 h-2 rounded-full bg-yellow-500" />
+        <span class="inline-block w-2 h-2 rounded-full bg-warning" />
         {{ t('dashboard.acwrZone.caution') }}<template v-if="config"> ({{ config.acwrHigh }}–{{ config.acwrDanger }})</template>
       </span>
       <span class="flex items-center gap-1">
-        <span class="inline-block w-2 h-2 rounded-full bg-red-500" />
+        <span class="inline-block w-2 h-2 rounded-full bg-danger" />
         {{ t('dashboard.acwrZone.critical') }}<template v-if="config"> (&gt;{{ config.acwrDanger }})</template>
       </span>
     </div>

@@ -18,7 +18,6 @@ export { default as DashboardCard } from './DashboardCard.vue'
 export { default as DashboardLayout } from './DashboardLayout.vue'
 export { default as DashboardSettings } from './DashboardSettings.vue'
 export { default as HealthAssessment } from './HealthAssessment.vue'
-export { default as MetricCard } from './MetricCard.vue'
 export { default as NotificationCenter } from './NotificationCenter.vue'
 export { default as PerformanceTrendsWidget } from './PerformanceTrendsWidget.vue'
 

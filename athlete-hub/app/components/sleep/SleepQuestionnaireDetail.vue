@@ -13,19 +13,19 @@ const props = defineProps<{
 const { t } = useI18n()
 
 function qualityBarColor(q?: number): string {
-  if (q === undefined || q === null) return 'bg-slate-200'
-  if (q >= 80) return 'bg-emerald-500'
-  if (q >= 60) return 'bg-blue-400'
-  if (q >= 40) return 'bg-amber-400'
-  return 'bg-red-400'
+  if (q === undefined || q === null) return 'bg-muted'
+  if (q >= 80) return 'bg-success'
+  if (q >= 60) return 'bg-info'
+  if (q >= 40) return 'bg-warning'
+  return 'bg-danger'
 }
 
 function qualityTextColor(q?: number): string {
   if (q === undefined || q === null) return 'text-muted-foreground'
-  if (q >= 80) return 'text-emerald-600'
-  if (q >= 60) return 'text-blue-600'
-  if (q >= 40) return 'text-amber-600'
-  return 'text-red-600'
+  if (q >= 80) return 'text-success-ink'
+  if (q >= 60) return 'text-info-ink'
+  if (q >= 40) return 'text-warning-ink'
+  return 'text-danger-ink'
 }
 
 function qualityVariant(q?: number): 'default' | 'secondary' | 'destructive' | 'outline' {
@@ -80,7 +80,7 @@ const qualityPercent = computed(() => props.entry?.sleepQuality ?? 0)
 
         <!-- Quality progress bar -->
         <div class="space-y-1.5">
-          <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-3 bg-muted rounded-full overflow-hidden">
             <div
               class="h-full rounded-full transition-all duration-700"
               :class="qualityBarColor(entry.sleepQuality)"

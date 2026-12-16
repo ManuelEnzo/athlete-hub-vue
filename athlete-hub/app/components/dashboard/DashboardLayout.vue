@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { FilterState } from '~/types/api'
-import { Filter, RefreshCw, Settings } from 'lucide-vue-next'
+import { Filter, LayoutDashboard, MailWarning, RefreshCw, Settings, TriangleAlert, Users, Zap } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import PageHeader from '~/components/common/PageHeader.vue'
+import StatCard from '~/components/common/StatCard.vue'
 import AdvancedFilterModal from '~/components/dashboard/AdvancedFilterModal.vue'
 import AthleteStatusTable from '~/components/dashboard/AthleteStatusTable.vue'
 import DashboardSettings from '~/components/dashboard/DashboardSettings.vue'
 import HealthAssessment from '~/components/dashboard/HealthAssessment.vue'
-import MetricCard from '~/components/dashboard/MetricCard.vue'
 import NotificationCenter from '~/components/dashboard/NotificationCenter.vue'
 import RiskAssessmentWidget from '~/components/dashboard/RiskAssessmentWidget.vue'
 import WorkloadChartWidget from '~/components/dashboard/WorkloadChartWidget.vue'
@@ -37,7 +38,7 @@ const kpiCards = computed(() => {
       id: 'athletes',
       title: t('dashboard.metrics.totalMonitoredAthletes'),
       value: d.totalMonitoredAthletes ?? 0,
-      icon: 'Users',
+      icon: Users,
       trend: '',
       trendPositive: true,
     },
@@ -45,7 +46,7 @@ const kpiCards = computed(() => {
       id: 'readiness',
       title: t('dashboard.metrics.averageReadinessScore'),
       value: `${Math.round(d.averageReadinessScore ?? 0)}%`,
-      icon: 'Zap',
+      icon: Zap,
       trend: '',
       trendPositive: (d.averageReadinessScore ?? 0) >= 70,
     },
@@ -53,7 +54,7 @@ const kpiCards = computed(() => {
       id: 'acwr',
       title: t('dashboard.metrics.criticalAcwrCount'),
       value: d.criticalAcwrCount ?? 0,
-      icon: 'TriangleAlert',
+      icon: TriangleAlert,
       trend: '',
       trendPositive: (d.criticalAcwrCount ?? 0) === 0,
     },
@@ -61,7 +62,7 @@ const kpiCards = computed(() => {
       id: 'missing',
       title: t('dashboard.metrics.missingReportsToday'),
       value: d.missingReportsToday ?? 0,
-      icon: 'MailWarning',
+      icon: MailWarning,
       trend: '',
       trendPositive: (d.missingReportsToday ?? 0) === 0,
     },
@@ -200,82 +201,73 @@ onUnmounted(stopAutoRefresh)
 </script>
 
 <template>
-  <div class="h-full w-full flex flex-col bg-background">
+  <div class="h-full w-full flex flex-col">
 
-    <!-- â”€â”€ Top bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
-    <div class="border-b border-border bg-card shadow-sm sticky top-0 z-40">
-      <div class="px-3 py-2.5 sm:px-6 sm:py-4 max-w-screen-2xl mx-auto flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="text-lg sm:text-2xl font-bold text-foreground truncate">{{ t('dashboard.pageTitle') }}</h1>
-          <p class="text-xs sm:text-sm text-muted-foreground hidden sm:block">{{ t('dashboard.subtitle') }}</p>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <select
-            v-model="selectedTimeRange"
-            class="px-3 py-1.5 rounded-md border border-border bg-background text-foreground text-sm"
-            :aria-label="t('dashboard.timeRange.select')"
-            @change="onTimeRangeChange"
-          >
-            <option value="1d">{{ t('dashboard.timeRange.1d') }}</option>
-            <option value="7d">{{ t('dashboard.timeRange.7d') }}</option>
-            <option value="30d">{{ t('dashboard.timeRange.30d') }}</option>
-            <option value="90d">{{ t('dashboard.timeRange.90d') }}</option>
-          </select>
-
-          <button
-            class="relative p-2 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/90 flex items-center gap-1.5 text-sm transition-colors"
-            :class="{ 'ring-2 ring-primary ring-offset-1': activeFilterCount > 0 }"
-            :title="t('dashboard.advancedFilter')"
-            @click="showFilterModal = true"
-          >
-            <Filter :size="14" /><span class="hidden md:inline">{{ t('dashboard.advancedFilter') }}</span>
-            <span
-              v-if="activeFilterCount > 0"
-              class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"
-            >{{ activeFilterCount }}</span>
-          </button>
-
-          <button
-            :disabled="isRefreshing"
-            class="p-2 rounded-md hover:bg-muted disabled:opacity-50 transition-colors"
-            :title="t('dashboard.actions.refresh')"
-            @click="refreshAll"
-          >
-            <RefreshCw :size="16" :class="{ 'animate-spin': isRefreshing }" />
-          </button>
-
-          <button
-            class="p-2 rounded-md hover:bg-muted transition-colors"
-            :title="t('dashboard.actions.settings')"
-            @click="showSettings = true"
-          >
-            <Settings :size="16" />
-          </button>
-        </div>
-      </div>
-
-      <!-- Status strip -->
-      <div class="hidden sm:flex px-4 sm:px-6 py-1.5 items-center gap-4 text-xs text-muted-foreground border-t border-border bg-muted/30 max-w-screen-2xl mx-auto w-full justify-between">
-        <div class="flex items-center gap-3">
-          <span>{{ t('dashboard.lastUpdated') }}: <strong class="text-foreground">{{ lastUpdateTime }}</strong></span>
-          <span class="opacity-40">•</span>
-          <span>{{ athleteCount }} {{ t('dashboard.athletes') }}</span>
-          <span class="opacity-40">•</span>
-          <span v-if="systemStatus === 'healthy'" class="text-green-600 font-medium">● {{ t('dashboard.status.healthy') }}</span>
-          <span v-else-if="systemStatus === 'warning'" class="text-yellow-600 font-medium">● {{ t('dashboard.status.warning') }}</span>
-          <span v-else class="text-red-600 font-medium">● {{ t('dashboard.status.error') }}</span>
-        </div>
-        <button
-          :class="autoRefreshEnabled ? 'text-green-600' : 'text-muted-foreground'"
-          class="hover:underline"
-          @click="toggleAutoRefresh"
+    <PageHeader :icon="LayoutDashboard" :title="t('dashboard.pageTitle')" :description="t('dashboard.subtitle')">
+      <template #actions>
+        <select
+          v-model="selectedTimeRange"
+          class="h-9 flex-1 sm:flex-none px-3 rounded-md border border-input bg-background text-foreground text-sm"
+          :aria-label="t('dashboard.timeRange.select')"
+          @change="onTimeRangeChange"
         >
-          {{ autoRefreshEnabled ? t('dashboard.autoRefresh.auto') : t('dashboard.autoRefresh.manual') }}
-        </button>
-      </div>
-    </div>
+          <option value="1d">{{ t('dashboard.timeRange.1d') }}</option>
+          <option value="7d">{{ t('dashboard.timeRange.7d') }}</option>
+          <option value="30d">{{ t('dashboard.timeRange.30d') }}</option>
+          <option value="90d">{{ t('dashboard.timeRange.90d') }}</option>
+        </select>
 
+        <button
+          class="relative p-2 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/90 flex items-center gap-1.5 text-sm transition-colors"
+          :class="{ 'ring-2 ring-primary ring-offset-1': activeFilterCount > 0 }"
+          :title="t('dashboard.advancedFilter')"
+          @click="showFilterModal = true"
+        >
+          <Filter :size="14" /><span class="hidden md:inline">{{ t('dashboard.advancedFilter') }}</span>
+          <span
+            v-if="activeFilterCount > 0"
+            class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none"
+          >{{ activeFilterCount }}</span>
+        </button>
+
+        <button
+          :disabled="isRefreshing"
+          class="p-2 rounded-md hover:bg-muted disabled:opacity-50 transition-colors"
+          :title="t('dashboard.actions.refresh')"
+          @click="refreshAll"
+        >
+          <RefreshCw :size="16" :class="{ 'animate-spin': isRefreshing }" />
+        </button>
+
+        <button
+          class="p-2 rounded-md hover:bg-muted transition-colors"
+          :title="t('dashboard.actions.settings')"
+          @click="showSettings = true"
+        >
+          <Settings :size="16" />
+        </button>
+      </template>
+      <template #bottom>
+        <div class="hidden sm:flex px-4 lg:px-6 py-1.5 items-center gap-4 text-xs text-muted-foreground border-t border-border/60 bg-muted/30 w-full justify-between">
+          <div class="flex items-center gap-3">
+            <span>{{ t('dashboard.lastUpdated') }}: <strong class="text-foreground">{{ lastUpdateTime }}</strong></span>
+            <span class="opacity-40">•</span>
+            <span>{{ athleteCount }} {{ t('dashboard.athletes') }}</span>
+            <span class="opacity-40">•</span>
+            <span v-if="systemStatus === 'healthy'" class="text-success-ink font-medium">● {{ t('dashboard.status.healthy') }}</span>
+            <span v-else-if="systemStatus === 'warning'" class="text-warning-ink font-medium">● {{ t('dashboard.status.warning') }}</span>
+            <span v-else class="text-danger-ink font-medium">● {{ t('dashboard.status.error') }}</span>
+          </div>
+          <button
+            :class="autoRefreshEnabled ? 'text-success-ink' : 'text-muted-foreground'"
+            class="hover:underline"
+            @click="toggleAutoRefresh"
+          >
+            {{ autoRefreshEnabled ? t('dashboard.autoRefresh.auto') : t('dashboard.autoRefresh.manual') }}
+          </button>
+        </div>
+      </template>
+    </PageHeader>
 
     <!-- Active-filters banner -->
     <Transition name="slide-down">
@@ -304,18 +296,18 @@ onUnmounted(stopAutoRefresh)
         <LoadingSpinner />
       </div>
 
-      <div v-else class="p-3 sm:p-6 max-w-screen-2xl mx-auto space-y-4 sm:space-y-6">
+      <div v-else class="max-w-screen-2xl mx-auto space-y-4 sm:space-y-6">
 
         <!-- Row 1 â”€â”€ KPI Cards (4 cols) -->
         <div v-if="isVisible('kpi')" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <MetricCard
+          <StatCard
             v-for="kpi in kpiCards"
             :key="kpi.id"
-            :title="kpi.title"
+            :label="kpi.title"
             :value="kpi.value"
             :icon="kpi.icon"
-            :trend="kpi.trend"
-            :trend-positive="kpi.trendPositive"
+            :delta="kpi.trend || undefined"
+            :delta-positive="kpi.trendPositive"
           />
         </div>
 
@@ -377,9 +369,9 @@ onUnmounted(stopAutoRefresh)
                       v-if="item.priority"
                       class="text-[11px] px-2 py-0.5 rounded-full font-medium"
                       :class="{
-                        'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400': item.priority === 'High',
-                        'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400': item.priority === 'Medium',
-                        'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400': item.priority === 'Low',
+                        'bg-danger/10 text-danger-ink': item.priority === 'High',
+                        'bg-warning/10 text-warning-ink': item.priority === 'Medium',
+                        'bg-success/10 text-success-ink': item.priority === 'Low',
                       }"
                     >
                       {{ item.priority }}

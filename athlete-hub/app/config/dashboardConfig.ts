@@ -304,13 +304,13 @@ export const SEVERITY_LEVELS = {
     label: 'critical',
     color: '#ef4444',
     icon: AlertTriangle,
-    bg: 'bg-red-50 dark:bg-red-950',
+    bg: 'bg-danger/10',
   },
   warning: {
     label: 'warning',
     color: '#f59e0b',
     icon: AlertTriangle,
-    bg: 'bg-yellow-50 dark:bg-yellow-950',
+    bg: 'bg-warning/10',
   },
   info: {
     label: 'info',
@@ -322,7 +322,7 @@ export const SEVERITY_LEVELS = {
     label: 'success',
     color: '#10b981',
     icon: TrendingUp,
-    bg: 'bg-green-50 dark:bg-green-950',
+    bg: 'bg-success/10',
   },
 }
 

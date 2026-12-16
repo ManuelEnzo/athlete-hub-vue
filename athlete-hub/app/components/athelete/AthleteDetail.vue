@@ -6,6 +6,7 @@ import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppChart from '@/components/charts/AppChart.vue'
 import SparklineChart from '@/components/charts/SparklineChart.vue'
+import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -69,10 +70,10 @@ const latestAcwr = computed(() => {
 // Colore ed etichetta del riquadro ACWR seguono il semaforo Carico calcolato dal backend,
 // così il numero e il badge "Carico" della stessa scheda non si contraddicono mai.
 const ACWR_TEXT_CLASSES: Record<IndicatorStatus, string> = {
-  Green: 'text-green-500',
-  Yellow: 'text-yellow-500',
-  Red: 'text-red-500',
-  Grey: 'text-gray-400',
+  Green: 'text-success-ink',
+  Yellow: 'text-warning-ink',
+  Red: 'text-danger-ink',
+  Grey: 'text-muted-foreground',
 }
 
 const acwrLoadStatus = computed<IndicatorStatus>(() => latestAcwr.value?.loadStatus ?? 'Grey')
@@ -89,9 +90,9 @@ const acwrAlertVisible = computed(() => acwrLoadStatus.value === 'Red')
 
 const acwrBorderClass = computed(() => {
   switch (acwrLoadStatus.value) {
-    case 'Red': return 'border-l-4 border-l-red-500'
-    case 'Yellow': return 'border-l-4 border-l-yellow-400'
-    case 'Green': return 'border-l-4 border-l-green-500'
+    case 'Red': return 'border-l-4 border-l-danger'
+    case 'Yellow': return 'border-l-4 border-l-warning'
+    case 'Green': return 'border-l-4 border-l-success'
     default: return ''
   }
 })
@@ -148,10 +149,10 @@ const readinessPercent = computed(() => Math.max(0, Math.min(100, Math.round(dat
 
 const readinessZone = computed(() => {
   const v = readinessPercent.value
-  if (v >= 80) return { label: t('analytics.readiness_peak'), lightClass: 'bg-green-100 text-green-800' }
-  if (v >= 60) return { label: t('analytics.readiness_good'), lightClass: 'bg-blue-100 text-blue-800' }
-  if (v >= 40) return { label: t('analytics.readiness_moderate'), lightClass: 'bg-yellow-100 text-yellow-800' }
-  return { label: t('analytics.readiness_low'), lightClass: 'bg-red-100 text-red-800' }
+  if (v >= 80) return { label: t('analytics.readiness_peak'), tone: 'success' as const }
+  if (v >= 60) return { label: t('analytics.readiness_good'), tone: 'info' as const }
+  if (v >= 40) return { label: t('analytics.readiness_moderate'), tone: 'warning' as const }
+  return { label: t('analytics.readiness_low'), tone: 'danger' as const }
 })
 
 // ─── PERFORMANCE ─────────────────────────────────────────────────────────────
@@ -203,11 +204,11 @@ const activeInjuries = computed(() => injuries.value.filter(i => i.status.toLowe
 
 function getInjuryBadgeClass(status: string) {
   switch ((status || '').toLowerCase()) {
-    case 'active': return 'bg-red-100 text-red-700'
+    case 'active': return 'bg-danger/10 text-danger-ink'
     case 'rehabilitation':
-    case 'rehab': return 'bg-amber-100 text-amber-700'
-    case 'returned': return 'bg-green-100 text-green-700'
-    default: return 'bg-slate-100 text-slate-600'
+    case 'rehab': return 'bg-warning/10 text-warning-ink'
+    case 'returned': return 'bg-success/10 text-success-ink'
+    default: return 'bg-muted text-muted-foreground'
   }
 }
 
@@ -308,11 +309,11 @@ const rpeLoadSessions = computed(() =>
       </div>
 
       <!-- ACWR ALERT -->
-      <div v-if="acwrAlertVisible" class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3" role="alert">
-        <Zap class="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+      <div v-if="acwrAlertVisible" class="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3" role="alert">
+        <Zap class="h-5 w-5 text-danger-ink shrink-0 mt-0.5" />
         <div>
-          <p class="text-sm font-bold text-red-700">{{ t('analytics.acwr_alert_title') }}</p>
-          <p class="text-xs text-red-600 mt-0.5">{{ getRiskLabel(acwrLoadStatus) }} — {{ t('analytics.acwr_alert_desc') }}</p>
+          <p class="text-sm font-bold text-danger-ink">{{ t('analytics.acwr_alert_title') }}</p>
+          <p class="text-xs text-danger-ink mt-0.5">{{ getRiskLabel(acwrLoadStatus) }} — {{ t('analytics.acwr_alert_desc') }}</p>
         </div>
       </div>
 
@@ -341,7 +342,7 @@ const rpeLoadSessions = computed(() =>
                     </TooltipContent>
                   </Tooltip>
                   <span class="kpi-value">{{ readinessPercent }}<span class="kpi-unit">%</span></span>
-                  <span class="kpi-badge w-fit" :class="readinessZone.lightClass">{{ readinessZone.label }}</span>
+                  <StatusBadge class="w-fit" :status="readinessZone.tone" :label="readinessZone.label" />
                 </div>
                 <div class="kpi-icon bg-primary/10 text-primary"><Activity class="h-5 w-5" /></div>
               </div>
@@ -367,12 +368,12 @@ const rpeLoadSessions = computed(() =>
                   <span v-else class="text-sm text-muted-foreground">{{ t('analytics.acwr_insufficient_data') }}</span>
                   <span class="text-[11px] text-muted-foreground">{{ getRiskLabel(acwrLoadStatus) }}</span>
                 </div>
-                <div class="kpi-icon" :class="acwrAlertVisible ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'">
+                <div class="kpi-icon" :class="acwrAlertVisible ? 'bg-danger/10 text-danger-ink' : 'bg-primary/10 text-primary'">
                   <Zap class="h-5 w-5" />
                 </div>
               </div>
               <div class="mt-3 h-1.5 bg-muted rounded-full overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-green-400 via-yellow-400 to-red-500" :style="{ width: latestAcwr ? `${Math.min(100, latestAcwr.acwr / 2 * 100)}%` : '0%' }" />
+                <div class="h-full rounded-full bg-gradient-to-r from-success via-warning to-danger" :style="{ width: latestAcwr ? `${Math.min(100, latestAcwr.acwr / 2 * 100)}%` : '0%' }" />
               </div>
             </CardContent>
           </Card>
@@ -386,7 +387,7 @@ const rpeLoadSessions = computed(() =>
                     {{ statusLabel(currentState?.overallStatus) }}
                   </span>
                 </div>
-                <div class="kpi-icon bg-emerald-100 text-emerald-600"><Brain class="h-5 w-5" /></div>
+                <div class="kpi-icon bg-success/10 text-success-ink"><Brain class="h-5 w-5" /></div>
               </div>
             </CardContent>
           </Card>
@@ -400,7 +401,7 @@ const rpeLoadSessions = computed(() =>
                     {{ statusLabel(currentState?.loadStatus) }}
                   </span>
                 </div>
-                <div class="kpi-icon bg-amber-100 text-amber-600"><AlertTriangle class="h-5 w-5" /></div>
+                <div class="kpi-icon bg-warning/10 text-warning-ink"><AlertTriangle class="h-5 w-5" /></div>
               </div>
             </CardContent>
           </Card>
@@ -550,7 +551,7 @@ const rpeLoadSessions = computed(() =>
           <Card>
             <CardContent class="pt-6 pb-5 px-6">
               <div class="flex items-center gap-2 mb-4">
-                <Scale class="h-4 w-4 text-purple-500" />
+                <Scale class="h-4 w-4 text-primary" />
                 <p class="kpi-label">{{ t('analytics.metrics_summary') }}</p>
               </div>
               <div class="space-y-3">
@@ -608,7 +609,7 @@ const rpeLoadSessions = computed(() =>
                   <span class="text-xs text-muted-foreground truncate flex-1 min-w-0">{{ m.metricName }}</span>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <span class="text-sm font-bold tabular-nums">{{ m.value }}<span class="text-xs font-normal text-muted-foreground ml-0.5">{{ m.unit }}</span></span>
-                    <span v-if="m.pct !== null" class="text-[11px] font-semibold px-1.5 py-0.5 rounded" :class="m.pct > 0 ? 'bg-green-100 text-green-700' : m.pct < 0 ? 'bg-red-100 text-red-700' : 'bg-muted text-muted-foreground'">
+                    <span v-if="m.pct !== null" class="text-[11px] font-semibold px-1.5 py-0.5 rounded" :class="m.pct > 0 ? 'bg-success/10 text-success-ink' : m.pct < 0 ? 'bg-danger/10 text-danger-ink' : 'bg-muted text-muted-foreground'">
                       {{ m.pct > 0 ? '+' : '' }}{{ m.pct }}%
                     </span>
                   </div>
@@ -660,20 +661,20 @@ const rpeLoadSessions = computed(() =>
             <CardContent class="px-5 pb-4">
               <div v-if="injuryTimeline.length">
                 <div class="flex flex-wrap items-center gap-3 mb-3 text-[11px]">
-                  <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-red-500" />{{ activeInjuries.length }} {{ t('injuries.statuses.active') }}</span>
-                  <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-amber-400" />{{ injuryTimeline.filter(i => i.isRehab).length }} {{ t('injuries.statuses.rehab') }}</span>
+                  <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-danger" />{{ activeInjuries.length }} {{ t('injuries.statuses.active') }}</span>
+                  <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-warning" />{{ injuryTimeline.filter(i => i.isRehab).length }} {{ t('injuries.statuses.rehab') }}</span>
                   <span class="ml-auto text-muted-foreground">{{ t('analytics.last_90_days') }}</span>
                 </div>
                 <div class="space-y-3">
                   <div v-for="inj in injuryTimeline" :key="inj.date + inj.injury">
                     <div class="flex items-center justify-between mb-1">
                       <span class="text-xs font-medium truncate max-w-[55%]">{{ inj.injury }}</span>
-                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0" :class="inj.isActive ? 'bg-red-100 text-red-700' : inj.isRehab ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'">
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0" :class="inj.isActive ? 'bg-danger/10 text-danger-ink' : inj.isRehab ? 'bg-warning/10 text-warning-ink' : 'bg-success/10 text-success-ink'">
                         {{ translateInjuryStatus(inj.status) }}
                       </span>
                     </div>
                     <div class="relative h-2 bg-muted rounded-full overflow-hidden">
-                      <div class="absolute top-0 h-full rounded-full" :class="inj.isActive ? 'bg-red-500' : inj.isRehab ? 'bg-amber-400' : 'bg-green-400'" :style="{ left: `${inj.leftPct}%`, width: `${inj.widthPct}%` }" />
+                      <div class="absolute top-0 h-full rounded-full" :class="inj.isActive ? 'bg-danger' : inj.isRehab ? 'bg-warning' : 'bg-success'" :style="{ left: `${inj.leftPct}%`, width: `${inj.widthPct}%` }" />
                     </div>
                   </div>
                 </div>
@@ -683,10 +684,10 @@ const rpeLoadSessions = computed(() =>
                 </div>
               </div>
               <div v-else class="flex flex-col items-center justify-center py-8 text-center">
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mb-2">
-                  <span class="text-green-600 font-bold">✓</span>
+                <div class="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center mb-2">
+                  <span class="text-success-ink font-bold">✓</span>
                 </div>
-                <p class="text-sm font-semibold text-green-700">{{ t('analytics.all_clear') }}</p>
+                <p class="text-sm font-semibold text-success-ink">{{ t('analytics.all_clear') }}</p>
               </div>
             </CardContent>
           </Card>
@@ -695,12 +696,12 @@ const rpeLoadSessions = computed(() =>
             <CardHeader class="pb-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle class="flex items-center gap-2 text-base font-bold">
-                  <Zap class="h-4 w-4 text-red-500" />
+                  <Zap class="h-4 w-4 text-danger-ink" />
                   {{ t('analytics.injuries_status') }}
                 </CardTitle>
                 <div class="flex gap-2 text-[11px]">
                   <span class="bg-muted px-2 py-0.5 rounded-full font-bold">{{ t('analytics.total_injuries') }}: {{ totalInjuries }}</span>
-                  <span v-if="activeInjuries.length" class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold">{{ t('analytics.active_injuries') }}: {{ activeInjuries.length }}</span>
+                  <span v-if="activeInjuries.length" class="bg-danger/10 text-danger-ink px-2 py-0.5 rounded-full font-bold">{{ t('analytics.active_injuries') }}: {{ activeInjuries.length }}</span>
                 </div>
               </div>
             </CardHeader>
@@ -737,7 +738,7 @@ const rpeLoadSessions = computed(() =>
                   <p class="text-sm font-semibold truncate">{{ s.name }}</p>
                   <p class="text-xs text-muted-foreground">{{ s.date }}</p>
                 </div>
-                <span class="ml-3 shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full" :class="{ 'bg-red-100 text-red-700': s.status === 'over-high', 'bg-yellow-100 text-yellow-700': s.status === 'over', 'bg-blue-100 text-blue-700': s.status === 'under', 'bg-green-100 text-green-700': s.status === 'ok' }">
+                <span class="ml-3 shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full" :class="{ 'bg-danger/10 text-danger-ink': s.status === 'over-high', 'bg-warning/10 text-warning-ink': s.status === 'over', 'bg-info/10 text-info-ink': s.status === 'under', 'bg-success/10 text-success-ink': s.status === 'ok' }">
                   <template v-if="s.status === 'ok'">{{ t('analytics.rpe_ok') }}</template>
                   <template v-else-if="s.status === 'under'">{{ s.pct }}% {{ t('analytics.rpe_under_target') }}</template>
                   <template v-else>+{{ s.pct }}% {{ t('analytics.rpe_over_target') }}</template>
@@ -747,14 +748,14 @@ const rpeLoadSessions = computed(() =>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-muted-foreground w-16 shrink-0 text-right">{{ t('analytics.rpe_actual') }}</span>
                   <div class="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-500" :class="{ 'bg-red-500': s.status === 'over-high', 'bg-yellow-500': s.status === 'over', 'bg-blue-400': s.status === 'under', 'bg-green-500': s.status === 'ok' }" :style="{ width: `${(s.actual / 10) * 100}%` }" />
+                    <div class="h-full rounded-full transition-all duration-500" :class="{ 'bg-danger': s.status === 'over-high', 'bg-warning': s.status === 'over', 'bg-info': s.status === 'under', 'bg-success': s.status === 'ok' }" :style="{ width: `${(s.actual / 10) * 100}%` }" />
                   </div>
                   <span class="text-xs font-bold w-8 shrink-0 tabular-nums">{{ s.actual.toFixed(1) }}</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-muted-foreground w-16 shrink-0 text-right">{{ t('analytics.rpe_target') }}</span>
                   <div class="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                    <div class="h-full rounded-full bg-slate-300 transition-all duration-500" :style="{ width: `${(s.target / 10) * 100}%` }" />
+                    <div class="h-full rounded-full bg-muted transition-all duration-500" :style="{ width: `${(s.target / 10) * 100}%` }" />
                   </div>
                   <span class="text-xs text-muted-foreground w-8 shrink-0 tabular-nums">{{ s.target.toFixed(1) }}</span>
                 </div>

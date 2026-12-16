@@ -64,22 +64,22 @@ const teamAverage = computed(() => {
 // Status color
 function getStatusColor(value: number) {
   if (value >= 80)
-    return 'bg-green-500'
+    return 'bg-success'
   if (value >= 60)
-    return 'bg-blue-500'
+    return 'bg-info'
   if (value >= 40)
-    return 'bg-yellow-500'
-  return 'bg-red-500'
+    return 'bg-warning'
+  return 'bg-danger'
 }
 
 function getStatusClass(value: number) {
   if (value >= 80)
-    return 'text-green-600'
+    return 'text-success-ink'
   if (value >= 60)
-    return 'text-blue-600'
+    return 'text-info-ink'
   if (value >= 40)
-    return 'text-yellow-600'
-  return 'text-red-600'
+    return 'text-warning-ink'
+  return 'text-danger-ink'
 }
 
 function getStatusLabel(value: number) {
@@ -114,7 +114,7 @@ function getStatusLabel(value: number) {
 
       <!-- Excellent -->
       <div class="rounded-lg border bg-card p-4">
-        <p class="text-xs text-green-600 font-semibold">
+        <p class="text-xs text-success-ink font-semibold">
           Excellent
         </p>
         <p class="mt-2 text-2xl font-bold">
@@ -127,7 +127,7 @@ function getStatusLabel(value: number) {
 
       <!-- Good -->
       <div class="rounded-lg border bg-card p-4">
-        <p class="text-xs text-blue-600 font-semibold">
+        <p class="text-xs text-info-ink font-semibold">
           Good
         </p>
         <p class="mt-2 text-2xl font-bold">
@@ -140,7 +140,7 @@ function getStatusLabel(value: number) {
 
       <!-- At Risk -->
       <div class="rounded-lg border bg-card p-4">
-        <p class="text-xs text-red-600 font-semibold">
+        <p class="text-xs text-danger-ink font-semibold">
           At Risk
         </p>
         <p class="mt-2 text-2xl font-bold">
@@ -161,25 +161,25 @@ function getStatusLabel(value: number) {
         <div
           v-if="readinessDistribution.excellent > 0"
           :style="{ flex: readinessDistribution.excellent }"
-          class="bg-green-500 hover:bg-green-600 transition"
+          class="bg-success hover:bg-success transition"
           :title="`Excellent: ${readinessDistribution.excellent}`"
         />
         <div
           v-if="readinessDistribution.good > 0"
           :style="{ flex: readinessDistribution.good }"
-          class="bg-blue-500 hover:bg-blue-600 transition"
+          class="bg-info hover:bg-info transition"
           :title="`Good: ${readinessDistribution.good}`"
         />
         <div
           v-if="readinessDistribution.moderate > 0"
           :style="{ flex: readinessDistribution.moderate }"
-          class="bg-yellow-500 hover:bg-yellow-600 transition"
+          class="bg-warning hover:bg-warning transition"
           :title="`Moderate: ${readinessDistribution.moderate}`"
         />
         <div
           v-if="readinessDistribution.poor > 0"
           :style="{ flex: readinessDistribution.poor }"
-          class="bg-red-500 hover:bg-red-600 transition"
+          class="bg-danger hover:bg-danger transition"
           :title="`Poor: ${readinessDistribution.poor}`"
         />
       </div>

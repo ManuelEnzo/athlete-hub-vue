@@ -105,7 +105,7 @@ const strengthLabel = computed(() => {
 })
 
 const strengthClass = computed(() => {
-  return ['bg-red-500', 'bg-orange-400', 'bg-yellow-400', 'bg-green-500'][strength.value - 1] || 'bg-muted'
+  return ['bg-danger', 'bg-warning', 'bg-warning', 'bg-success'][strength.value - 1] || 'bg-muted'
 })
 
 // ─── Utils ───
@@ -205,7 +205,7 @@ const onSaveProfile = handleSubmit(async (values) => {
               <div>
                 <label>Email</label>
                 <Input v-model="email" type="email" />
-                <p v-if="errors.email" class="text-red-500 text-xs">
+                <p v-if="errors.email" class="text-danger-ink text-xs">
                   {{ errors.email }}
                 </p>
               </div>
@@ -233,7 +233,7 @@ const onSaveProfile = handleSubmit(async (values) => {
               <div>
                 <label>Confirm Password</label>
                 <Input v-model="confirmPassword" type="password" />
-                <p v-if="errors.confirmPassword" class="text-red-500 text-xs">
+                <p v-if="errors.confirmPassword" class="text-danger-ink text-xs">
                   {{ errors.confirmPassword }}
                 </p>
               </div>
@@ -242,7 +242,7 @@ const onSaveProfile = handleSubmit(async (values) => {
               <div>
                 <label>Current Password</label>
                 <Input v-model="currentPassword" type="password" />
-                <p v-if="errors.currentPassword" class="text-red-500 text-xs">
+                <p v-if="errors.currentPassword" class="text-danger-ink text-xs">
                   {{ errors.currentPassword }}
                 </p>
               </div>

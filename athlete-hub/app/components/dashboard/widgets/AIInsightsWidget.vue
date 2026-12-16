@@ -57,30 +57,30 @@ function getIconComponent(iconName: string) {
 
 function getSeverityColor(severity: string) {
   const colors: Record<string, string> = {
-    critical: 'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800',
-    warning: 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950 dark:border-yellow-800',
-    info: 'bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800',
-    success: 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800',
+    critical: 'bg-danger/10 border-danger/30',
+    warning: 'bg-warning/10 border-warning/30',
+    info: 'bg-info/10 border-info/30',
+    success: 'bg-success/10 border-success/30',
   }
   return colors[severity] || colors.info
 }
 
 function getSeverityBadgeColor(severity: string) {
   const colors: Record<string, string> = {
-    critical: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-    warning: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-    info: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-    success: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+    critical: 'bg-danger/10 text-danger-ink',
+    warning: 'bg-warning/10 text-warning-ink',
+    info: 'bg-info/10 text-info-ink',
+    success: 'bg-success/10 text-success-ink',
   }
   return colors[severity] || colors.info
 }
 
 function getConfidenceColor(confidence: number) {
   if (confidence >= 85)
-    return 'text-green-600'
+    return 'text-success-ink'
   if (confidence >= 70)
-    return 'text-blue-600'
-  return 'text-yellow-600'
+    return 'text-info-ink'
+  return 'text-warning-ink'
 }
 
 const getCriticalInsights = computed(() => insights.value.filter(i => i.severity === 'critical'))
@@ -105,7 +105,7 @@ function toggleExpand(id: string) {
 
     <!-- Critical Insights -->
     <div v-if="getCriticalInsights.length > 0">
-      <p class="text-xs font-semibold text-red-600 mb-2">
+      <p class="text-xs font-semibold text-danger-ink mb-2">
         CRITICAL ALERTS
       </p>
       <div class="space-y-2">
@@ -116,7 +116,7 @@ function toggleExpand(id: string) {
           @click="toggleExpand(insight.id)"
         >
           <div class="flex items-start gap-3">
-            <component :is="getIconComponent(insight.icon)" class="w-5 h-5 mt-0.5 flex-shrink-0 text-red-600" />
+            <component :is="getIconComponent(insight.icon)" class="w-5 h-5 mt-0.5 flex-shrink-0 text-danger-ink" />
             <div class="flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <p class="font-semibold text-sm">
@@ -154,7 +154,7 @@ function toggleExpand(id: string) {
 
     <!-- Warning Insights -->
     <div v-if="getWarningInsights.length > 0">
-      <p class="text-xs font-semibold text-yellow-600 mb-2">
+      <p class="text-xs font-semibold text-warning-ink mb-2">
         WARNINGS
       </p>
       <div class="space-y-2">
@@ -165,7 +165,7 @@ function toggleExpand(id: string) {
           @click="toggleExpand(insight.id)"
         >
           <div class="flex items-start gap-3">
-            <component :is="getIconComponent(insight.icon)" class="w-5 h-5 mt-0.5 flex-shrink-0 text-yellow-600" />
+            <component :is="getIconComponent(insight.icon)" class="w-5 h-5 mt-0.5 flex-shrink-0 text-warning-ink" />
             <div class="flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <p class="font-semibold text-sm">
@@ -186,7 +186,7 @@ function toggleExpand(id: string) {
 
     <!-- Info Insights -->
     <div v-if="getOtherInsights.length > 0">
-      <p class="text-xs font-semibold text-blue-600 mb-2">
+      <p class="text-xs font-semibold text-info-ink mb-2">
         RECOMMENDATIONS
       </p>
       <div class="grid grid-cols-1 gap-2">

@@ -239,7 +239,7 @@ onMounted(() => {
             {{ submitted ? t('rpe.buttons.sent') : t('rpe.buttons.submit') }}
           </Button>
 
-          <p v-if="submitted" class="text-[11px] text-center text-green-600 font-medium">
+          <p v-if="submitted" class="text-[11px] text-center text-success-ink font-medium">
             {{ t('rpe.success.details') }}
           </p>
         </CardFooter>

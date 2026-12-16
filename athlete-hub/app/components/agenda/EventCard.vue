@@ -15,7 +15,7 @@ const emits = defineEmits<{
 const { t } = useI18n()
 
 function getEventStyle(type?: string) {
-  return EVENT_CONFIG[type || ''] || { color: 'gray', border: 'border-gray-500', bg: 'bg-gray-500/10', dot: 'bg-gray-500' }
+  return EVENT_CONFIG[type || ''] || { color: 'gray', border: 'border-border', bg: 'bg-muted-foreground/10', dot: 'bg-muted-foreground' }
 }
 
 function onOpenTest() { emits('openTest', props.event.id) }
@@ -42,7 +42,7 @@ function onDelete() { emits('delete', props.event.id) }
       </div>
 
       <div class="flex gap-0.5 shrink-0">
-        <Button v-if="event.type === 'Test'" :aria-label="t('calendar.openTestGrid')" variant="outline" size="icon" class="h-7 w-7 md:h-8 md:w-8 rounded-full border-purple-500 text-purple-600 shadow-sm" @click="onOpenTest">
+        <Button v-if="event.type === 'Test'" :aria-label="t('calendar.openTestGrid')" variant="outline" size="icon" class="h-7 w-7 md:h-8 md:w-8 rounded-full border-primary/30 text-primary shadow-sm" @click="onOpenTest">
           <ClipboardList class="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
         </Button>
 

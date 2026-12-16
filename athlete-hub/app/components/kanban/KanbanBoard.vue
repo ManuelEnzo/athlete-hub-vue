@@ -139,7 +139,7 @@ function colorPriority(p?: Task['priority']) {
   if (!p)
     return 'text-warning'
   if (p === 'low')
-    return 'text-blue-500'
+    return 'text-info-ink'
   if (p === 'medium')
     return 'text-warning'
   return 'text-destructive'

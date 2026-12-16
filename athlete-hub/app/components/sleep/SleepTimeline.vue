@@ -15,10 +15,10 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const STAGE_CONFIG: Record<SleepStatus, { label: string, color: string, bg: string }> = {
-  [SleepStatus.Awake]: { label: 'sleep.stages.awake', color: 'bg-red-400', bg: 'bg-red-50 text-red-700' },
-  [SleepStatus.Core]: { label: 'sleep.stages.core', color: 'bg-slate-400', bg: 'bg-slate-100 text-slate-700' },
-  [SleepStatus.REM]: { label: 'sleep.stages.rem', color: 'bg-violet-400', bg: 'bg-violet-50 text-violet-700' },
-  [SleepStatus.Deep]: { label: 'sleep.stages.deep', color: 'bg-indigo-600', bg: 'bg-indigo-50 text-indigo-700' },
+  [SleepStatus.Awake]: { label: 'sleep.stages.awake', color: 'bg-danger', bg: 'bg-danger/10 text-danger-ink' },
+  [SleepStatus.Core]: { label: 'sleep.stages.core', color: 'bg-muted-foreground', bg: 'bg-muted text-muted-foreground' },
+  [SleepStatus.REM]: { label: 'sleep.stages.rem', color: 'bg-primary', bg: 'bg-primary/10 text-primary' },
+  [SleepStatus.Deep]: { label: 'sleep.stages.deep', color: 'bg-primary', bg: 'bg-primary/10 text-primary' },
 }
 
 const segments = computed(() => props.entry?.segments ?? [])
@@ -125,12 +125,12 @@ const timeLabels = computed(() => {
         <!-- Timeline bar -->
         <div class="relative w-full">
           <!-- Segments -->
-          <div class="relative h-10 w-full rounded-lg overflow-hidden bg-slate-100">
+          <div class="relative h-10 w-full rounded-lg overflow-hidden bg-muted">
             <div
               v-for="(seg, idx) in segments"
               :key="idx"
               class="absolute h-full transition-opacity hover:opacity-90 cursor-default"
-              :class="STAGE_CONFIG[seg.stage]?.color ?? 'bg-gray-300'"
+              :class="STAGE_CONFIG[seg.stage]?.color ?? 'bg-muted'"
               :style="{
                 left: `${toPercent(seg.startTime)}%`,
                 width: `${toWidth(seg.startTime, seg.endTime)}%`,

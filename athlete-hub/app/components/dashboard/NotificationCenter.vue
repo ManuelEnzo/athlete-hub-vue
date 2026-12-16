@@ -51,10 +51,10 @@ const iconMap = {
 
 // Colors mapping
 const colorMap = {
-  error: 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800 text-red-900 dark:text-red-100',
-  warning: 'bg-yellow-50 dark:bg-yellow-950/30 border-yellow-200 dark:border-yellow-800 text-yellow-900 dark:text-yellow-100',
-  success: 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800 text-green-900 dark:text-green-100',
-  info: 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-100',
+  error: 'bg-danger/10 border-danger/30 text-danger-ink',
+  warning: 'bg-warning/10 border-warning/30 text-warning-ink',
+  success: 'bg-success/10 border-success/30 text-success-ink',
+  info: 'bg-info/10 border-info/30 text-info-ink',
 }
 </script>
 

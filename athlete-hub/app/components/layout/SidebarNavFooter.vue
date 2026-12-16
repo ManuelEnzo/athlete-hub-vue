@@ -119,7 +119,7 @@ function getInitials(name: string) {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem class="text-red-500 focus:text-red-500" @click="handleLogout">
+          <DropdownMenuItem class="text-danger-ink focus:text-danger-ink" @click="handleLogout">
             <Icon name="i-lucide-log-out" />
             Log out
           </DropdownMenuItem>

@@ -198,7 +198,7 @@ onUnmounted(() => {
           <p class="text-2xl font-bold text-foreground">
             {{ teamAverageWorkload }}
           </p>
-          <p class="text-xs text-muted-foreground mt-1" :class="workloadTrend > 0 ? 'text-yellow-600' : 'text-green-600'">
+          <p class="text-xs text-muted-foreground mt-1" :class="workloadTrend > 0 ? 'text-warning-ink' : 'text-success-ink'">
             {{ workloadTrend > 0 ? '📈 +' : '📉 ' }}{{ Math.abs(workloadTrend) }}% {{ t('dashboard.workload.fromLastWeek') }}
           </p>
         </div>
@@ -236,9 +236,9 @@ onUnmounted(() => {
             <div
               class="flex-1 bg-muted rounded-full h-6 flex items-center px-2 relative"
               :class="{
-                'bg-green-100 dark:bg-green-950': status.count === 0,
-                'bg-yellow-100 dark:bg-yellow-950': status.category === 'High' && status.count > 0,
-                'bg-blue-100 dark:bg-blue-950': status.category === 'Low' && status.count > 0,
+                'bg-success/10': status.count === 0,
+                'bg-warning/10': status.category === 'High' && status.count > 0,
+                'bg-info/10': status.category === 'Low' && status.count > 0,
               }"
             >
               <div class="text-xs font-bold flex-1">
@@ -261,7 +261,7 @@ onUnmounted(() => {
           <div
             v-for="(day, idx) in weeklyTrend"
             :key="idx"
-            class="flex-1 bg-blue-400 dark:bg-blue-600 rounded-t opacity-80 hover:opacity-100 transition-opacity cursor-pointer relative group"
+            class="flex-1 bg-info rounded-t opacity-80 hover:opacity-100 transition-opacity cursor-pointer relative group"
             :style="{ height: `${(day.value / 200) * 100}%` }"
           >
             <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
@@ -275,12 +275,12 @@ onUnmounted(() => {
       </div>
 
       <!-- Spike Detection -->
-      <div v-if="spikes.length > 0" class="p-3 rounded-lg border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950">
-        <p class="text-sm font-semibold text-orange-900 dark:text-orange-100 mb-2">
+      <div v-if="spikes.length > 0" class="p-3 rounded-lg border border-warning/30 bg-warning/10">
+        <p class="text-sm font-semibold text-warning-ink mb-2">
           {{ t('dashboard.workload.spikesDetected') }}
         </p>
         <div class="space-y-1">
-          <div v-for="spike in spikes" :key="spike.id" class="text-xs text-orange-800 dark:text-orange-200">
+          <div v-for="spike in spikes" :key="spike.id" class="text-xs text-warning-ink">
             {{ t('dashboard.workload.spikeIncrease', { name: spike.athleteName, value: spike.increase }) }}
           </div>
         </div>
@@ -306,10 +306,10 @@ onUnmounted(() => {
               </p>
             </div>
             <div class="text-right">
-              <p class="font-semibold" :class="athlete.acwrStatus === 'High' ? 'text-orange-600' : 'text-green-600'">
+              <p class="font-semibold" :class="athlete.acwrStatus === 'High' ? 'text-warning-ink' : 'text-success-ink'">
                 {{ athlete.workload }}
               </p>
-              <p class="text-xs" :class="athlete.acwrStatus === 'High' ? 'text-orange-500' : 'text-green-500'">
+              <p class="text-xs" :class="athlete.acwrStatus === 'High' ? 'text-warning-ink' : 'text-success-ink'">
                 {{ athlete.acwrStatus }}
               </p>
             </div>

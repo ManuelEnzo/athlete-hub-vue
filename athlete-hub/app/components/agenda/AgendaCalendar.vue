@@ -23,11 +23,11 @@ import {
 } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 // UI Components
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
@@ -123,9 +123,9 @@ const formattedSelectedDate = computed(() => {
 function getEventStyle(type: string | undefined): EventStyle {
   return EVENT_CONFIG[type || ''] || {
     color: 'gray',
-    border: 'border-gray-500',
-    bg: 'bg-gray-500/10',
-    dot: 'bg-gray-500',
+    border: 'border-border',
+    bg: 'bg-muted-foreground/10',
+    dot: 'bg-muted-foreground',
   }
 }
 
@@ -492,12 +492,12 @@ onMounted(async () => {
             <div class="relative group">
               <button
                 type="button" :aria-label="t('calendar.info')"
-                class="h-8 w-8 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-md border border-purple-400 hover:bg-purple-700 transition-all"
+                class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center shadow-md border border-primary/30 hover:bg-primary transition-all"
               >
                 <Info class="h-4 w-4" />
               </button>
               <div
-                class="absolute left-1/2 -translate-x-1/2 -top-20 w-64 bg-background text-sm text-foreground p-3 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-purple-400 pointer-events-none"
+                class="absolute left-1/2 -translate-x-1/2 -top-20 w-64 bg-background text-sm text-foreground p-3 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-primary/30 pointer-events-none"
               >
                 {{ t('calendar.infoTooltip') }}
               </div>
@@ -589,10 +589,10 @@ onMounted(async () => {
           <!-- ALERT RISULTATI -->
           <div
             v-if="isEditing && newEvent.hasResults"
-            class="bg-amber-50 border border-amber-200 p-2 rounded-lg flex items-start gap-2"
+            class="bg-warning/10 border border-warning/30 p-2 rounded-lg flex items-start gap-2"
           >
-            <AlertCircle class="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-            <p class="text-[11px] text-amber-800 leading-tight">
+            <AlertCircle class="h-4 w-4 text-warning-ink mt-0.5 shrink-0" />
+            <p class="text-[11px] text-warning-ink leading-tight">
               <b>{{ t('calendar.blocked') }}</b><br>
               {{ t('calendar.resultPresent') }}
             </p>
@@ -601,10 +601,10 @@ onMounted(async () => {
           <!-- ALERT COMPLETATO -->
           <div
             v-if="isEditing && newEvent.isCompleted"
-            class="bg-green-50 border border-green-200 p-2 rounded-lg flex items-start gap-2"
+            class="bg-success/10 border border-success/30 p-2 rounded-lg flex items-start gap-2"
           >
-            <Check class="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-            <p class="text-[11px] text-green-800 leading-tight">
+            <Check class="h-4 w-4 text-success-ink mt-0.5 shrink-0" />
+            <p class="text-[11px] text-success-ink leading-tight">
               <b>{{ t('calendar.form.completedTitle') }}</b><br>
               {{ t('calendar.form.titleOnlyModify') }}
             </p>
@@ -706,8 +706,8 @@ onMounted(async () => {
           </div>
 
           <!-- TEST PROTOCOL -->
-          <div v-if="newEvent.type === 'Test'" class="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl">
-            <label class="text-[10px] font-black uppercase text-purple-600 mb-1 block">
+          <div v-if="newEvent.type === 'Test'" class="p-3 bg-primary/10 border border-primary/20 rounded-xl">
+            <label class="text-[10px] font-black uppercase text-primary mb-1 block">
               {{ t('calendar.form.protocolLabel') }}
             </label>
             <select
@@ -725,13 +725,13 @@ onMounted(async () => {
           <div
             v-if="isEditing && !['Test', 'Recovery', 'Checkup'].includes(newEvent.type)"
             class="p-3 rounded-xl border transition-all"
-            :class="newEvent.isCompleted ? 'bg-green-500/10 border-green-500/30' : 'bg-muted/30 border-transparent'"
+            :class="newEvent.isCompleted ? 'bg-success/10 border-success/30' : 'bg-muted/30 border-transparent'"
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <div
                   class="h-8 w-8 rounded-full flex items-center justify-center"
-                  :class="newEvent.isCompleted ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground'"
+                  :class="newEvent.isCompleted ? 'bg-success text-white' : 'bg-muted text-muted-foreground'"
                 >
                   <Check class="h-4 w-4 md:h-5 md:w-5" />
                 </div>
@@ -748,7 +748,7 @@ onMounted(async () => {
               </div>
               <button
                 type="button" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors bg-muted"
-                :class="{ 'bg-green-600': newEvent.isCompleted, 'cursor-not-allowed': newEvent.isCompleted }"
+                :class="{ 'bg-success': newEvent.isCompleted, 'cursor-not-allowed': newEvent.isCompleted }"
                 :disabled="newEvent.isCompleted"
                 @click="newEvent.isCompleted = !newEvent.isCompleted"
               >
@@ -781,7 +781,7 @@ onMounted(async () => {
       <Card class="w-full max-w-sm md:max-w-5xl shadow-2xl border-none max-h-[95vh] md:max-h-[90vh] flex flex-col">
         <CardHeader class="flex flex-row items-center justify-between border-b pb-3 md:pb-4 px-3 md:px-6 py-3 md:py-4">
           <CardTitle class="text-base md:text-xl font-black uppercase flex items-center gap-2">
-            <ClipboardList class="h-4 w-4 md:h-5 md:w-5 text-purple-500" /> <span class="truncate">{{
+            <ClipboardList class="h-4 w-4 md:h-5 md:w-5 text-primary" /> <span class="truncate">{{
               selectedGridData?.testName }}</span>
           </CardTitle>
           <Button aria-label="{{ t('common.close') }}" variant="ghost" size="icon" @click="isTestGridOpen = false">
@@ -826,8 +826,8 @@ onMounted(async () => {
                 >
                   <div class="relative flex items-center group w-full max-w-[160px] md:max-w-[180px] mx-auto">
                     <input
-                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-purple-500 pr-10 transition-all box-border"
-                      :class="metric.dataType === 1 ? 'border-blue-400 bg-blue-50/20' : 'border-purple-400 bg-purple-50/20'"
+                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary pr-10 transition-all box-border"
+                      :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
                       :type="metric.dataType === 1 ? 'number' : 'text'"
                       :value="resultsMap[athlete.id]?.[metric.id] || ''"
                       :placeholder="getPlaceholder(metric.dataType)"
@@ -858,8 +858,8 @@ onMounted(async () => {
                     {{ metric.name }} <span class="text-primary text-[9px]">({{ metric.unit || '--' }})</span>
                   </div>
                   <input
-                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-purple-500 transition-all box-border"
-                    :class="metric.dataType === 1 ? 'border-blue-400 bg-blue-50/20' : 'border-purple-400 bg-purple-50/20'"
+                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary transition-all box-border"
+                    :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
                     :type="metric.dataType === 1 ? 'number' : 'text'" :value="resultsMap[athlete.id]?.[metric.id] || ''"
                     :placeholder="getPlaceholder(metric.dataType)"
                     @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
@@ -875,7 +875,7 @@ onMounted(async () => {
               t('common.cancel') }}
           </Button>
           <Button
-            size="sm" class="bg-purple-600 hover:bg-purple-700 text-xs md:text-sm h-8 md:h-10"
+            size="sm" class="bg-primary hover:bg-primary text-xs md:text-sm h-8 md:h-10"
             :disabled="isLoading" @click="saveTestResults"
           >
             <Loader2 v-if="isLoading" class="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" />
@@ -885,25 +885,12 @@ onMounted(async () => {
       </Card>
     </div>
 
-    <Dialog v-model:open="isDeleteDialogOpen">
-      <DialogContent class="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{{ t('calendar.delete.title') }}</DialogTitle>
-        </DialogHeader>
-        <div class="py-4">
-          <p class="text-sm text-muted-foreground">
-            {{ t('calendar.delete.description') }}
-          </p>
-        </div>
-        <div class="flex justify-end gap-2">
-          <Button variant="ghost" @click="isDeleteDialogOpen = false">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="destructive" :disabled="isDeleting" @click="confirmDelete">
-            <Loader2 v-if="isDeleting" class="mr-2 h-4 w-4 animate-spin" />{{ t('common.delete') }}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="isDeleteDialogOpen"
+      :title="t('calendar.delete.title')"
+      :description="t('calendar.delete.description')"
+      :loading="isDeleting"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

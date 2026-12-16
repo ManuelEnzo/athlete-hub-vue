@@ -12,7 +12,7 @@ const token = route.params.token as string
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50">
+  <div class="min-h-screen flex items-center justify-center bg-muted">
     <div class="w-full max-w-md p-6">
       <h1 class="text-2xl font-bold text-center mb-6">
         Submit your RPE

@@ -217,8 +217,8 @@ function deltaValue(metricId: number): number | null {
 
 function deltaClassFor(metricId: number) {
   const v = deltaValue(metricId)
-  if (v == null) return 'text-gray-600'
-  return v > 0 ? 'inline-flex items-center px-2 py-1 rounded text-green-700 bg-green-100' : (v < 0 ? 'inline-flex items-center px-2 py-1 rounded text-red-700 bg-red-100' : 'inline-flex items-center px-2 py-1 rounded text-gray-700 bg-gray-100')
+  if (v == null) return 'text-muted-foreground'
+  return v > 0 ? 'inline-flex items-center px-2 py-1 rounded text-success-ink bg-success/10' : (v < 0 ? 'inline-flex items-center px-2 py-1 rounded text-danger-ink bg-danger/10' : 'inline-flex items-center px-2 py-1 rounded text-muted-foreground bg-muted')
 }
 
 function deltaText(metricId: number) {
@@ -235,8 +235,8 @@ function percentText(metricId: number) {
 
 function percentClass(metricId: number) {
   const r = getResultFor(metricId)
-  if (!r) return 'text-gray-600'
-  return r.status === 'Better' ? 'text-green-600' : (r.status === 'Worse' ? 'text-red-600' : 'text-gray-600')
+  if (!r) return 'text-muted-foreground'
+  return r.status === 'Better' ? 'text-success-ink' : (r.status === 'Worse' ? 'text-danger-ink' : 'text-muted-foreground')
 }
 
 const tableRows = computed(() => {
@@ -245,8 +245,8 @@ const tableRows = computed(() => {
     const delta = r && r.delta != null ? Number(r.delta) : null
     const percent = r && r.percentOfStandard != null ? Math.round(r.percentOfStandard) + '%' : null
     const status = r?.status ?? null
-    const deltaClass = delta == null ? null : (delta > 0 ? 'inline-flex items-center px-2 py-1 rounded text-green-700 bg-green-100' : (delta < 0 ? 'inline-flex items-center px-2 py-1 rounded text-red-700 bg-red-100' : 'inline-flex items-center px-2 py-1 rounded text-gray-700 bg-gray-100'))
-    const percentClass = status === 'Better' ? 'text-green-600' : (status === 'Worse' ? 'text-red-600' : 'text-gray-600')
+    const deltaClass = delta == null ? null : (delta > 0 ? 'inline-flex items-center px-2 py-1 rounded text-success-ink bg-success/10' : (delta < 0 ? 'inline-flex items-center px-2 py-1 rounded text-danger-ink bg-danger/10' : 'inline-flex items-center px-2 py-1 rounded text-muted-foreground bg-muted'))
+    const percentClass = status === 'Better' ? 'text-success-ink' : (status === 'Worse' ? 'text-danger-ink' : 'text-muted-foreground')
     return { metric: m, value: r?.value ?? null, delta, deltaClass, deltaText: delta == null ? null : (delta > 0 ? `+${delta}` : `${delta}`), percent, percentClass, status }
   })
 })
@@ -310,12 +310,12 @@ const tableRows = computed(() => {
 
           <div class="p-4 bg-background/60 rounded border">
             <div class="text-sm text-muted-foreground">Positive</div>
-            <div class="text-2xl font-bold text-green-600">{{ positiveCount }}</div>
+            <div class="text-2xl font-bold text-success-ink">{{ positiveCount }}</div>
           </div>
 
           <div class="p-4 bg-background/60 rounded border">
             <div class="text-sm text-muted-foreground">Negative</div>
-            <div class="text-2xl font-bold text-red-600">{{ negativeCount }}</div>
+            <div class="text-2xl font-bold text-danger-ink">{{ negativeCount }}</div>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ const tableRows = computed(() => {
         </div>
 
         <div v-else-if="error">
-          <p class="text-red-600">{{ error?.message }}</p>
+          <p class="text-danger-ink">{{ error?.message }}</p>
         </div>
 
           <div v-else-if="data">
@@ -384,7 +384,7 @@ const tableRows = computed(() => {
                     <span v-else>-</span>
                   </td>
                   <td class="p-2 border-b align-top">
-                    <span :class="{'text-green-600': row.status==='Better', 'text-red-600': row.status==='Worse'}">{{ getStatusLabel(row.status) }}</span>
+                    <span :class="{'text-success-ink': row.status==='Better', 'text-danger-ink': row.status==='Worse'}">{{ getStatusLabel(row.status) }}</span>
                   </td>
                 </tr>
               </tbody>
