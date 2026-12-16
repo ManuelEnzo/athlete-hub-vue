@@ -3,7 +3,7 @@ import MailCompLayout from '~/components/mail/MailCompLayout.vue'
 </script>
 
 <template>
-  <div class="-m-4 lg:-m-6">
+  <div>
     <MailCompLayout />
   </div>
 </template>

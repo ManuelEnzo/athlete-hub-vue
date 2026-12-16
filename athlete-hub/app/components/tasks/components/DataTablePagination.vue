@@ -9,12 +9,12 @@ defineProps<DataTablePaginationProps>()
 </script>
 
 <template>
-  <div class="flex items-center justify-between px-2">
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2">
     <div class="flex-1 text-sm text-muted-foreground">
       {{ table.getFilteredSelectedRowModel().rows.length }} of
       {{ table.getFilteredRowModel().rows.length }} row(s) selected.
     </div>
-    <div class="flex items-center space-x-6 lg:space-x-8">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
       <div class="flex items-center space-x-2">
         <p class="text-sm font-medium">
           Rows per page
