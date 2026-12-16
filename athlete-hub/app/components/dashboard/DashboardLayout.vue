@@ -10,7 +10,6 @@ import AdvancedFilterModal from '~/components/dashboard/AdvancedFilterModal.vue'
 import AthleteStatusTable from '~/components/dashboard/AthleteStatusTable.vue'
 import DashboardSettings from '~/components/dashboard/DashboardSettings.vue'
 import HealthAssessment from '~/components/dashboard/HealthAssessment.vue'
-import NotificationCenter from '~/components/dashboard/NotificationCenter.vue'
 import RiskAssessmentWidget from '~/components/dashboard/RiskAssessmentWidget.vue'
 import WorkloadChartWidget from '~/components/dashboard/WorkloadChartWidget.vue'
 import LoadingSpinner from '~/components/ui/LoadingSpinner.vue'
@@ -395,7 +394,6 @@ onUnmounted(stopAutoRefresh)
     <!-- Modals & notifications -->
     <AdvancedFilterModal :is-open="showFilterModal" @apply="onFilterApply" @close="showFilterModal = false" />
     <DashboardSettings v-if="showSettings" @close="showSettings = false" @apply="onSettingsApply" />
-    <NotificationCenter />
   </div>
 </template>
 

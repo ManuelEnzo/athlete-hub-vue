@@ -13,6 +13,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { t } from '~/lib/i18n-client'
+import toasts from '~/lib/notificationService'
 
 export type NotificationType = 'error' | 'success' | 'warning' | 'info'
 
@@ -52,6 +53,10 @@ export const useNotificationStore = defineStore('notifications', () => {
     }
 
     notifications.value.push(notification)
+
+    // Mostra subito il toast globale (Toaster in app.vue): lo store da solo
+    // non ha un componente visibile fuori dalla dashboard.
+    toasts[type](title, message || undefined, { duration: notification.duration })
 
     // Auto-remove after duration
     if (notification.duration) {
