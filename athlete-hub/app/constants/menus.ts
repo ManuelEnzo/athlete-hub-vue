@@ -1,11 +1,12 @@
 import type { NavMenu, NavMenuItems } from '~/types/nav'
 
+/** Nota: title/heading sono chiavi i18n (nav.*), tradotte dove vengono renderizzate. */
 export const navMenu: NavMenu[] = [
   {
-    heading: 'AI',
+    heading: 'nav.groups.ai',
     items: [
       {
-        title: 'AI Assistant',
+        title: 'nav.items.aiAssistant',
         icon: 'i-lucide-bot',
         link: '/ai-chat',
         // Assistente AI disattivato (anche lato API: AiRouter:Enabled=false)
@@ -14,34 +15,34 @@ export const navMenu: NavMenu[] = [
     ],
   },
   {
-    heading: 'General',
+    heading: 'nav.groups.general',
     items: [
       {
-        title: 'Home',
+        title: 'nav.items.home',
         icon: 'i-lucide-home',
         link: '/',
       },
       {
-        title: 'Agenda',
+        title: 'nav.items.agenda',
         icon: 'i-lucide-calendar-range',
         link: '/agenda',
       },
       {
-        title: 'Athletes',
+        title: 'nav.items.athletes',
         icon: 'i-lucide-users',
         children: [
           {
-            title: 'Management',
+            title: 'nav.items.management',
             icon: 'i-lucide-user-plus',
             link: '/athletemanagement',
           },
           {
-            title: 'Measurements',
+            title: 'nav.items.measurements',
             icon: 'i-lucide-ruler',
             link: '/athletemeasurements',
           },
           {
-            title: 'Details',
+            title: 'nav.items.details',
             icon: 'i-lucide-biceps-flexed',
             link: '/athletedetails',
           },
@@ -50,44 +51,44 @@ export const navMenu: NavMenu[] = [
     ],
   },
   {
-    heading: 'RPE',
+    heading: 'nav.groups.rpe',
     items: [
       {
-        title: 'RPE Monitoring',
+        title: 'nav.items.rpeMonitoring',
         icon: 'i-lucide-mail-search',
         link: '/email',
       },
       {
-        title: 'RPE Submissions',
+        title: 'nav.items.rpeSubmissions',
         icon: 'i-lucide-bar-chart-2',
         link: '/rpedetails',
       },
     ],
   },
   {
-    heading: 'Monitoring',
+    heading: 'nav.groups.monitoring',
     items: [
       {
-        title: 'Injuries Log',
+        title: 'nav.items.injuriesLog',
         icon: 'i-lucide-heart-pulse',
         link: '/injuriesmanager',
       },
       {
-        title: 'Sleep History',
+        title: 'nav.items.sleepHistory',
         icon: 'i-lucide-moon',
         link: '/sleephistory',
       },
       {
-        title: 'Tests',
+        title: 'nav.items.tests',
         icon: 'i-lucide-clipboard-list',
         children: [
           {
-            title: 'Test Settings',
+            title: 'nav.items.testSettings',
             icon: 'i-lucide-settings-2',
             link: '/testmanagement',
           },
           {
-            title: 'Test Comparison',
+            title: 'nav.items.testComparison',
             icon: 'i-lucide-bar-chart-2',
             link: '/test-comparison',
           },
@@ -97,14 +98,15 @@ export const navMenu: NavMenu[] = [
   },
 ]
 
+/** Nota: title/heading sono chiavi i18n (nav.*), tradotte dove vengono renderizzate. */
 export const navMenuBottom: NavMenuItems = [
   {
-    title: 'Formule',
+    title: 'nav.items.formulas',
     icon: 'i-lucide-book-open',
     link: '/monitoraggio-calcoli',
   },
   {
-    title: 'Feedback',
+    title: 'nav.items.feedback',
     icon: 'i-lucide-send',
     link: 'mailto:athletehub.sport@gmail.com',
   },

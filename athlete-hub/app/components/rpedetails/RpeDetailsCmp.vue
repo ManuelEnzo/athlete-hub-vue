@@ -240,12 +240,12 @@ const rpeDistributionSeries = computed<number[]>(() => {
 })
 
 const rpeDistributionOptions = computed<ApexOptions>(() => ({
-  labels: ['Riposo (0)', 'Leggero (1–2)', 'Moderato (3–4)', 'Impegnativo (5–6)', 'Duro (7–8)', 'Massimale (9–10)'],
+  labels: [t('rpe.zones.rest'), t('rpe.zones.light'), t('rpe.zones.moderate'), t('rpe.zones.challenging'), t('rpe.zones.hard'), t('rpe.zones.maximal')],
   // Zone ordinate di rischio: neutro → stati (verde, giallo, arancio, rosso, rosso scuro)
   colors: [neutral.value.axis, chartStatus.value.success, chartStatus.value.warning, chartStatus.value.caution, chartStatus.value.danger, chartStatus.value.critical],
   legend: { show: false },
-  plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: 'Atleti', fontSize: '11px', fontWeight: 700, formatter: () => String(athletesOverview.value.length) } } } } },
-  tooltip: { y: { formatter: (v: number) => `${v} atleti` } },
+  plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: t('rpe.athletes'), fontSize: '11px', fontWeight: 700, formatter: () => String(athletesOverview.value.length) } } } } },
+  tooltip: { y: { formatter: (v: number) => t('rpe.athletesCount', { count: v }) } },
   stroke: { width: 2, colors: [neutral.value.surface] },
 }))
 
@@ -272,7 +272,7 @@ const historySparklineOptions = computed<ApexOptions>(() => ({
   tooltip: { y: { formatter: (v: number) => `RPE ${v}/10` } },
   annotations: {
     yaxis: [
-      { y: 7, borderColor: chartStatus.value.danger, borderWidth: 1, strokeDashArray: 4, label: { text: 'Soglia rischio', borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.danger, background: 'transparent' } } },
+      { y: 7, borderColor: chartStatus.value.danger, borderWidth: 1, strokeDashArray: 4, label: { text: t('rpe.riskThreshold'), borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.danger, background: 'transparent' } } },
     ],
   },
 }))
@@ -319,11 +319,11 @@ onMounted(fetchOverview)
           <!-- Stat cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
-              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Atleti totali</p>
+              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.kpi.totalAthletes') }}</p>
               <p class="text-2xl font-black text-foreground">{{ rpeStats.total }}</p>
             </div>
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
-              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">RPE medio</p>
+              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.kpi.avgRpe') }}</p>
               <p
                 class="text-2xl font-black"
                 :class="rpeStats.avg >= 7 ? 'text-danger-ink' : rpeStats.avg >= 5 ? 'text-warning-ink' : 'text-success-ink'"
@@ -332,19 +332,19 @@ onMounted(fetchOverview)
               </p>
             </div>
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
-              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">A rischio (≥7)</p>
+              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.kpi.atRisk') }}</p>
               <p class="text-2xl font-black" :class="rpeStats.atRisk > 0 ? 'text-danger-ink' : 'text-success-ink'">
                 {{ rpeStats.atRisk }}
               </p>
             </div>
             <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1.5">
-              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Zona verde (≤4)</p>
+              <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.kpi.greenZone') }}</p>
               <p class="text-2xl font-black text-success-ink">{{ rpeStats.safe }}</p>
             </div>
           </div>
           <!-- Donut chart -->
           <div class="rounded-xl border border-border/60 bg-card p-4 lg:w-56 shrink-0">
-            <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1">Zone RPE</p>
+            <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1">{{ t('rpe.zonesTitle') }}</p>
             <AppChart type="donut" :height="168" :loading="loading" :options="rpeDistributionOptions" :series="rpeDistributionSeries" />
           </div>
         </div>
@@ -377,11 +377,11 @@ onMounted(fetchOverview)
             <!-- Session info -->
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="space-y-0.5">
-                <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Tipo</p>
+                <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.sessionType') }}</p>
                 <p class="font-semibold text-foreground truncate">{{ athlete.sessionType }}</p>
               </div>
               <div class="space-y-0.5">
-                <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Data</p>
+                <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.date') }}</p>
                 <p class="font-semibold text-foreground">{{ formatDate(athlete.sessionDate) }}</p>
               </div>
             </div>
@@ -443,8 +443,8 @@ onMounted(fetchOverview)
       <div class="space-y-3">
         <!-- RPE Trend Sparkline -->
         <div v-if="!loadingHistory && hasHistoryItems" class="rounded-xl border border-border/60 bg-card p-4">
-          <p class="text-xs font-semibold text-foreground leading-none">Andamento RPE</p>
-          <p class="text-[10px] text-muted-foreground mt-0.5 mb-2">Sessioni in ordine cronologico · soglia rischio a 7</p>
+          <p class="text-xs font-semibold text-foreground leading-none">{{ t('rpe.trendTitle') }}</p>
+          <p class="text-[10px] text-muted-foreground mt-0.5 mb-2">{{ t('rpe.trendSubtitle') }}</p>
           <AppChart type="area" :height="150" :options="historySparklineOptions" :series="historySparklineSeries" />
         </div>
 
@@ -487,7 +487,7 @@ onMounted(fetchOverview)
                 {{ entry.sessionType }}
               </span>
               <span v-if="entry.targetRpe" class="flex items-center gap-1">
-                Target: <strong class="text-foreground">{{ entry.targetRpe }}/10</strong>
+                {{ t('rpe.targetLabel') }}: <strong class="text-foreground">{{ entry.targetRpe }}/10</strong>
               </span>
               <!-- Durata: modificabile dallo staff -->
               <span v-if="editingDurationId === entry.id" class="flex items-center gap-1">
@@ -504,7 +504,7 @@ onMounted(fetchOverview)
                   @keydown.enter.prevent="saveDuration(entry)"
                   @keydown.esc.prevent="cancelEditDuration"
                 />
-                <span>min</span>
+                <span>{{ t('rpe.duration.unitMin') }}</span>
                 <Button variant="ghost" size="icon" class="h-7 w-7" :title="t('rpe.duration.save')" :disabled="savingDuration" @click="saveDuration(entry)">
                   <Check class="w-3.5 h-3.5" />
                 </Button>

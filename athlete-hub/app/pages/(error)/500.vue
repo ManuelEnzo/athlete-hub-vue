@@ -1,8 +1,11 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
+
 definePageMeta({
   layout: 'blank',
 })
 
+const { t } = useI18n()
 const router = useRouter()
 </script>
 
@@ -12,16 +15,17 @@ const router = useRouter()
       <h1 class="text-[7rem] font-bold leading-tight">
         500
       </h1>
-      <span class="font-medium">Oops! Something went wrong :')</span>
+      <span class="font-medium">{{ t('errorPages.serverError.title') }}</span>
       <p class="text-center text-muted-foreground">
-        We apologize for the inconvenience. <br> Please try again later.
+        {{ t('errorPages.serverError.descriptionLine1') }} <br>
+        {{ t('errorPages.serverError.descriptionLine2') }}
       </p>
       <div class="mt-6 flex gap-4">
         <Button variant="outline" @click="router.back()">
-          Go Back
+          {{ t('common.back') }}
         </Button>
         <Button @click="router.push('/')">
-          Back to Home
+          {{ t('errorPages.backHome') }}
         </Button>
       </div>
     </div>

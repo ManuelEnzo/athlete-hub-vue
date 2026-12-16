@@ -22,11 +22,11 @@ const browserPush = ref(false)
 
 // Thresholds
 const acwrThreshold = ref<'low' | 'medium' | 'high'>('medium')
-const acwrThresholds = [
+const acwrThresholds = computed(() => [
   { key: 'low' as const, label: t('settings.notifications.thresholdLow') },
   { key: 'medium' as const, label: t('settings.notifications.thresholdMedium') },
   { key: 'high' as const, label: t('settings.notifications.thresholdHigh') },
-]
+])
 
 // --- Form schema for additional notification settings ---
 const notificationsFormSchema = toTypedSchema(z.object({
@@ -49,7 +49,7 @@ const { handleSubmit } = useForm({
 })
 
 const onSubmit = handleSubmit((values) => {
-  notifications.info('You submitted the following values:', JSON.stringify(values, null, 2))
+  notifications.info(t('settings.submittedValues'), JSON.stringify(values, null, 2))
 })
 </script>
 
@@ -218,32 +218,32 @@ const onSubmit = handleSubmit((values) => {
     <Separator />
     <form class="space-y-8" @submit="onSubmit">
       <div>
-        <h3 class="text-lg font-medium">Notifications</h3>
-        <p class="text-sm text-muted-foreground">Configure how you receive notifications.</p>
+        <h3 class="text-lg font-medium">{{ t('settings.notifications.form.title') }}</h3>
+        <p class="text-sm text-muted-foreground">{{ t('settings.notifications.form.subtitle') }}</p>
       </div>
 
       <FormField v-slot="{ componentField }" type="radio" name="type">
         <FormItem class="space-y-3">
-          <FormLabel>Notify me about...</FormLabel>
+          <FormLabel>{{ t('settings.notifications.form.notifyAbout') }}</FormLabel>
           <FormControl>
             <RadioGroup class="flex flex-col space-y-1" v-bind="componentField">
               <FormItem class="flex items-center space-x-3 space-y-0">
                 <FormControl>
                   <RadioGroupItem value="all" />
                 </FormControl>
-                <FormLabel class="font-normal">All new messages</FormLabel>
+                <FormLabel class="font-normal">{{ t('settings.notifications.form.all') }}</FormLabel>
               </FormItem>
               <FormItem class="flex items-center space-x-3 space-y-0">
                 <FormControl>
                   <RadioGroupItem value="mentions" />
                 </FormControl>
-                <FormLabel class="font-normal">Direct messages and mentions</FormLabel>
+                <FormLabel class="font-normal">{{ t('settings.notifications.form.mentions') }}</FormLabel>
               </FormItem>
               <FormItem class="flex items-center space-x-3 space-y-0">
                 <FormControl>
                   <RadioGroupItem value="none" />
                 </FormControl>
-                <FormLabel class="font-normal">Nothing</FormLabel>
+                <FormLabel class="font-normal">{{ t('settings.notifications.form.none') }}</FormLabel>
               </FormItem>
             </RadioGroup>
           </FormControl>
@@ -252,13 +252,13 @@ const onSubmit = handleSubmit((values) => {
       </FormField>
 
       <div>
-        <h3 class="mb-4 text-lg font-medium">Email Notifications</h3>
+        <h3 class="mb-4 text-lg font-medium">{{ t('settings.notifications.form.emailTitle') }}</h3>
         <div class="space-y-4">
           <FormField v-slot="{ handleChange, value }" type="checkbox" name="communication_emails">
             <FormItem class="flex flex-row items-center justify-between border rounded-lg p-4">
               <div class="space-y-0.5">
-                <FormLabel class="text-base">Communication emails</FormLabel>
-                <FormDescription>Receive emails about your account activity.</FormDescription>
+                <FormLabel class="text-base">{{ t('settings.notifications.form.communication') }}</FormLabel>
+                <FormDescription>{{ t('settings.notifications.form.communicationDesc') }}</FormDescription>
               </div>
               <FormControl>
                 <Switch :checked="value" @update:checked="handleChange" />
@@ -269,8 +269,8 @@ const onSubmit = handleSubmit((values) => {
           <FormField v-slot="{ handleChange, value }" type="checkbox" name="marketing_emails">
             <FormItem class="flex flex-row items-center justify-between border rounded-lg p-4">
               <div class="space-y-0.5">
-                <FormLabel class="text-base">Marketing emails</FormLabel>
-                <FormDescription>Receive emails about new products, features, and more.</FormDescription>
+                <FormLabel class="text-base">{{ t('settings.notifications.form.marketing') }}</FormLabel>
+                <FormDescription>{{ t('settings.notifications.form.marketingDesc') }}</FormDescription>
               </div>
               <FormControl>
                 <Switch :checked="value" @update:checked="handleChange" />
@@ -281,8 +281,8 @@ const onSubmit = handleSubmit((values) => {
           <FormField v-slot="{ handleChange, value }" type="checkbox" name="social_emails">
             <FormItem class="flex flex-row items-center justify-between border rounded-lg p-4">
               <div class="space-y-0.5">
-                <FormLabel class="text-base">Social emails</FormLabel>
-                <FormDescription>Receive emails for friend requests, follows, and more.</FormDescription>
+                <FormLabel class="text-base">{{ t('settings.notifications.form.social') }}</FormLabel>
+                <FormDescription>{{ t('settings.notifications.form.socialDesc') }}</FormDescription>
               </div>
               <FormControl>
                 <Switch :checked="value" @update:checked="handleChange" />
@@ -293,8 +293,8 @@ const onSubmit = handleSubmit((values) => {
           <FormField v-slot="{ handleChange, value }" type="checkbox" name="security_emails">
             <FormItem class="flex flex-row items-center justify-between border rounded-lg p-4">
               <div class="space-y-0.5">
-                <FormLabel class="text-base">Security emails</FormLabel>
-                <FormDescription>Receive emails about your account activity and security.</FormDescription>
+                <FormLabel class="text-base">{{ t('settings.notifications.form.security') }}</FormLabel>
+                <FormDescription>{{ t('settings.notifications.form.securityDesc') }}</FormDescription>
               </div>
               <FormControl>
                 <Switch :checked="value" @update:checked="handleChange" />
@@ -310,17 +310,16 @@ const onSubmit = handleSubmit((values) => {
             <Checkbox :checked="value" @update:checked="handleChange" />
           </FormControl>
           <div class="leading-none space-y-1">
-            <FormLabel>Use different settings for my mobile devices</FormLabel>
+            <FormLabel>{{ t('settings.notifications.form.mobile') }}</FormLabel>
             <FormDescription>
-              You can manage your mobile notifications in the
-              <a href="/examples/forms">mobile settings</a> page.
+              {{ t('settings.notifications.form.mobileDescPre') }}<a href="/examples/forms">{{ t('settings.notifications.form.mobileLink') }}</a>{{ t('settings.notifications.form.mobileDescPost') }}
             </FormDescription>
           </div>
         </FormItem>
       </FormField>
 
       <div class="flex justify-start">
-        <Button type="submit">Update notifications</Button>
+        <Button type="submit">{{ t('settings.notifications.form.submit') }}</Button>
       </div>
     </form>
   </div>

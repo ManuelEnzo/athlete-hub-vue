@@ -217,12 +217,12 @@ const OPTIONS: UseTimeAgoOptions<false, UseTimeAgoUnitNamesDefault> = {
                 <DropdownMenuContent class="w-20" align="start">
                   <DropdownMenuItem @click="renameColumn(col.id)">
                     <Icon name="lucide:edit-2" class="size-4" />
-                    Rename
+                    {{ t('kanban.rename') }}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" class="text-destructive" @click="removeColumn(col.id)">
                     <Icon name="lucide:trash-2" class="size-4" />
-                    Delete
+                    {{ t('common.delete') }}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -247,28 +247,28 @@ const OPTIONS: UseTimeAgoOptions<false, UseTimeAgoUnitNamesDefault> = {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
-                        <Button size="icon-sm" variant="ghost" class="size-7 text-muted-foreground" title="More actions">
+                        <Button size="icon-sm" variant="ghost" class="size-7 text-muted-foreground" :title="t('kanban.moreActions')">
                           <Icon name="lucide:ellipsis-vertical" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent class="w-20" align="start">
                         <DropdownMenuItem @click="showEditTask(col.id, task.id)">
                           <Icon name="lucide:edit-2" class="size-4" />
-                          Edit
+                          {{ t('common.edit') }}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem>
                           <Icon name="lucide:copy" class="size-4" />
-                          Copy card
+                          {{ t('kanban.copyCard') }}
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                           <Icon name="lucide:link" class="size-4" />
-                          Copy link
+                          {{ t('kanban.copyLink') }}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" class="text-destructive" @click="removeTask(col.id, task.id)">
                           <Icon name="lucide:trash-2" class="size-4" />
-                          Delete
+                          {{ t('common.delete') }}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -395,7 +395,7 @@ const OPTIONS: UseTimeAgoOptions<false, UseTimeAgoUnitNamesDefault> = {
       </div>
       <DialogFooter>
         <Button variant="secondary" @click="showModalTask.open = false">
-          Cancel
+          {{ t('common.cancel') }}
         </Button>
         <Button @click="showModalTask.type === 'create' ? createTask() : editTask()">
           {{ showModalTask.type === 'create' ? t('kanban.actions.create') : t('kanban.actions.update') }}

@@ -228,7 +228,7 @@ onMounted(fetchTests)
               v-if="form.metrics.length === 0"
               class="text-center py-6 border rounded-lg bg-muted/10 text-muted-foreground text-sm"
             >
-              Nessuna metrica definita.
+              {{ t('testManagement.noMetrics') }}
             </div>
 
             <div
@@ -260,12 +260,12 @@ onMounted(fetchTests)
                   <SelectContent>
                     <SelectItem :value="0">
                       <div class="flex items-center gap-2">
-                        <Hash class="h-3 w-3" /> Numero
+                        <Hash class="h-3 w-3" /> {{ t('testManagement.metricTypeNumber') }}
                       </div>
                     </SelectItem>
                     <SelectItem :value="1">
                       <div class="flex items-center gap-2">
-                        <Type class="h-3 w-3" /> Testo
+                        <Type class="h-3 w-3" /> {{ t('testManagement.metricTypeText') }}
                       </div>
                     </SelectItem>
                   </SelectContent>

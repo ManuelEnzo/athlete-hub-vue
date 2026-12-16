@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 defineProps<{
   reverse?: boolean
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -37,8 +41,7 @@ defineProps<{
       <div class="relative z-20 mt-auto">
         <blockquote class="space-y-2">
           <p class="text-lg">
-            &ldquo;Athlete Hub helps coaches unlock the full potential of their players — simplifying data, enhancing
-            performance, and empowering smarter decisions every day&rdquo;
+            &ldquo;{{ t('layout.auth.quote') }}&rdquo;
           </p>
           <footer class="text-sm">
             V&M

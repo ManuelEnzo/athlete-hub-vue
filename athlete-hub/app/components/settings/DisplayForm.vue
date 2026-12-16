@@ -7,6 +7,13 @@ import { useDashboardStore } from '~/stores/dashboardStore'
 const { t } = useI18n()
 const dashboardStore = useDashboardStore()
 
+const refreshOptions = computed(() => [
+  { key: '1m', label: t('settings.display.interval.1m') },
+  { key: '5m', label: t('settings.display.interval.5m') },
+  { key: '15m', label: t('settings.display.interval.15m') },
+  { key: '30m', label: t('settings.display.interval.30m') },
+])
+
 const allWidgets = computed(() => [
   { id: 'kpi', label: t('settings.display.widgets.kpi'), icon: BarChart2, desc: t('settings.display.widgets.kpiDesc') },
   { id: 'workload', label: t('settings.display.widgets.workload'), icon: Activity, desc: t('settings.display.widgets.workloadDesc') },
@@ -83,7 +90,7 @@ function toggleWidget(id: string) {
       </div>
       <div class="flex flex-wrap gap-2">
         <button
-          v-for="opt in [{ key: '1m', label: '1 min' }, { key: '5m', label: '5 min' }, { key: '15m', label: '15 min' }, { key: '30m', label: '30 min' }]"
+          v-for="opt in refreshOptions"
           :key="opt.key"
           type="button"
           class="px-4 py-2 rounded-full border text-sm font-semibold transition-all"

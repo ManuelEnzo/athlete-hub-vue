@@ -60,7 +60,7 @@ const toc = [
       <!-- Sticky TOC sidebar (desktop) -->
       <aside class="hidden xl:flex flex-col gap-0.5 w-56 shrink-0 sticky top-4">
         <p class="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2 px-2">
-          Indice
+          {{ t('monitoringDoc.tocTitle') }}
         </p>
         <a
           v-for="(item, i) in toc"
@@ -147,10 +147,10 @@ const toc = [
           <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">{{ t('monitoringDoc.s5.weightsTitle') }}</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div v-for="w in [
-              { label: 'Ore sonno', value: '40%' },
-              { label: 'Qualità', value: '25%' },
-              { label: 'Efficienza', value: '25%' },
-              { label: 'Score wearable', value: '10%' },
+              { label: t('monitoringDoc.weights.sleepHours'), value: '40%' },
+              { label: t('monitoringDoc.weights.quality'), value: '25%' },
+              { label: t('monitoringDoc.weights.efficiency'), value: '25%' },
+              { label: t('monitoringDoc.weights.wearable'), value: '10%' },
             ]" :key="w.label"
               class="rounded-lg border border-border bg-muted/40 p-2 text-center"
             >

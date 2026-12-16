@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
 const isDesktop = useMediaQuery('(min-width: 768px)')
 
@@ -17,36 +20,36 @@ function handleChangeDirection(dir: 'ltr' | 'rtl') {
 <template>
   <DefineTemplate>
     <div class="space-y-3">
-      <Badge>Layout</Badge>
+      <Badge>{{ t('layout.settings.layout') }}</Badge>
       <div class="grid gap-6">
         <div class="space-y-1.5">
-          <Label>Navbar Type</Label>
+          <Label>{{ t('layout.settings.navbarType') }}</Label>
           <div class="grid grid-cols-3 gap-2">
             <Button
               variant="outline"
               :class="{ 'border-primary! border-2 bg-primary/10!': sidebar?.variant === 'sidebar' }"
               @click="updateAppSettings({ sidebar: { variant: 'sidebar' } })"
             >
-              Sidebar
+              {{ t('layout.settings.sidebar') }}
             </Button>
             <Button
               variant="outline"
               :class="{ 'border-primary! border-2 bg-primary/10!': sidebar?.variant === 'floating' }"
               @click="updateAppSettings({ sidebar: { variant: 'floating' } })"
             >
-              Floating
+              {{ t('layout.settings.floating') }}
             </Button>
             <Button
               variant="outline"
               :class="{ 'border-primary! border-2 bg-primary/10!': sidebar?.variant === 'inset' }"
               @click="updateAppSettings({ sidebar: { variant: 'inset' } })"
             >
-              Inset
+              {{ t('layout.settings.inset') }}
             </Button>
           </div>
         </div>
         <div class="space-y-1.5">
-          <Label>Direction</Label>
+          <Label>{{ t('layout.settings.direction') }}</Label>
           <div class="grid grid-cols-2 gap-2">
             <Button
               variant="outline"
@@ -76,13 +79,13 @@ function handleChangeDirection(dir: 'ltr' | 'rtl') {
     </SheetTrigger>
     <SheetContent :side="direction === 'rtl' ? 'left' : 'right'">
       <SheetHeader class="p-6 pb-0">
-        <SheetTitle>Template Customizer</SheetTitle>
-        <SheetDescription>Customize & Preview in Real Time</SheetDescription>
+        <SheetTitle>{{ t('layout.settings.title') }}</SheetTitle>
+        <SheetDescription>{{ t('layout.settings.customizeDescription') }}</SheetDescription>
       </SheetHeader>
       <ScrollArea class="h-[calc(100vh-100px)]">
         <div class="flex flex-col gap-6 px-6">
           <div class="space-y-3">
-            <Badge>Theming</Badge>
+            <Badge>{{ t('layout.settings.theming') }}</Badge>
             <ThemeCustomize />
           </div>
           <Separator />
@@ -100,12 +103,12 @@ function handleChangeDirection(dir: 'ltr' | 'rtl') {
     </DrawerTrigger>
     <DrawerContent class="max-h-[97%]">
       <DrawerHeader class="text-center sm:text-center">
-        <DrawerTitle>Template Customizer</DrawerTitle>
-        <DrawerDescription>Customize & Preview in Real Time</DrawerDescription>
+        <DrawerTitle>{{ t('layout.settings.title') }}</DrawerTitle>
+        <DrawerDescription>{{ t('layout.settings.customizeDescription') }}</DrawerDescription>
       </DrawerHeader>
       <div class="mx-auto max-w-md w-full overflow-auto overflow-y-auto px-4 pb-6 space-y-6">
         <div class="space-y-3">
-          <Badge>Theming</Badge>
+          <Badge>{{ t('layout.settings.theming') }}</Badge>
           <ThemeCustomize />
         </div>
         <Separator />

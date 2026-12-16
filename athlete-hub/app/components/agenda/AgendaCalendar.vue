@@ -784,7 +784,7 @@ onMounted(async () => {
             <ClipboardList class="h-4 w-4 md:h-5 md:w-5 text-primary" /> <span class="truncate">{{
               selectedGridData?.testName }}</span>
           </CardTitle>
-          <Button aria-label="{{ t('common.close') }}" variant="ghost" size="icon" @click="isTestGridOpen = false">
+          <Button :aria-label="t('common.close')" variant="ghost" size="icon" @click="isTestGridOpen = false">
             <X class="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
           </Button>
         </CardHeader>

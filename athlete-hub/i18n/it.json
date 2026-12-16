@@ -101,7 +101,7 @@
         "dark": "Scuro",
         "system": "Sistema",
         "colorTitle": "Colore principale",
-        "colorDesc": "Scegli il colore accent dell’interfaccia",
+        "colorDesc": "Scegli il colore principale dell’interfaccia",
         "languageTitle": "Lingua",
         "languageDesc": "Seleziona la lingua dell’interfaccia"
       },
@@ -197,7 +197,19 @@
       "peak": "Picco",
       "legendNormal": "Normale",
       "legendMedium": "Medio",
-      "legendHigh": "Elevato"
+      "legendHigh": "Elevato",
+      "averageWorkload": "Carico medio",
+      "fromLastWeek": "dalla settimana scorsa",
+      "peakWorkload": "Carico massimo",
+      "byPeakAthlete": "di {name}",
+      "acwrStatus": "Stato ACWR",
+      "acwrOptimal": "ACWR ottimale",
+      "weeklyTrend": "Andamento settimanale",
+      "spikesDetected": "Picchi rilevati",
+      "spikeIncrease": "{name}: aumento del {value}%",
+      "individualStatus": "Stato individuale",
+      "acwrValue": "ACWR: {value}",
+      "loading": "Caricamento..."
     },
     "athletes": "Atleti",
     "acwrZone": {
@@ -254,7 +266,8 @@
       "topImprovers": "Miglioramenti principali",
       "needAttention": "Richiede attenzione",
       "distributionTitle": "Distribuzione Prestazioni",
-      "athletesCount": "{count} atleti"
+      "athletesCount": "{count} atleti",
+      "soreness": "Dolore"
     },
     "status": {
       "error": "error",
@@ -265,7 +278,15 @@
       "1d": "1d",
       "30d": "30d",
       "7d": "7d",
-      "90d": "90d"
+      "90d": "90d",
+      "select": "Seleziona intervallo"
+    },
+    "actions": {
+      "refresh": "Aggiorna",
+      "settings": "Impostazioni"
+    },
+    "notificationCenter": {
+      "close": "Chiudi notifica: {title}"
     }
   },
   "metrics": {
@@ -455,7 +476,8 @@
     "message": {
       "resend": "Errore durante l'invio dell'email. Riprova.",
       "resendSuccess": "Email di token inviata con successo"
-    }
+    },
+    "tokenSleepId": "Token Sleep ID"
   },
   "risk": {
     "optimal": "✅ Ottimale",
@@ -557,7 +579,9 @@
       "Worse": "Peggiorato",
       "Equal": "Invariato",
       "Unknown": "Sconosciuto"
-    }
+    },
+    "positive": "Positivi",
+    "negative": "Negativi"
   },
   "calendar": {
     "grid": {
@@ -733,34 +757,38 @@
     "description": "Ecco l'elenco delle tue attività per questo mese!",
     "addColumn": "Aggiungi Colonna",
     "newColumnPlaceholder": "Titolo colonna",
-    "addTask": "add Task",
+    "addTask": "Aggiungi attività",
     "labels": {
-      "dueDate": "due Date",
-      "pickDate": "pick Date",
-      "selectPriority": "select Priority",
-      "description": "description",
-      "priority": "priority",
+      "dueDate": "Scadenza",
+      "pickDate": "Scegli una data",
+      "selectPriority": "Seleziona priorità",
+      "description": "Descrizione",
+      "priority": "Priorità",
       "priorityOptions": {
-        "high": "high",
-        "low": "low",
-        "medium": "medium"
+        "high": "Alta",
+        "low": "Bassa",
+        "medium": "Media"
       },
-      "title": "title"
+      "title": "Titolo"
     },
     "actions": {
-      "create": "create",
-      "update": "update"
+      "create": "Crea",
+      "update": "Aggiorna"
     },
     "dialog": {
       "description": {
-        "create": "create",
-        "edit": "edit"
+        "create": "Aggiungi una nuova attività alla colonna.",
+        "edit": "Modifica i dettagli dell'attività."
       },
       "title": {
-        "create": "create",
-        "edit": "edit"
+        "create": "Nuova attività",
+        "edit": "Modifica attività"
       }
-    }
+    },
+    "rename": "Rinomina",
+    "copyCard": "Copia scheda",
+    "copyLink": "Copia link",
+    "moreActions": "Altre azioni"
   },
   "auth": {
     "signup": {
@@ -833,7 +861,36 @@
   },
   "tasks": {
     "title": "Attività",
-    "description": "Ecco l'elenco delle tue attività per questo mese!"
+    "description": "Ecco l'elenco delle tue attività per questo mese!",
+    "table": {
+      "noResults": "Nessun risultato.",
+      "noResultsFound": "Nessun risultato trovato.",
+      "asc": "Crescente",
+      "desc": "Decrescente",
+      "hide": "Nascondi",
+      "clearFilters": "Cancella filtri",
+      "rowsSelected": "{selected} di {total} righe selezionate.",
+      "rowsPerPage": "Righe per pagina",
+      "pageOf": "Pagina {current} di {total}",
+      "firstPage": "Vai alla prima pagina",
+      "previousPage": "Vai alla pagina precedente",
+      "nextPage": "Vai alla pagina successiva",
+      "lastPage": "Vai all'ultima pagina",
+      "openMenu": "Apri menu",
+      "makeCopy": "Crea una copia",
+      "favorite": "Preferito",
+      "labels": "Etichette",
+      "filterPlaceholder": "Filtra attività...",
+      "status": "Stato",
+      "priority": "Priorità",
+      "reset": "Reimposta",
+      "view": "Vista",
+      "toggleColumns": "Mostra/nascondi colonne",
+      "selectAll": "Seleziona tutto",
+      "selectRow": "Seleziona riga",
+      "colTask": "Attività",
+      "colTitle": "Titolo"
+    }
   },
   "eventTypes": {
     "Strength": "Forza",
@@ -993,9 +1050,38 @@
       "cancel": "Annulla",
       "invalid": "Inserisci un numero di minuti tra 0 e {max}",
       "saved": "Durata aggiornata",
-      "error": "Errore nell'aggiornamento della durata"
+      "error": "Errore nell'aggiornamento della durata",
+      "unitMin": "min"
     },
-    "noEmailsForFilters": "Nessuna email trovata per i filtri selezionati"
+    "noEmailsForFilters": "Nessuna email trovata per i filtri selezionati",
+    "kpi": {
+      "totalAthletes": "Atleti totali",
+      "avgRpe": "RPE medio",
+      "atRisk": "A rischio (≥7)",
+      "greenZone": "Zona verde (≤4)"
+    },
+    "zonesTitle": "Zone RPE",
+    "zones": {
+      "rest": "Riposo (0)",
+      "light": "Leggero (1–2)",
+      "moderate": "Moderato (3–4)",
+      "challenging": "Impegnativo (5–6)",
+      "hard": "Duro (7–8)",
+      "maximal": "Massimale (9–10)"
+    },
+    "athletes": "Atleti",
+    "athletesCount": "{count} atleti",
+    "riskThreshold": "Soglia rischio",
+    "trendTitle": "Andamento RPE",
+    "trendSubtitle": "Sessioni in ordine cronologico · soglia rischio a 7",
+    "sessionType": "Tipo",
+    "targetLabel": "Target",
+    "stats": {
+      "total": "Totale",
+      "completed": "Completati",
+      "pending": "In attesa",
+      "failed": "Falliti"
+    }
   },
   "analytics": {
     "readiness_title": "Stato di Prontezza",
@@ -1091,7 +1177,10 @@
   },
   "testManagement": {
     "pageTitle": "Gestione Test",
-    "pageDescription": "Configura i protocolli e i modelli di test atletici"
+    "pageDescription": "Configura i protocolli e i modelli di test atletici",
+    "noMetrics": "Nessuna metrica definita.",
+    "metricTypeNumber": "Numero",
+    "metricTypeText": "Testo"
   },
   "injuries": {
     "title": "Centro Medico",
@@ -1792,6 +1881,13 @@
     },
     "s12": {
       "summary": "In sintesi: le date sono sempre normalizzate a UTC. L'ACWR divide il carico cronico per 4 per ottenere una media settimanale. La prontezza combina sonno, fatica e fitness. I dati mancanti vengono gestiti con fallback sicuri invece di errori."
+    },
+    "tocTitle": "Indice",
+    "weights": {
+      "sleepHours": "Ore sonno",
+      "quality": "Qualità",
+      "efficiency": "Efficienza",
+      "wearable": "Score wearable"
     }
   },
   "s2": {
@@ -2013,6 +2109,272 @@
       "INJURY_ACTIVE": "Infortunio attivo",
       "INJURY_REHAB": "Infortunio in riabilitazione",
       "INJURY_RETURN_TO_PLAY": "Rientro recente da infortunio ({value} giorni, finestra di {threshold})"
+    }
+  },
+  "nav": {
+    "new": "Nuovo",
+    "notEnabled": "Non attivo",
+    "disabledTooltip": "{title} (non attivo)",
+    "groups": {
+      "ai": "AI",
+      "general": "Generale",
+      "rpe": "RPE",
+      "monitoring": "Monitoraggio"
+    },
+    "items": {
+      "aiAssistant": "Assistente AI",
+      "home": "Home",
+      "agenda": "Agenda",
+      "athletes": "Atleti",
+      "management": "Gestione",
+      "measurements": "Misurazioni",
+      "details": "Dettaglio",
+      "rpeMonitoring": "Monitoraggio RPE",
+      "rpeSubmissions": "Risposte RPE",
+      "injuriesLog": "Registro infortuni",
+      "sleepHistory": "Storico sonno",
+      "tests": "Test",
+      "testSettings": "Impostazioni test",
+      "testComparison": "Confronto test",
+      "formulas": "Formule",
+      "feedback": "Feedback"
+    },
+    "segments": {
+      "aiChat": "Assistente AI",
+      "agenda": "Agenda",
+      "athleteManagement": "Gestione atleti",
+      "athleteMeasurements": "Misurazioni atleti",
+      "athleteDetails": "Dettaglio atleta",
+      "email": "Email",
+      "rpeDetails": "Risposte RPE",
+      "injuriesManager": "Registro infortuni",
+      "sleepHistory": "Storico sonno",
+      "testManagement": "Impostazioni test",
+      "testComparison": "Confronto test",
+      "formulas": "Formule",
+      "settings": "Impostazioni",
+      "profile": "Profilo",
+      "appearance": "Aspetto",
+      "notifications": "Notifiche",
+      "display": "Visualizzazione",
+      "account": "Account",
+      "tasks": "Attività"
+    }
+  },
+  "layout": {
+    "footer": {
+      "sendFeedback": "Invia feedback",
+      "settings": "Impostazioni",
+      "customizeTheme": "Personalizza tema",
+      "logout": "Esci"
+    },
+    "settings": {
+      "customize": "Personalizza",
+      "customizeDescription": "Personalizza e vedi l'anteprima in tempo reale",
+      "title": "Personalizzazione",
+      "layout": "Layout",
+      "navbarType": "Tipo di barra laterale",
+      "sidebar": "Laterale",
+      "floating": "Flottante",
+      "inset": "Incassata",
+      "direction": "Direzione",
+      "theming": "Tema"
+    },
+    "theme": {
+      "color": "Colore",
+      "type": "Stile",
+      "theme": "Tema",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Sistema"
+    },
+    "search": {
+      "tooltip": "Cerca",
+      "label": "Cerca nella documentazione",
+      "placeholder": "Digita un comando o cerca...",
+      "noResults": "Nessun risultato.",
+      "suggestions": "Suggerimenti",
+      "components": "Componenti",
+      "email": "Email"
+    },
+    "auth": {
+      "quote": "Athlete Hub aiuta gli allenatori a sbloccare il pieno potenziale dei loro atleti: semplifica i dati, migliora le prestazioni e supporta decisioni più intelligenti ogni giorno"
+    }
+  },
+  "errorPages": {
+    "backHome": "Torna alla home",
+    "notFound": {
+      "title": "Ops! Pagina non trovata!",
+      "descriptionLine1": "La pagina che cerchi",
+      "descriptionLine2": "non esiste o è stata rimossa."
+    },
+    "unauthorized": {
+      "title": "Accesso non autorizzato",
+      "descriptionLine1": "Accedi con le credenziali corrette",
+      "descriptionLine2": "per usare questa risorsa."
+    },
+    "forbidden": {
+      "title": "Accesso negato",
+      "descriptionLine1": "Non hai i permessi necessari",
+      "descriptionLine2": "per visualizzare questa risorsa."
+    },
+    "serverError": {
+      "title": "Ops! Qualcosa è andato storto :'(",
+      "descriptionLine1": "Ci scusiamo per il disagio.",
+      "descriptionLine2": "Riprova più tardi."
+    },
+    "maintenance": {
+      "title": "Sito in manutenzione!",
+      "descriptionLine1": "Il sito al momento non è disponibile.",
+      "descriptionLine2": "Torneremo online a breve."
+    }
+  },
+  "authPages": {
+    "register": {
+      "title": "Crea un account",
+      "subtitle": "Inserisci la tua email per creare l'account",
+      "login": "Accedi",
+      "agreePrefix": "Continuando accetti i nostri",
+      "termsOfService": "Termini di servizio",
+      "and": "e",
+      "privacyPolicy": "Informativa sulla privacy"
+    },
+    "otp": {
+      "title": "Inserisci il codice di verifica",
+      "subtitle": "Ti abbiamo inviato un codice di 6 cifre via email.",
+      "codeLabel": "Codice di verifica",
+      "hint": "Inserisci il codice di 6 cifre ricevuto via email.",
+      "verify": "Verifica",
+      "noCode": "Non hai ricevuto il codice?",
+      "resend": "Invia di nuovo"
+    },
+    "signIn": {
+      "soon": "In arrivo"
+    }
+  },
+  "rpeForm": {
+    "title": "Invia il tuo RPE"
+  },
+  "settings": {
+    "nav": {
+      "profile": "Profilo",
+      "appearance": "Aspetto",
+      "notifications": "Notifiche",
+      "display": "Dashboard"
+    },
+    "appearance": {
+      "subtitle": "Personalizza l’aspetto dell’app",
+      "modeTitle": "Tema",
+      "modeDesc": "Scegli se usare il tema chiaro, scuro o quello del sistema operativo",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Sistema",
+      "colorTitle": "Colore principale",
+      "colorDesc": "Scegli il colore principale dell’interfaccia",
+      "languageTitle": "Lingua",
+      "languageDesc": "Seleziona la lingua dell’interfaccia"
+    },
+    "display": {
+      "title": "Dashboard",
+      "subtitle": "Configura la tua dashboard e l’aggiornamento automatico",
+      "widgetsTitle": "Widget visibili",
+      "widgetsDesc": "Attiva o disattiva i widget mostrati nella dashboard",
+      "refreshTitle": "Aggiornamento automatico",
+      "refreshDesc": "Ogni quanto la dashboard si aggiorna automaticamente",
+      "widgets": {
+        "kpi": "Metriche KPI",
+        "kpiDesc": "Atleti monitorati, readiness media, ACWR critici",
+        "workload": "Andamento Carico",
+        "workloadDesc": "Grafico del carico di lavoro settimanale",
+        "risk": "Valutazione Rischio",
+        "riskDesc": "Atleti a rischio e alerting ACWR",
+        "athleteTable": "Stato Atleti",
+        "athleteTableDesc": "Tabella readiness e stato per atleta",
+        "health": "Salute del Team",
+        "healthDesc": "Distribuzione della salute del gruppo",
+        "agenda": "Agenda",
+        "agendaDesc": "Prossimi eventi e scadenze"
+      },
+      "interval": {
+        "1m": "1 min",
+        "5m": "5 min",
+        "15m": "15 min",
+        "30m": "30 min"
+      }
+    },
+    "notifications": {
+      "title": "Notifiche",
+      "subtitle": "Scegli quali alert ricevere e come",
+      "alertsTitle": "Tipologie di avvisi",
+      "alertsDesc": "Attiva o disattiva le notifiche per ciascun tipo di evento",
+      "acwr": "Alert ACWR",
+      "acwrDesc": "Notifica quando un atleta supera la soglia di rischio ACWR",
+      "rpe": "Promemoria RPE mancanti",
+      "rpeDesc": "Avvisa se un atleta non ha compilato il diario degli sforzi",
+      "injury": "Alert infortuni",
+      "injuryDesc": "Notifica per nuovi infortuni o aggiornamenti del registro lesioni",
+      "sleep": "Alert qualità del sonno",
+      "sleepDesc": "Avvisa quando la qualità del sonno scende sotto la soglia ottimale",
+      "thresholdTitle": "Sensibilità alert ACWR",
+      "thresholdDesc": "Imposta quanto deve essere critico un valore ACWR per ricevere una notifica",
+      "thresholdLow": "Alta (solo casi gravi)",
+      "thresholdMedium": "Media (consigliata)",
+      "thresholdHigh": "Bassa (tutti gli avvisi)",
+      "channelTitle": "Canale di notifica",
+      "channelDesc": "Scegli come ricevere gli avvisi",
+      "sound": "Suono",
+      "soundDesc": "Riproduci un suono quando arriva una notifica",
+      "browser": "Notifiche browser",
+      "browserDesc": "Invia notifiche push al browser anche a scheda in background",
+      "form": {
+        "title": "Notifiche",
+        "subtitle": "Configura come ricevere le notifiche.",
+        "notifyAbout": "Avvisami per...",
+        "all": "Tutti i nuovi messaggi",
+        "mentions": "Messaggi diretti e menzioni",
+        "none": "Nessuno",
+        "emailTitle": "Notifiche email",
+        "communication": "Email di comunicazione",
+        "communicationDesc": "Ricevi email sull’attività del tuo account.",
+        "marketing": "Email promozionali",
+        "marketingDesc": "Ricevi email su nuovi prodotti, funzionalità e altro.",
+        "social": "Email social",
+        "socialDesc": "Ricevi email per richieste di amicizia, follower e altro.",
+        "security": "Email di sicurezza",
+        "securityDesc": "Ricevi email sull’attività e la sicurezza del tuo account.",
+        "mobile": "Usa impostazioni diverse per i miei dispositivi mobili",
+        "mobileDescPre": "Puoi gestire le notifiche mobili nella pagina delle ",
+        "mobileLink": "impostazioni mobili",
+        "mobileDescPost": ".",
+        "submit": "Aggiorna notifiche"
+      }
+    },
+    "submittedValues": "Hai inviato i seguenti valori:",
+    "account": {
+      "title": "Account",
+      "subtitle": "Aggiorna le impostazioni del tuo account. Imposta la lingua preferita e il fuso orario.",
+      "name": "Nome",
+      "namePlaceholder": "Il tuo nome",
+      "nameDesc": "Questo è il nome che verrà mostrato nel tuo profilo e nelle email.",
+      "dob": "Data di nascita",
+      "dobPick": "Scegli una data",
+      "dobDesc": "La data di nascita serve a calcolare la tua età.",
+      "language": "Lingua",
+      "languageSelect": "Seleziona lingua...",
+      "languageSearch": "Cerca lingua...",
+      "languageEmpty": "Nessuna lingua trovata.",
+      "languageDesc": "Questa è la lingua che verrà usata nella dashboard.",
+      "submit": "Aggiorna account",
+      "errors": {
+        "nameMin": "Il nome deve avere almeno 2 caratteri.",
+        "nameMax": "Il nome non può superare i 30 caratteri.",
+        "dob": "Seleziona una data valida.",
+        "language": "Seleziona una lingua."
+      }
+    },
+    "profile": {
+      "currentPassword": "Password attuale",
+      "save": "Salva"
     }
   }
 }

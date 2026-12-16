@@ -4,9 +4,12 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { Check, ChevronsUpDown } from 'lucide-vue-next'
 import { toDate } from 'reka-ui/date'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import * as z from 'zod'
 import notifications from '@/lib/notificationService'
 import { cn } from '@/lib/utils'
+
+const { t } = useI18n()
 
 const open = ref(false)
 const dateValue = ref()
@@ -33,41 +36,41 @@ const accountFormSchema = toTypedSchema(z.object({
   name: z
     .string()
     .min(2, {
-      message: 'Name must be at least 2 characters.',
+      message: t('settings.account.errors.nameMin'),
     })
     .max(30, {
-      message: 'Name must not be longer than 30 characters.',
+      message: t('settings.account.errors.nameMax'),
     }),
-  dob: z.string().datetime().optional().refine(date => date !== undefined, 'Please select a valid date.'),
-  language: z.string().min(1, 'Please select a language.'),
+  dob: z.string().datetime().optional().refine(date => date !== undefined, t('settings.account.errors.dob')),
+  language: z.string().min(1, t('settings.account.errors.language')),
 }))
 
 // https://github.com/logaretm/vee-validate/issues/3521
 // https://github.com/logaretm/vee-validate/discussions/3571
 async function onSubmit(values: any) {
-  notifications.info('You submitted the following values:', JSON.stringify(values, null, 2))
+  notifications.info(t('settings.submittedValues'), JSON.stringify(values, null, 2))
 }
 </script>
 
 <template>
   <div>
     <h3 class="text-lg font-medium">
-      Account
+      {{ t('settings.account.title') }}
     </h3>
     <p class="text-sm text-muted-foreground">
-      Update your account settings. Set your preferred language and timezone.
+      {{ t('settings.account.subtitle') }}
     </p>
   </div>
   <Separator />
   <Form v-slot="{ setFieldValue }" :validation-schema="accountFormSchema" class="space-y-8" @submit="onSubmit">
     <FormField v-slot="{ componentField }" name="name">
       <FormItem>
-        <FormLabel>Name</FormLabel>
+        <FormLabel>{{ t('settings.account.name') }}</FormLabel>
         <FormControl>
-          <Input type="text" placeholder="Your name" v-bind="componentField" />
+          <Input type="text" :placeholder="t('settings.account.namePlaceholder')" v-bind="componentField" />
         </FormControl>
         <FormDescription>
-          This is the name that will be displayed on your profile and in emails.
+          {{ t('settings.account.nameDesc') }}
         </FormDescription>
         <FormMessage />
       </FormItem>
@@ -75,7 +78,7 @@ async function onSubmit(values: any) {
 
     <FormField v-slot="{ field, value }" name="dob">
       <FormItem class="flex flex-col">
-        <FormLabel>Date of birth</FormLabel>
+        <FormLabel>{{ t('settings.account.dob') }}</FormLabel>
         <Popover>
           <PopoverTrigger as-child>
             <FormControl>
@@ -86,7 +89,7 @@ async function onSubmit(values: any) {
                 )"
               >
                 <Icon name="i-radix-icons-calendar" class="mr-2 h-4 w-4 opacity-50" />
-                <span>{{ value ? df.format(toDate(dateValue, getLocalTimeZone())) : "Pick a date" }}</span>
+                <span>{{ value ? df.format(toDate(dateValue, getLocalTimeZone())) : t('settings.account.dobPick') }}</span>
               </Button>
             </FormControl>
           </PopoverTrigger>
@@ -94,7 +97,7 @@ async function onSubmit(values: any) {
             <Calendar
               v-model:placeholder="placeholder"
               v-model="dateValue"
-              calendar-label="Date of birth"
+              :calendar-label="t('settings.account.dob')"
               initial-focus
               :min-value="new CalendarDate(1900, 1, 1)"
               :max-value="today(getLocalTimeZone())"
@@ -112,7 +115,7 @@ async function onSubmit(values: any) {
           </PopoverContent>
         </Popover>
         <FormDescription>
-          Your date of birth is used to calculate your age.
+          {{ t('settings.account.dobDesc') }}
         </FormDescription>
         <FormMessage />
       </FormItem>
@@ -121,7 +124,7 @@ async function onSubmit(values: any) {
 
     <FormField v-slot="{ value }" name="language">
       <FormItem class="flex flex-col">
-        <FormLabel>Language</FormLabel>
+        <FormLabel>{{ t('settings.account.language') }}</FormLabel>
 
         <Popover v-model:open="open">
           <PopoverTrigger as-child>
@@ -134,7 +137,7 @@ async function onSubmit(values: any) {
               >
                 {{ value ? languages.find(
                   (language) => language.value === value,
-                )?.label : 'Select language...' }}
+                )?.label : t('settings.account.languageSelect') }}
 
                 <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -142,8 +145,8 @@ async function onSubmit(values: any) {
           </PopoverTrigger>
           <PopoverContent class="w-[200px] p-0">
             <Command>
-              <CommandInput placeholder="Search language..." />
-              <CommandEmpty>No language found.</CommandEmpty>
+              <CommandInput :placeholder="t('settings.account.languageSearch')" />
+              <CommandEmpty>{{ t('settings.account.languageEmpty') }}</CommandEmpty>
               <CommandList>
                 <CommandGroup>
                   <CommandItem
@@ -168,7 +171,7 @@ async function onSubmit(values: any) {
         </Popover>
 
         <FormDescription>
-          This is the language that will be used in the dashboard.
+          {{ t('settings.account.languageDesc') }}
         </FormDescription>
         <FormMessage />
       </FormItem>
@@ -176,7 +179,7 @@ async function onSubmit(values: any) {
 
     <div class="flex justify-start">
       <Button type="submit">
-        Update account
+        {{ t('settings.account.submit') }}
       </Button>
     </div>
   </Form>

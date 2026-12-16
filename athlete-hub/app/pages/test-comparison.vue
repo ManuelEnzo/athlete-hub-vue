@@ -245,11 +245,11 @@ const tableRows = computed(() => {
           <div class="text-lg font-bold mt-1 truncate">{{ kpiBestMetric ?? '-' }}</div>
         </div>
         <div class="p-4 bg-card border border-border/60 rounded-xl">
-          <div class="text-xs text-muted-foreground">Positive</div>
+          <div class="text-xs text-muted-foreground">{{ t('testComparison.positive') }}</div>
           <div class="text-2xl font-bold mt-1 text-success-ink">{{ positiveCount }}</div>
         </div>
         <div class="p-4 bg-card border border-border/60 rounded-xl">
-          <div class="text-xs text-muted-foreground">Negative</div>
+          <div class="text-xs text-muted-foreground">{{ t('testComparison.negative') }}</div>
           <div class="text-2xl font-bold mt-1 text-danger-ink">{{ negativeCount }}</div>
         </div>
       </div>

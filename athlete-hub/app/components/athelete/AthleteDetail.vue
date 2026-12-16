@@ -132,7 +132,7 @@ const acwrChartOptions = computed<ApexOptions>(() => ({
   annotations: {
     yaxis: config.value
       ? [
-          { y: config.value.acwrLow, y2: config.value.acwrHigh, fillColor: chartStatus.value.success, opacity: 0.08, borderColor: 'transparent', label: { text: 'Optimal', borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.success, background: 'transparent' } } },
+          { y: config.value.acwrLow, y2: config.value.acwrHigh, fillColor: chartStatus.value.success, opacity: 0.08, borderColor: 'transparent', label: { text: t('monitoring.status.Green'), borderWidth: 0, style: { fontSize: '10px', color: chartStatus.value.success, background: 'transparent' } } },
           { y: config.value.acwrHigh, y2: config.value.acwrDanger, fillColor: chartStatus.value.warning, opacity: 0.1, borderColor: 'transparent' },
           { y: config.value.acwrDanger, y2: 2, fillColor: chartStatus.value.danger, opacity: 0.1, borderColor: 'transparent' },
         ]

@@ -1,4 +1,6 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
+
 const { theme } = useAppSettings()
 
 useHead({
@@ -7,6 +9,7 @@ useHead({
   },
 })
 
+const { t } = useI18n()
 const router = useRouter()
 </script>
 
@@ -16,17 +19,17 @@ const router = useRouter()
       <h1 class="text-5xl sm:text-[7rem] font-bold leading-tight">
         404
       </h1>
-      <span class="font-medium">Oops! Page Not Found!</span>
+      <span class="font-medium">{{ t('errorPages.notFound.title') }}</span>
       <p class="text-center text-muted-foreground">
-        It seems like the page you're looking for <br>
-        does not exist or might have been removed.
+        {{ t('errorPages.notFound.descriptionLine1') }} <br>
+        {{ t('errorPages.notFound.descriptionLine2') }}
       </p>
       <div class="mt-6 flex gap-4">
         <Button variant="outline" @click="router.back()">
-          Go Back
+          {{ t('common.back') }}
         </Button>
         <Button @click="router.push('/')">
-          Back to Home
+          {{ t('errorPages.backHome') }}
         </Button>
       </div>
     </div>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { NavGroup, NavMenu } from '~/types/nav'
+import { useI18n } from 'vue-i18n'
 import { navMenu } from '@/constants/menus'
 
+const { t } = useI18n()
 const { metaSymbol } = useShortcuts()
 
 const openCommand = ref(false)
@@ -25,10 +27,10 @@ function handleSelectLink(link: string) {
 </script>
 
 <template>
-  <SidebarMenuButton as-child tooltip="Search">
+  <SidebarMenuButton as-child :tooltip="t('layout.search.tooltip')">
     <Button variant="outline" size="sm" class="text-xs" @click="openCommand = !openCommand">
       <Icon name="i-lucide-search" />
-      <span class="font-normal group-data-[collapsible=icon]:hidden">Search documentation</span>
+      <span class="font-normal group-data-[collapsible=icon]:hidden">{{ t('layout.search.label') }}</span>
       <div class="ml-auto flex items-center space-x-0.5 group-data-[collapsible=icon]:hidden">
         <Kbd>{{ metaSymbol }}</Kbd>
         <Kbd>K</Kbd>
@@ -37,19 +39,19 @@ function handleSelectLink(link: string) {
   </SidebarMenuButton>
 
   <CommandDialog v-model:open="openCommand">
-    <CommandInput placeholder="Type a command or search..." />
+    <CommandInput :placeholder="t('layout.search.placeholder')" />
     <CommandList>
-      <CommandEmpty>No results found.</CommandEmpty>
-      <CommandGroup heading="Suggestions">
+      <CommandEmpty>{{ t('layout.search.noResults') }}</CommandEmpty>
+      <CommandGroup :heading="t('layout.search.suggestions')">
         <CommandItem value="Home" @select="handleSelectLink('/')">
-          Home
+          {{ t('nav.items.home') }}
           <CommandShortcut>
             <Kbd>G</Kbd>
             <Kbd>H</Kbd>
           </CommandShortcut>
         </CommandItem>
         <CommandItem value="email" @select="handleSelectLink('/email')">
-          Email
+          {{ t('layout.search.email') }}
           <CommandShortcut>
             <Kbd>G</Kbd>
             <Kbd>E</Kbd>
@@ -57,7 +59,7 @@ function handleSelectLink(link: string) {
         </CommandItem>
       </CommandGroup>
       <CommandSeparator />
-      <CommandGroup heading="Components">
+      <CommandGroup :heading="t('layout.search.components')">
         <CommandItem
           v-for="nav in componentsNav?.children"
           :key="nav.title"
@@ -66,7 +68,7 @@ function handleSelectLink(link: string) {
           @select="handleSelectLink(nav.link)"
         >
           <Icon name="i-radix-icons-circle" />
-          {{ nav.title }}
+          {{ t(nav.title) }}
         </CommandItem>
       </CommandGroup>
     </CommandList>

@@ -63,13 +63,13 @@ async function onSubmit(event: Event) {
       <Button variant="outline" class="w-full gap-2 opacity-60 cursor-not-allowed" type="button" disabled>
         <Icon name="i-lucide-apple" class="size-4" />
         {{ t('auth.login.withApple') }}
-        <span class="text-[10px] uppercase font-bold text-muted-foreground">(Soon)</span>
+        <span class="text-[10px] uppercase font-bold text-muted-foreground">({{ t('authPages.signIn.soon') }})</span>
       </Button>
 
       <Button variant="outline" class="w-full gap-2 opacity-60 cursor-not-allowed" type="button" disabled>
         <Icon name="i-lucide-mail" class="size-4" />
         {{ t('auth.login.withGoogle') }}
-        <span class="text-[10px] uppercase font-bold text-muted-foreground">(Soon)</span>
+        <span class="text-[10px] uppercase font-bold text-muted-foreground">({{ t('authPages.signIn.soon') }})</span>
       </Button>
     </div>
 

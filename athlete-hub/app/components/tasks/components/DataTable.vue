@@ -17,6 +17,7 @@ import {
   getSortedRowModel,
   useVueTable,
 } from '@tanstack/vue-table'
+import { useI18n } from 'vue-i18n'
 import { valueUpdater } from '@/lib/utils'
 import DataTablePagination from './DataTablePagination.vue'
 import DataTableToolbar from './DataTableToolbar.vue'
@@ -53,6 +54,8 @@ const table = useVueTable({
   getFacetedRowModel: getFacetedRowModel(),
   getFacetedUniqueValues: getFacetedUniqueValues(),
 })
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -85,7 +88,7 @@ const table = useVueTable({
               :colspan="columns.length"
               class="h-24 text-center"
             >
-              No results.
+              {{ t('tasks.table.noResults') }}
             </TableCell>
           </TableRow>
         </TableBody>

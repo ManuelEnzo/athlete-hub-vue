@@ -101,7 +101,7 @@ const strength = computed(() => {
 
 const strengthLabel = computed(() => {
   if (!newPassword.value) return ''
-  return ['Weak', 'Fair', 'Good', 'Strong'][strength.value - 1] || ''
+  return [t('profile.strength.weak'), t('profile.strength.fair'), t('profile.strength.good'), t('profile.strength.strong')][strength.value - 1] || ''
 })
 
 const strengthClass = computed(() => {
@@ -189,7 +189,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
             <Badge>
               <ShieldCheck class="h-3 w-3 mr-1" />
-              {{ authStore.user?.role === 'Admin' || authStore.user?.role === 1 ? 'Admin' : 'User' }}
+              {{ authStore.user?.role === 'Admin' || authStore.user?.role === 1 ? t('profile.roleAdmin') : t('profile.roleUser') }}
             </Badge>
           </CardContent>
         </Card>
@@ -203,7 +203,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
               <!-- EMAIL -->
               <div>
-                <label>Email</label>
+                <label>{{ t('profile.emailLabel') }}</label>
                 <Input v-model="email" type="email" />
                 <p v-if="errors.email" class="text-danger-ink text-xs">
                   {{ errors.email }}
@@ -212,7 +212,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
               <!-- PASSWORD -->
               <div>
-                <label>New Password</label>
+                <label>{{ t('profile.newPassword') }}</label>
                 <Input v-model="newPassword" :type="showNew ? 'text' : 'password'" />
               </div>
 
@@ -231,7 +231,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
               <!-- CONFIRM -->
               <div>
-                <label>Confirm Password</label>
+                <label>{{ t('profile.confirmPassword') }}</label>
                 <Input v-model="confirmPassword" type="password" />
                 <p v-if="errors.confirmPassword" class="text-danger-ink text-xs">
                   {{ errors.confirmPassword }}
@@ -240,7 +240,7 @@ const onSaveProfile = handleSubmit(async (values) => {
 
               <!-- CURRENT -->
               <div>
-                <label>Current Password</label>
+                <label>{{ t('settings.profile.currentPassword') }}</label>
                 <Input v-model="currentPassword" type="password" />
                 <p v-if="errors.currentPassword" class="text-danger-ink text-xs">
                   {{ errors.currentPassword }}
@@ -253,7 +253,7 @@ const onSaveProfile = handleSubmit(async (values) => {
               <Button type="submit" :disabled="isLoading">
                 <Loader2 v-if="isLoading" class="animate-spin mr-2 h-4 w-4" />
                 <Save v-else class="mr-2 h-4 w-4" />
-                Save
+                {{ t('settings.profile.save') }}
               </Button>
             </CardFooter>
           </Card>

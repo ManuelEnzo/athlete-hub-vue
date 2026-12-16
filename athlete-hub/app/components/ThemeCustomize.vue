@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { ThemeColor, ThemeType } from '@/constants/themes'
+import { useI18n } from 'vue-i18n'
 import { THEME_COLORS, THEME_TYPE } from '@/constants/themes'
+
+const { t } = useI18n()
 
 const { theme, updateAppSettings } = useAppSettings()
 
@@ -44,7 +47,7 @@ const colorMode = useColorMode()
 <template>
   <div class="grid gap-6">
     <div class="space-y-1.5">
-      <Label>Color</Label>
+      <Label>{{ t('layout.theme.color') }}</Label>
       <div class="grid grid-cols-3 gap-2">
         <template v-for="col in allColors" :key="col">
           <Button
@@ -62,7 +65,7 @@ const colorMode = useColorMode()
       </div>
     </div>
     <div class="space-y-1.5">
-      <Label>Type</Label>
+      <Label>{{ t('layout.theme.type') }}</Label>
       <div class="grid grid-cols-3 gap-2">
         <template v-for="themeType in allTypes" :key="themeType">
           <Button
@@ -77,7 +80,7 @@ const colorMode = useColorMode()
       </div>
     </div>
     <div class="space-y-1.5">
-      <Label>Theme</Label>
+      <Label>{{ t('layout.theme.theme') }}</Label>
       <div class="grid grid-cols-3 gap-2">
         <Button
           class="justify-center gap-2"
@@ -86,7 +89,7 @@ const colorMode = useColorMode()
           @click="colorMode.preference = 'light'"
         >
           <Icon name="i-ph-sun-dim-duotone" size="16" />
-          <span class="text-xs capitalize">Light</span>
+          <span class="text-xs capitalize">{{ t('layout.theme.light') }}</span>
         </Button>
         <Button
           class="justify-center gap-2"
@@ -95,7 +98,7 @@ const colorMode = useColorMode()
           @click="colorMode.preference = 'dark'"
         >
           <Icon name="i-ph-moon-stars-duotone" size="16" />
-          <span class="text-xs capitalize">Dark</span>
+          <span class="text-xs capitalize">{{ t('layout.theme.dark') }}</span>
         </Button>
         <Button
           class="justify-center gap-2"
@@ -104,7 +107,7 @@ const colorMode = useColorMode()
           @click="colorMode.preference = 'system'"
         >
           <Icon name="i-lucide-monitor" size="16" />
-          <span class="text-xs capitalize">System</span>
+          <span class="text-xs capitalize">{{ t('layout.theme.system') }}</span>
         </Button>
       </div>
     </div>

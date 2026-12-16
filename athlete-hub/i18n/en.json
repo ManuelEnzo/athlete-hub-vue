@@ -263,7 +263,13 @@
       "fromLastWeek": "from last week",
       "byPeakAthlete": "by {name}",
       "spikeIncrease": "{name}: {value}% increase",
-      "acwrValue": "ACWR: {value}"
+      "acwrValue": "ACWR: {value}",
+      "totalWeekly": "weekly total",
+      "avgLabel": "avg/day",
+      "legendNormal": "Normal",
+      "legendMedium": "Medium",
+      "legendHigh": "High",
+      "peak": "Peak"
     },
     "athletes": "Athletes",
     "autoRefresh": {
@@ -289,12 +295,16 @@
       "topImprovers": "Top Improvers",
       "needAttention": "Need Attention",
       "distributionTitle": "Performance Distribution",
-      "athletesCount": "{count} athletes"
+      "athletesCount": "{count} athletes",
+      "soreness": "Soreness"
     },
     "status": {
       "error": "error",
       "healthy": "healthy",
       "warning": "warning"
+    },
+    "notificationCenter": {
+      "close": "Close notification: {title}"
     }
   },
   "metrics": {
@@ -475,7 +485,8 @@
     "message": {
       "resend": "Error sending email. Please try again.",
       "resendSuccess": "Token email sent successfully"
-    }
+    },
+    "tokenSleepId": "Sleep ID token"
   },
   "risk": {
     "optimal": "✅ Optimal",
@@ -577,7 +588,9 @@
       "Worse": "Worsened",
       "Equal": "No change",
       "Unknown": "Unknown"
-    }
+    },
+    "positive": "Positive",
+    "negative": "Negative"
   },
   "calendar": {
     "grid": {
@@ -748,41 +761,47 @@
     "export": "Export",
     "message": "Message",
     "other": "Other",
-    "update": "update"
+    "update": "update",
+    "refresh": "Refresh",
+    "back": "Back"
   },
   "kanban": {
     "title": "Kanban Board",
     "description": "Here's a list of your tasks for this month!",
     "addColumn": "Add Column",
     "newColumnPlaceholder": "Column title",
-    "addTask": "add Task",
+    "addTask": "Add task",
     "labels": {
-      "dueDate": "due Date",
-      "pickDate": "pick Date",
-      "selectPriority": "select Priority",
-      "description": "description",
-      "priority": "priority",
+      "dueDate": "Due date",
+      "pickDate": "Pick a date",
+      "selectPriority": "Select priority",
+      "description": "Description",
+      "priority": "Priority",
       "priorityOptions": {
-        "high": "high",
-        "low": "low",
-        "medium": "medium"
+        "high": "High",
+        "low": "Low",
+        "medium": "Medium"
       },
-      "title": "title"
+      "title": "Title"
     },
     "actions": {
-      "create": "create",
-      "update": "update"
+      "create": "Create",
+      "update": "Update"
     },
     "dialog": {
       "description": {
-        "create": "create",
-        "edit": "edit"
+        "create": "Add a new task to the column.",
+        "edit": "Edit the task details."
       },
       "title": {
-        "create": "create",
-        "edit": "edit"
+        "create": "New task",
+        "edit": "Edit task"
       }
-    }
+    },
+    "rename": "Rename",
+    "copyCard": "Copy card",
+    "copyLink": "Copy link",
+    "moreActions": "More actions"
   },
   "auth": {
     "signup": {
@@ -855,7 +874,36 @@
   },
   "tasks": {
     "title": "Tasks",
-    "description": "Here's a list of your tasks for this month!"
+    "description": "Here's a list of your tasks for this month!",
+    "table": {
+      "noResults": "No results.",
+      "noResultsFound": "No results found.",
+      "asc": "Asc",
+      "desc": "Desc",
+      "hide": "Hide",
+      "clearFilters": "Clear filters",
+      "rowsSelected": "{selected} of {total} row(s) selected.",
+      "rowsPerPage": "Rows per page",
+      "pageOf": "Page {current} of {total}",
+      "firstPage": "Go to first page",
+      "previousPage": "Go to previous page",
+      "nextPage": "Go to next page",
+      "lastPage": "Go to last page",
+      "openMenu": "Open menu",
+      "makeCopy": "Make a copy",
+      "favorite": "Favorite",
+      "labels": "Labels",
+      "filterPlaceholder": "Filter tasks...",
+      "status": "Status",
+      "priority": "Priority",
+      "reset": "Reset",
+      "view": "View",
+      "toggleColumns": "Toggle columns",
+      "selectAll": "Select all",
+      "selectRow": "Select row",
+      "colTask": "Task",
+      "colTitle": "Title"
+    }
   },
   "eventTypes": {
     "Forza": "Strength",
@@ -1013,9 +1061,39 @@
       "cancel": "Cancel",
       "invalid": "Enter a number of minutes between 0 and {max}",
       "saved": "Duration updated",
-      "error": "Error updating duration"
+      "error": "Error updating duration",
+      "unitMin": "min"
     },
-    "noEmailsForFilters": "No emails match the selected filters"
+    "noEmailsForFilters": "No emails match the selected filters",
+    "kpi": {
+      "totalAthletes": "Total athletes",
+      "avgRpe": "Average RPE",
+      "atRisk": "At risk (≥7)",
+      "greenZone": "Green zone (≤4)"
+    },
+    "zonesTitle": "RPE zones",
+    "zones": {
+      "rest": "Rest (0)",
+      "light": "Light (1–2)",
+      "moderate": "Moderate (3–4)",
+      "challenging": "Challenging (5–6)",
+      "hard": "Hard (7–8)",
+      "maximal": "Maximal (9–10)"
+    },
+    "athletes": "Athletes",
+    "athletesCount": "{count} athletes",
+    "riskThreshold": "Risk threshold",
+    "trendTitle": "RPE trend",
+    "trendSubtitle": "Sessions in chronological order · risk threshold at 7",
+    "sessionType": "Type",
+    "targetLabel": "Target",
+    "stats": {
+      "total": "Total",
+      "completed": "Completed",
+      "pending": "Pending",
+      "failed": "Failed"
+    },
+    "date": "Date"
   },
   "analytics": {
     "readiness_title": "Readiness State",
@@ -1111,7 +1189,10 @@
   },
   "testManagement": {
     "pageTitle": "Test Management",
-    "pageDescription": "Configure athletic test protocols and templates"
+    "pageDescription": "Configure athletic test protocols and templates",
+    "noMetrics": "No metrics defined.",
+    "metricTypeNumber": "Number",
+    "metricTypeText": "Text"
   },
   "injuries": {
     "title": "Medical Center",
@@ -1769,6 +1850,13 @@
     },
     "s12": {
       "summary": "In short: dates are always normalised to UTC. ACWR divides chronic load by 4 to get a weekly average. Readiness combines sleep, fatigue, and fitness. Missing data is handled with safe fallbacks rather than errors."
+    },
+    "tocTitle": "Contents",
+    "weights": {
+      "sleepHours": "Sleep hours",
+      "quality": "Quality",
+      "efficiency": "Efficiency",
+      "wearable": "Wearable score"
     }
   },
   "s2": {
@@ -1990,6 +2078,272 @@
       "INJURY_ACTIVE": "Active injury",
       "INJURY_REHAB": "Injury in rehabilitation",
       "INJURY_RETURN_TO_PLAY": "Recent return from injury ({value} days, window of {threshold})"
+    }
+  },
+  "nav": {
+    "new": "New",
+    "notEnabled": "Not enabled",
+    "disabledTooltip": "{title} (not enabled)",
+    "groups": {
+      "ai": "AI",
+      "general": "General",
+      "rpe": "RPE",
+      "monitoring": "Monitoring"
+    },
+    "items": {
+      "aiAssistant": "AI Assistant",
+      "home": "Home",
+      "agenda": "Agenda",
+      "athletes": "Athletes",
+      "management": "Management",
+      "measurements": "Measurements",
+      "details": "Details",
+      "rpeMonitoring": "RPE Monitoring",
+      "rpeSubmissions": "RPE Submissions",
+      "injuriesLog": "Injuries Log",
+      "sleepHistory": "Sleep History",
+      "tests": "Tests",
+      "testSettings": "Test Settings",
+      "testComparison": "Test Comparison",
+      "formulas": "Formulas",
+      "feedback": "Feedback"
+    },
+    "segments": {
+      "aiChat": "AI Assistant",
+      "agenda": "Agenda",
+      "athleteManagement": "Athlete Management",
+      "athleteMeasurements": "Athlete Measurements",
+      "athleteDetails": "Athlete Details",
+      "email": "Email",
+      "rpeDetails": "RPE Submissions",
+      "injuriesManager": "Injuries Log",
+      "sleepHistory": "Sleep History",
+      "testManagement": "Test Settings",
+      "testComparison": "Test Comparison",
+      "formulas": "Formulas",
+      "settings": "Settings",
+      "profile": "Profile",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "display": "Display",
+      "account": "Account",
+      "tasks": "Tasks"
+    }
+  },
+  "layout": {
+    "footer": {
+      "sendFeedback": "Send feedback",
+      "settings": "Settings",
+      "customizeTheme": "Customize theme",
+      "logout": "Log out"
+    },
+    "settings": {
+      "customize": "Customize",
+      "customizeDescription": "Customize and preview in real time",
+      "title": "Template Customizer",
+      "layout": "Layout",
+      "navbarType": "Navbar type",
+      "sidebar": "Sidebar",
+      "floating": "Floating",
+      "inset": "Inset",
+      "direction": "Direction",
+      "theming": "Theming"
+    },
+    "theme": {
+      "color": "Color",
+      "type": "Type",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "search": {
+      "tooltip": "Search",
+      "label": "Search documentation",
+      "placeholder": "Type a command or search...",
+      "noResults": "No results found.",
+      "suggestions": "Suggestions",
+      "components": "Components",
+      "email": "Email"
+    },
+    "auth": {
+      "quote": "Athlete Hub helps coaches unlock the full potential of their players — simplifying data, enhancing performance, and empowering smarter decisions every day"
+    }
+  },
+  "errorPages": {
+    "backHome": "Back to Home",
+    "notFound": {
+      "title": "Oops! Page Not Found!",
+      "descriptionLine1": "It seems like the page you're looking for",
+      "descriptionLine2": "does not exist or might have been removed."
+    },
+    "unauthorized": {
+      "title": "Unauthorized Access",
+      "descriptionLine1": "Please log in with the appropriate credentials",
+      "descriptionLine2": "to access this resource."
+    },
+    "forbidden": {
+      "title": "Access Forbidden",
+      "descriptionLine1": "You don't have necessary permission",
+      "descriptionLine2": "to view this resource."
+    },
+    "serverError": {
+      "title": "Oops! Something went wrong :')",
+      "descriptionLine1": "We apologize for the inconvenience.",
+      "descriptionLine2": "Please try again later."
+    },
+    "maintenance": {
+      "title": "Website is under maintenance!",
+      "descriptionLine1": "The site is not available at the moment.",
+      "descriptionLine2": "We'll be back online shortly."
+    }
+  },
+  "authPages": {
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Enter your email below to create your account",
+      "login": "Login",
+      "agreePrefix": "By clicking continue, you agree to our",
+      "termsOfService": "Terms of Service",
+      "and": "and",
+      "privacyPolicy": "Privacy Policy"
+    },
+    "otp": {
+      "title": "Enter verification code",
+      "subtitle": "We sent a 6-digit code to your email.",
+      "codeLabel": "Verification code",
+      "hint": "Enter the 6-digit code sent to your email.",
+      "verify": "Verify",
+      "noCode": "Didn't receive the code?",
+      "resend": "Resend"
+    },
+    "signIn": {
+      "soon": "Soon"
+    }
+  },
+  "rpeForm": {
+    "title": "Submit your RPE"
+  },
+  "settings": {
+    "nav": {
+      "profile": "Profile",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "display": "Dashboard"
+    },
+    "appearance": {
+      "subtitle": "Customize the look and feel of the app",
+      "modeTitle": "Theme",
+      "modeDesc": "Choose between light, dark or your system theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "colorTitle": "Accent color",
+      "colorDesc": "Pick the accent color for the interface",
+      "languageTitle": "Language",
+      "languageDesc": "Select the interface language"
+    },
+    "display": {
+      "title": "Dashboard",
+      "subtitle": "Configure your dashboard layout and auto-refresh",
+      "widgetsTitle": "Visible widgets",
+      "widgetsDesc": "Toggle which widgets appear on the dashboard",
+      "refreshTitle": "Auto-refresh",
+      "refreshDesc": "How often the dashboard refreshes automatically",
+      "widgets": {
+        "kpi": "KPI Metrics",
+        "kpiDesc": "Monitored athletes, avg readiness, critical ACWR",
+        "workload": "Workload trend",
+        "workloadDesc": "Weekly workload chart",
+        "risk": "Risk Assessment",
+        "riskDesc": "At-risk athletes and ACWR alerting",
+        "athleteTable": "Athlete Status",
+        "athleteTableDesc": "Per-athlete readiness and status table",
+        "health": "Team Health",
+        "healthDesc": "Team health distribution overview",
+        "agenda": "Agenda",
+        "agendaDesc": "Upcoming events and deadlines"
+      },
+      "interval": {
+        "1m": "1 min",
+        "5m": "5 min",
+        "15m": "15 min",
+        "30m": "30 min"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Choose which alerts to receive and how",
+      "alertsTitle": "Alert types",
+      "alertsDesc": "Enable or disable notifications for each event type",
+      "acwr": "ACWR alerts",
+      "acwrDesc": "Notify when an athlete exceeds the ACWR risk threshold",
+      "rpe": "Missing RPE reminders",
+      "rpeDesc": "Alert when an athlete has not submitted their effort log",
+      "injury": "Injury alerts",
+      "injuryDesc": "Notify on new injuries or injury log updates",
+      "sleep": "Sleep quality alerts",
+      "sleepDesc": "Alert when sleep quality drops below optimal threshold",
+      "thresholdTitle": "ACWR alert sensitivity",
+      "thresholdDesc": "Set how critical an ACWR value must be to trigger a notification",
+      "thresholdLow": "High (critical cases only)",
+      "thresholdMedium": "Medium (recommended)",
+      "thresholdHigh": "Low (all alerts)",
+      "channelTitle": "Notification channel",
+      "channelDesc": "Choose how you receive alerts",
+      "sound": "Sound",
+      "soundDesc": "Play a sound when a notification arrives",
+      "browser": "Browser notifications",
+      "browserDesc": "Send push notifications to the browser even in background tabs",
+      "form": {
+        "title": "Notifications",
+        "subtitle": "Configure how you receive notifications.",
+        "notifyAbout": "Notify me about...",
+        "all": "All new messages",
+        "mentions": "Direct messages and mentions",
+        "none": "Nothing",
+        "emailTitle": "Email Notifications",
+        "communication": "Communication emails",
+        "communicationDesc": "Receive emails about your account activity.",
+        "marketing": "Marketing emails",
+        "marketingDesc": "Receive emails about new products, features, and more.",
+        "social": "Social emails",
+        "socialDesc": "Receive emails for friend requests, follows, and more.",
+        "security": "Security emails",
+        "securityDesc": "Receive emails about your account activity and security.",
+        "mobile": "Use different settings for my mobile devices",
+        "mobileDescPre": "You can manage your mobile notifications in the ",
+        "mobileLink": "mobile settings",
+        "mobileDescPost": " page.",
+        "submit": "Update notifications"
+      }
+    },
+    "submittedValues": "You submitted the following values:",
+    "account": {
+      "title": "Account",
+      "subtitle": "Update your account settings. Set your preferred language and timezone.",
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "nameDesc": "This is the name that will be displayed on your profile and in emails.",
+      "dob": "Date of birth",
+      "dobPick": "Pick a date",
+      "dobDesc": "Your date of birth is used to calculate your age.",
+      "language": "Language",
+      "languageSelect": "Select language...",
+      "languageSearch": "Search language...",
+      "languageEmpty": "No language found.",
+      "languageDesc": "This is the language that will be used in the dashboard.",
+      "submit": "Update account",
+      "errors": {
+        "nameMin": "Name must be at least 2 characters.",
+        "nameMax": "Name must not be longer than 30 characters.",
+        "dob": "Please select a valid date.",
+        "language": "Please select a language."
+      }
+    },
+    "profile": {
+      "currentPassword": "Current Password",
+      "save": "Save"
     }
   }
 }

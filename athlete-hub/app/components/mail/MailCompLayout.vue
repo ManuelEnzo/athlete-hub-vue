@@ -197,19 +197,19 @@ const stats = computed(() => {
       <!-- Stats Row -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-xl border border-border/60 bg-card p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Totale</span>
+          <span class="text-xs font-medium text-muted-foreground uppercase tracking-wider">{{ t('rpe.stats.total') }}</span>
           <span class="text-2xl font-bold text-foreground tabular-nums">{{ stats.total }}</span>
         </div>
         <div class="rounded-xl border border-success/20 bg-success/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-success-ink uppercase tracking-wider">Completati</span>
+          <span class="text-xs font-medium text-success-ink uppercase tracking-wider">{{ t('rpe.stats.completed') }}</span>
           <span class="text-2xl font-bold text-success-ink tabular-nums">{{ stats.completed }}</span>
         </div>
         <div class="rounded-xl border border-warning/20 bg-warning/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-warning-ink uppercase tracking-wider">In attesa</span>
+          <span class="text-xs font-medium text-warning-ink uppercase tracking-wider">{{ t('rpe.stats.pending') }}</span>
           <span class="text-2xl font-bold text-warning-ink tabular-nums">{{ stats.pending }}</span>
         </div>
         <div class="rounded-xl border border-danger/20 bg-danger/5 p-4 flex flex-col gap-1">
-          <span class="text-xs font-medium text-danger-ink uppercase tracking-wider">Falliti</span>
+          <span class="text-xs font-medium text-danger-ink uppercase tracking-wider">{{ t('rpe.stats.failed') }}</span>
           <span class="text-2xl font-bold text-danger-ink tabular-nums">{{ stats.failed }}</span>
         </div>
       </div>

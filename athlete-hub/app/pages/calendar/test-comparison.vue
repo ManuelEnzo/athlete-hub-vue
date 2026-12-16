@@ -309,12 +309,12 @@ const tableRows = computed(() => {
           </div>
 
           <div class="p-4 bg-background/60 rounded border">
-            <div class="text-sm text-muted-foreground">Positive</div>
+            <div class="text-sm text-muted-foreground">{{ t('testComparison.positive') }}</div>
             <div class="text-2xl font-bold text-success-ink">{{ positiveCount }}</div>
           </div>
 
           <div class="p-4 bg-background/60 rounded border">
-            <div class="text-sm text-muted-foreground">Negative</div>
+            <div class="text-sm text-muted-foreground">{{ t('testComparison.negative') }}</div>
             <div class="text-2xl font-bold text-danger-ink">{{ negativeCount }}</div>
           </div>
         </div>

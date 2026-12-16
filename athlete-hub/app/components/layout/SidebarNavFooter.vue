@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useSidebar } from '~/components/ui/sidebar'
 import { useAuthStore } from '~/stores/auth'
 
@@ -10,6 +11,7 @@ const props = defineProps<{
   }
 }>()
 
+const { t } = useI18n()
 const { isMobile, setOpenMobile } = useSidebar()
 const showModalTheme = ref(false)
 /**
@@ -95,7 +97,7 @@ function getInitials(name: string) {
           <DropdownMenuGroup>
             <DropdownMenuItem @click="openFeedback">
               <Icon name="i-lucide-message-square" />
-              Invia Feedback
+              {{ t('layout.footer.sendFeedback') }}
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
@@ -105,7 +107,7 @@ function getInitials(name: string) {
             <DropdownMenuItem as-child>
               <NuxtLink to="/settings" @click="setOpenMobile(false)">
                 <Icon name="i-lucide-settings" />
-                Impostazioni
+                {{ t('layout.footer.settings') }}
               </NuxtLink>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -114,14 +116,14 @@ function getInitials(name: string) {
 
           <DropdownMenuItem @click="showModalTheme = true">
             <Icon name="i-lucide-paintbrush" />
-            Personalizza Tema
+            {{ t('layout.footer.customizeTheme') }}
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
 
           <DropdownMenuItem class="text-danger-ink focus:text-danger-ink" @click="handleLogout">
             <Icon name="i-lucide-log-out" />
-            Log out
+            {{ t('layout.footer.logout') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -131,9 +133,9 @@ function getInitials(name: string) {
   <Dialog v-model:open="showModalTheme">
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Customize</DialogTitle>
+        <DialogTitle>{{ t('layout.settings.customize') }}</DialogTitle>
         <DialogDescription class="text-xs text-muted-foreground">
-          Customize & Preview in Real Time
+          {{ t('layout.settings.customizeDescription') }}
         </DialogDescription>
       </DialogHeader>
       <ThemeCustomize />

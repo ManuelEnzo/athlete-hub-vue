@@ -1,5 +1,7 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 </script>
 
 <template>
@@ -8,15 +10,15 @@
       <FieldGroup>
         <div class="flex flex-col items-center gap-1 text-center">
           <h1 class="text-2xl font-bold">
-            Enter verification code
+            {{ t('authPages.otp.title') }}
           </h1>
           <p class="text-muted-foreground text-sm text-balance">
-            We sent a 6-digit code to your email.
+            {{ t('authPages.otp.subtitle') }}
           </p>
         </div>
         <Field>
           <FieldLabel html-for="otp" class="sr-only">
-            Verification code
+            {{ t('authPages.otp.codeLabel') }}
           </FieldLabel>
           <PinInput id="otp" class="justify-center">
             <PinInputGroup class="gap-1 *:data-[slot=pin-input-slot]:rounded-md *:data-[slot=pin-input-slot]:border">
@@ -29,14 +31,14 @@
             </PinInputGroup>
           </PinInput>
           <FieldDescription class="text-center">
-            Enter the 6-digit code sent to your email.
+            {{ t('authPages.otp.hint') }}
           </FieldDescription>
         </Field>
         <Button type="submit">
-          Verify
+          {{ t('authPages.otp.verify') }}
         </Button>
         <FieldDescription class="text-center">
-          Didn&apos;t receive the code? <a href="#">Resend</a>
+          {{ t('authPages.otp.noCode') }} <a href="#">{{ t('authPages.otp.resend') }}</a>
         </FieldDescription>
       </FieldGroup>
     </form>

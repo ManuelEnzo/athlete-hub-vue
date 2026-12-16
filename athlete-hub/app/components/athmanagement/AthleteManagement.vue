@@ -338,7 +338,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
             :placeholder="t('athlete.search')"
             class="pl-9 h-10 w-full"
             :class="searchQuery ? 'pr-8' : ''"
-            aria-label="Search athletes"
+            :aria-label="t('athlete.search')"
           />
           <button
             v-if="searchQuery"
@@ -411,7 +411,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
 
           <div v-if="editingId" class="space-y-1.5 md:col-span-2 lg:col-span-2">
             <label class="text-[11px] font-bold uppercase ml-1 text-muted-foreground block h-4">
-              Token Sleep ID
+              {{ t('athlete.tokenSleepId') }}
             </label>
 
             <TooltipProvider :delay-duration="300">

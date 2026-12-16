@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { NavGroup, NavLink, NavSectionTitle } from '~/types/nav'
+import { useI18n } from 'vue-i18n'
 import { navMenu, navMenuBottom } from '~/constants/menus'
 import { useAuthStore } from '~/stores/auth'
 
+const { t } = useI18n()
 const { sidebar } = useAppSettings()
 
 onMounted(async () => {
@@ -57,7 +59,7 @@ function resolveNavItemComponent(item: NavLink | NavGroup | NavSectionTitle): an
     <SidebarContent>
       <SidebarGroup v-for="(nav, indexGroup) in navMenu" :key="indexGroup">
         <SidebarGroupLabel v-if="nav.heading">
-          {{ nav.heading }}
+          {{ t(nav.heading) }}
         </SidebarGroupLabel>
         <component
           :is="resolveNavItemComponent(item)"

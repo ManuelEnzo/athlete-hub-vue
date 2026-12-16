@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SidebarMenuButtonVariants } from '~/components/ui/sidebar'
 import type { NavGroup } from '~/types/nav'
+import { useI18n } from 'vue-i18n'
 import { useSidebar } from '~/components/ui/sidebar'
 
 withDefaults(defineProps<{
@@ -10,6 +11,7 @@ withDefaults(defineProps<{
   size: 'default',
 })
 
+const { t } = useI18n()
 const { setOpenMobile } = useSidebar()
 
 const openCollapsible = ref(false)
@@ -25,11 +27,11 @@ const openCollapsible = ref(false)
     >
       <SidebarMenuItem>
         <CollapsibleTrigger as-child>
-          <SidebarMenuButton :tooltip="item.title" :size="size">
+          <SidebarMenuButton :tooltip="t(item.title)" :size="size">
             <Icon :name="item.icon || ''" mode="svg" />
-            <span>{{ item.title }}</span>
+            <span>{{ t(item.title) }}</span>
             <span v-if="item.new" class="rounded-md bg-[#adfa1d] px-1.5 py-0.5 text-xs text-black leading-none no-underline group-hover:no-underline">
-              New
+              {{ t('nav.new') }}
             </span>
             <Icon name="i-lucide-chevron-right" class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
           </SidebarMenuButton>
@@ -42,9 +44,9 @@ const openCollapsible = ref(false)
             >
               <SidebarMenuSubButton as-child :data-active="subItem.link === $route.path">
                 <NuxtLink :to="subItem.link" @click="setOpenMobile(false)">
-                  <span>{{ subItem.title }}</span>
+                  <span>{{ t(subItem.title) }}</span>
                   <span v-if="subItem.new" class="rounded-md bg-[#adfa1d] px-1.5 py-0.5 text-xs text-black leading-none no-underline group-hover:no-underline">
-                    New
+                    {{ t('nav.new') }}
                   </span>
                 </NuxtLink>
               </SidebarMenuSubButton>

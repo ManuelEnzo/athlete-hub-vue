@@ -1,38 +1,60 @@
 <script setup lang="ts">
-const route = useRoute()
+import { useI18n } from 'vue-i18n'
 
-function setLinks() {
+const route = useRoute()
+const { t, te } = useI18n()
+
+// Segmenti URL noti -> chiave i18n (nav.segments.*)
+const SEGMENT_KEYS: Record<string, string> = {
+  'ai-chat': 'aiChat',
+  'agenda': 'agenda',
+  'athletemanagement': 'athleteManagement',
+  'athletemeasurements': 'athleteMeasurements',
+  'athletedetails': 'athleteDetails',
+  'email': 'email',
+  'rpedetails': 'rpeDetails',
+  'injuriesmanager': 'injuriesManager',
+  'sleephistory': 'sleepHistory',
+  'testmanagement': 'testManagement',
+  'test-comparison': 'testComparison',
+  'monitoraggio-calcoli': 'formulas',
+  'settings': 'settings',
+  'profile': 'profile',
+  'appearance': 'appearance',
+  'notifications': 'notifications',
+  'display': 'display',
+  'account': 'account',
+  'tasks': 'tasks',
+}
+
+function segmentTitle(item: string) {
+  const key = SEGMENT_KEYS[item] ? `nav.segments.${SEGMENT_KEYS[item]}` : ''
+  if (key && te(key))
+    return t(key)
+
+  const str = item.replace(/-/g, ' ')
+  return str
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ')
+}
+
+const links = computed<{
+  title: string
+  href: string
+}[]>(() => {
   if (route.fullPath === '/') {
-    return [{ title: 'Home', href: '/' }]
+    return [{ title: t('nav.items.home'), href: '/' }]
   }
 
   const segments = route.fullPath.split('/').filter(item => item !== '')
 
-  const breadcrumbs = segments.map((item, index) => {
-    const str = item.replace(/-/g, ' ')
-    const title = str
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ')
+  const breadcrumbs = segments.map((item, index) => ({
+    title: segmentTitle(item),
+    href: `/${segments.slice(0, index + 1).join('/')}`,
+  }))
 
-    return {
-      title,
-      href: `/${segments.slice(0, index + 1).join('/')}`,
-    }
-  })
-
-  return [{ title: 'Home', href: '/' }, ...breadcrumbs]
-}
-
-const links = ref<{
-  title: string
-  href: string
-}[]>(setLinks())
-
-watch(() => route.fullPath, (val) => {
-  if (val) {
-    links.value = setLinks()
-  }
+  return [{ title: t('nav.items.home'), href: '/' }, ...breadcrumbs]
 })
 </script>
 

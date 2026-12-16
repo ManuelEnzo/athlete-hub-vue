@@ -222,7 +222,7 @@ async function confirmDelete() {
   <div class="w-full flex flex-col gap-8">
     <!-- Mobile floating 'New' button -->
     <div class="md:hidden fixed right-4 bottom-4 z-50">
-      <Button class="h-12 w-12 rounded-full p-0 flex items-center justify-center shadow-lg" @click="openNewMeasurement" aria-label="{{ t('measurements.newMeasurement') }}" title="{{ t('measurements.newMeasurement') }}">
+      <Button class="h-12 w-12 rounded-full p-0 flex items-center justify-center shadow-lg" @click="openNewMeasurement" :aria-label="t('measurements.newMeasurement')" title="{{ t('measurements.newMeasurement') }}">
         <Plus class="h-6 w-6 text-white" />
       </Button>
     </div>
@@ -248,11 +248,11 @@ async function confirmDelete() {
           </div>
           <div>
             <label :for="'input-weight'" class="text-[11px] font-bold uppercase mb-1 block">{{ t('measurements.form.weight') }}</label>
-            <Input id="input-weight" aria-label="{{ t('measurements.form.weight') }}" v-model.number="form.weight" type="number" step="0.1" placeholder="kg" />
+            <Input id="input-weight" :aria-label="t('measurements.form.weight')" v-model.number="form.weight" type="number" step="0.1" placeholder="kg" />
           </div>
           <div>
             <label :for="'input-height'" class="text-[11px] font-bold uppercase mb-1 block">{{ t('measurements.form.height') }}</label>
-            <Input id="input-height" aria-label="{{ t('measurements.form.height') }}" v-model.number="form.height" type="number" placeholder="cm" />
+            <Input id="input-height" :aria-label="t('measurements.form.height')" v-model.number="form.height" type="number" placeholder="cm" />
           </div>
           <div class="md:col-span-4 grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t mt-2">
             <div v-for="field in ['chest', 'waist', 'hip', 'thigh', 'arm', 'neck', 'calf', 'forearm']" :key="field">

@@ -1,8 +1,11 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
+
 definePageMeta({
   layout: 'blank',
 })
 
+const { t } = useI18n()
 const router = useRouter()
 </script>
 
@@ -12,17 +15,17 @@ const router = useRouter()
       <h1 class="text-[7rem] font-bold leading-tight">
         403
       </h1>
-      <span class="font-medium">Access Forbidden</span>
+      <span class="font-medium">{{ t('errorPages.forbidden.title') }}</span>
       <p class="text-center text-muted-foreground">
-        You don't have necessary permission <br>
-        to view this resource.
+        {{ t('errorPages.forbidden.descriptionLine1') }} <br>
+        {{ t('errorPages.forbidden.descriptionLine2') }}
       </p>
       <div class="mt-6 flex gap-4">
         <Button variant="outline" @click="router.back()">
-          Go Back
+          {{ t('common.back') }}
         </Button>
         <Button @click="router.push('/')">
-          Back to Home
+          {{ t('errorPages.backHome') }}
         </Button>
       </div>
     </div>

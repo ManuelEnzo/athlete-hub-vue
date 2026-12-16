@@ -14,8 +14,10 @@
 <script setup lang="ts">
 import { AlertCircle, AlertTriangle, CheckCircle, Info, X } from 'lucide-vue-next'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useNotificationStore } from '~/stores/notificationStore'
 
+const { t } = useI18n()
 const store = useNotificationStore()
 
 // Drag state for mobile
@@ -102,7 +104,7 @@ const colorMap = {
           <!-- Close button -->
           <button
             class="flex-shrink-0 p-1 hover:bg-white/20 rounded transition-colors"
-            :aria-label="`Chiudi notifica: ${notification.title}`"
+            :aria-label="t('dashboard.notificationCenter.close', { title: notification.title })"
             @click.stop="store.removeNotification(notification.id)"
           >
             <X class="h-4 w-4" />
