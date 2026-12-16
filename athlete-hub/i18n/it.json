@@ -2376,5 +2376,30 @@
       "currentPassword": "Password attuale",
       "save": "Salva"
     }
+  },
+  "loadBaseline": {
+    "title": "Storico di carico",
+    "description": "Come si è allenato l'atleta nelle settimane prima di AthleteHub? Con almeno 3 settimane l'ACWR è disponibile subito, come stima, e si aggiorna da solo man mano che arrivano gli RPE reali.",
+    "sessionsPerWeek": "Sessioni a settimana",
+    "sessionMinutes": "Durata media (minuti)",
+    "rpe": "RPE medio (1-10)",
+    "weeks": "Settimane di storico",
+    "endDate": "Fino al giorno",
+    "endDateHint": "Ultimo giorno descritto da questi valori. Fino al primo RPE registrato (al massimo 14 giorni dopo) si assume che l'atleta continui ad allenarsi così.",
+    "weeklyLoad": "Carico settimanale stimato: {load} UA",
+    "shortHint": "Con meno di 3 settimane l'ACWR non è ancora calcolabile, ma l'attesa si accorcia.",
+    "invalid": "Controlla i valori inseriti",
+    "saved": "Storico di carico salvato",
+    "removed": "Storico di carico rimosso",
+    "saveError": "Impossibile salvare lo storico di carico",
+    "remove": "Rimuovi storico",
+    "add": "Inserisci lo storico per vederlo subito",
+    "edit": "Modifica storico",
+    "estimatedBadge": "stima",
+    "estimatedHint": "Basato in parte sullo storico dichiarato",
+    "availableIn": "Disponibile domani | Disponibile tra {days} giorni",
+    "historyProgress": "Storico di carico: {current}/{required} giorni",
+    "sleepBaseline": "Baseline personale del sonno",
+    "sleepBaselineHint": "Manca {nights} notte: fino ad allora si usano soglie standard | Mancano {nights} notti: fino ad allora si usano soglie standard"
   }
 }

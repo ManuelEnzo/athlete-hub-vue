@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import AppChart from '@/components/charts/AppChart.vue'
 import SparklineChart from '@/components/charts/SparklineChart.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import LoadBaselineDialog from '@/components/athelete/LoadBaselineDialog.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -99,6 +100,21 @@ const acwrBorderClass = computed(() => {
 
 // ─── CURRENT STATE ────────────────────────────────────────────────────────────
 const currentState = computed(() => data.value?.currentState ?? null)
+
+// ─── AVANZAMENTO DATI ─────────────────────────────────────────────────────────
+// Quanto manca perché ACWR e baseline del sonno siano calcolati: l'attesa diventa un avanzamento.
+const showBaselineDialog = ref(false)
+
+function progressOf(have?: number, need?: number) {
+  const required = Math.max(need ?? 0, 0)
+  if (!required) return null
+  const current = Math.min(Math.max(have ?? 0, 0), required)
+  return { current, required, remaining: required - current, pct: Math.round(current / required * 100) }
+}
+
+const loadProgress = computed(() => progressOf(currentState.value?.loadHistoryDays, currentState.value?.loadHistoryRequired ?? config.value?.minHistoryDays))
+const sleepProgress = computed(() => progressOf(currentState.value?.sleepBaselineNights, currentState.value?.sleepBaselineRequired ?? config.value?.sleepBaselineMinLogs))
+const loadEstimated = computed(() => !!currentState.value?.loadEstimated)
 
 // ─── PREDICTIONS ─────────────────────────────────────────────────────────────
 const predicted = computed(() => data.value?.predicted ?? [])
@@ -364,16 +380,35 @@ const rpeLoadSessions = computed(() =>
                       {{ t('analytics.current_acwr_tooltip') }}
                     </TooltipContent>
                   </Tooltip>
-                  <span v-if="latestAcwr" class="kpi-value" :class="getRiskColor(acwrLoadStatus)">{{ latestAcwr.acwr.toFixed(2) }}</span>
+                  <span v-if="latestAcwr" class="kpi-value flex items-baseline gap-2" :class="getRiskColor(acwrLoadStatus)">
+                    {{ latestAcwr.acwr.toFixed(2) }}
+                    <span v-if="loadEstimated" class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{{ t('loadBaseline.estimatedBadge') }}</span>
+                  </span>
+                  <span v-else-if="loadProgress && loadProgress.remaining > 0" class="text-sm font-semibold text-foreground">
+                    {{ t('loadBaseline.availableIn', { days: loadProgress.remaining }, loadProgress.remaining) }}
+                  </span>
                   <span v-else class="text-sm text-muted-foreground">{{ t('analytics.acwr_insufficient_data') }}</span>
-                  <span class="text-[11px] text-muted-foreground">{{ getRiskLabel(acwrLoadStatus) }}</span>
+                  <span class="text-[11px] text-muted-foreground">
+                    <template v-if="!latestAcwr && loadProgress">{{ t('loadBaseline.historyProgress', { current: loadProgress.current, required: loadProgress.required }) }}</template>
+                    <template v-else-if="loadEstimated">{{ t('loadBaseline.estimatedHint') }}</template>
+                    <template v-else>{{ getRiskLabel(acwrLoadStatus) }}</template>
+                  </span>
+                  <button
+                    v-if="!latestAcwr || loadEstimated"
+                    type="button"
+                    class="w-fit text-[11px] font-semibold text-primary hover:underline"
+                    @click="showBaselineDialog = true"
+                  >
+                    {{ loadEstimated ? t('loadBaseline.edit') : t('loadBaseline.add') }}
+                  </button>
                 </div>
                 <div class="kpi-icon" :class="acwrAlertVisible ? 'bg-danger/10 text-danger-ink' : 'bg-primary/10 text-primary'">
                   <Zap class="h-5 w-5" />
                 </div>
               </div>
               <div class="mt-3 h-1.5 bg-muted rounded-full overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-success via-warning to-danger" :style="{ width: latestAcwr ? `${Math.min(100, latestAcwr.acwr / 2 * 100)}%` : '0%' }" />
+                <div v-if="latestAcwr" class="h-full rounded-full bg-gradient-to-r from-success via-warning to-danger" :style="{ width: `${Math.min(100, latestAcwr.acwr / 2 * 100)}%` }" />
+                <div v-else class="h-full rounded-full bg-primary/60 transition-all" :style="{ width: `${loadProgress?.pct ?? 0}%` }" />
               </div>
             </CardContent>
           </Card>
@@ -504,6 +539,16 @@ const rpeLoadSessions = computed(() =>
                 <span class="text-sm font-bold px-3 py-1 rounded-full" :class="statusClass(currentState.sleepStatus)">
                   {{ statusLabel(currentState.sleepStatus) }}
                 </span>
+              </div>
+              <div v-if="sleepProgress && sleepProgress.remaining > 0" class="mt-3 flex flex-col gap-1.5">
+                <div class="flex justify-between text-[11px] text-muted-foreground">
+                  <span>{{ t('loadBaseline.sleepBaseline') }}</span>
+                  <span class="font-mono">{{ sleepProgress.current }}/{{ sleepProgress.required }}</span>
+                </div>
+                <div class="h-1.5 bg-muted rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-primary/60 transition-all" :style="{ width: `${sleepProgress.pct}%` }" />
+                </div>
+                <p class="text-[11px] text-muted-foreground">{{ t('loadBaseline.sleepBaselineHint', { nights: sleepProgress.remaining }, sleepProgress.remaining) }}</p>
               </div>
             </CardContent>
           </Card>
@@ -770,6 +815,8 @@ const rpeLoadSessions = computed(() =>
     <div v-else class="text-center py-16 text-muted-foreground">
       {{ t('analytics.no_data_available') }}
     </div>
+
+    <LoadBaselineDialog v-model:open="showBaselineDialog" :athlete-id="athleteId" @saved="fetchAnalytics" />
   </div>
   </TooltipProvider>
 </template>

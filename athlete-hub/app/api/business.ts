@@ -1,6 +1,7 @@
 import type {
   AthleteAnalyticsDto,
   AthleteCreateRequest,
+  AthleteLoadBaseline,
   AthleteMeasurementsCreateRequest,
   AthleteMeasurementsResponse,
   AthleteMeasurementsUpdateRequest,
@@ -44,6 +45,11 @@ export const athleteApi = {
   create: (data: AthleteCreateRequest) => api.post<Result<AthleteResponse>>('/Athletes', data),
   update: (id: number, data: AthleteUpdateRequest) => api.put<Result<boolean>>(`/Athletes/${id}`, data),
   delete: (id: number) => api.delete<Result<boolean>>(`/Athletes/${id}`),
+
+  // Storico di carico dichiarato (ACWR stimato senza attendere 21 giorni di RPE)
+  getLoadBaseline: (id: number) => api.get<Result<AthleteLoadBaseline | null>>(`/Athletes/${id}/load-baseline`),
+  setLoadBaseline: (id: number, data: AthleteLoadBaseline) => api.put<Result<AthleteLoadBaseline>>(`/Athletes/${id}/load-baseline`, data),
+  clearLoadBaseline: (id: number) => api.delete<Result<boolean>>(`/Athletes/${id}/load-baseline`),
 
   // Misurazioni Atleti
   getAllMeasurements: () => api.get<Result<AthleteMeasurementsResponse[]>>('/AthleteMeasurements'),

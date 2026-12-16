@@ -371,6 +371,7 @@ export interface MonitoringConfig {
   acuteDays: number
   chronicDays: number
   minHistoryDays: number
+  baselineGapFillDays?: number
   acwrLow: number
   acwrHigh: number
   acwrDanger: number
@@ -411,6 +412,21 @@ export interface AthleteCurrentStateDto {
   overallStatus: IndicatorStatus
   reasons: StatusReason[]
   readiness?: ReadinessBreakdown | null
+  // Avanzamento dei dati
+  loadEstimated?: boolean
+  loadHistoryDays?: number
+  loadHistoryRequired?: number
+  sleepBaselineNights?: number
+  sleepBaselineRequired?: number
+}
+
+// Storico di carico dichiarato dal preparatore (media delle settimane fino a endDate)
+export interface AthleteLoadBaseline {
+  sessionsPerWeek: number
+  sessionMinutes: number
+  rpe: number
+  weeks: number
+  endDate: string
 }
 
 export type AthletePredictedDto = AthleteCurrentStateDto

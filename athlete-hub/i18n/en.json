@@ -2345,5 +2345,30 @@
       "currentPassword": "Current Password",
       "save": "Save"
     }
+  },
+  "loadBaseline": {
+    "title": "Load history",
+    "description": "How did the athlete train in the weeks before AthleteHub? With at least 3 weeks the ACWR is available right away as an estimate, and it updates itself as real RPE data arrives.",
+    "sessionsPerWeek": "Sessions per week",
+    "sessionMinutes": "Average duration (minutes)",
+    "rpe": "Average RPE (1-10)",
+    "weeks": "Weeks of history",
+    "endDate": "Up to",
+    "endDateHint": "Last day described by these values. Until the first recorded RPE (at most 14 days later) the athlete is assumed to keep training this way.",
+    "weeklyLoad": "Estimated weekly load: {load} AU",
+    "shortHint": "With fewer than 3 weeks the ACWR can't be computed yet, but the wait gets shorter.",
+    "invalid": "Check the values you entered",
+    "saved": "Load history saved",
+    "removed": "Load history removed",
+    "saveError": "Unable to save the load history",
+    "remove": "Remove history",
+    "add": "Enter past load to see it now",
+    "edit": "Edit history",
+    "estimatedBadge": "estimate",
+    "estimatedHint": "Partly based on the declared history",
+    "availableIn": "Available tomorrow | Available in {days} days",
+    "historyProgress": "Load history: {current}/{required} days",
+    "sleepBaseline": "Personal sleep baseline",
+    "sleepBaselineHint": "{nights} night to go: standard thresholds are used until then | {nights} nights to go: standard thresholds are used until then"
   }
 }
