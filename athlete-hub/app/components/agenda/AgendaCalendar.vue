@@ -578,7 +578,7 @@ onMounted(async () => {
       v-if="isAddDialogOpen"
       class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 md:p-4"
     >
-      <Card class="w-full max-w-sm md:max-w-md shadow-2xl border-none">
+      <Card class="w-full max-w-sm md:max-w-md shadow-2xl border-none max-h-[calc(100dvh-1rem)] overflow-y-auto">
         <CardHeader class="py-3 px-4 md:px-5">
           <CardTitle class="text-base md:text-xl font-black uppercase">
             {{ isEditing ? t('calendar.editSession') : t('calendar.newSession') }}

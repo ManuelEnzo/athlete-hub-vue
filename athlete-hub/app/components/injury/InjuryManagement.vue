@@ -284,7 +284,7 @@ watch(() => props.athleteId, () => {
 
     <!-- FORM DIALOG -->
     <div v-if="isDialogOpen" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <Card class="w-full max-w-lg shadow-2xl border-none">
+      <Card class="w-full max-w-lg shadow-2xl border-none max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <CardHeader class="flex flex-row items-center justify-between border-b pb-4">
           <CardTitle class="text-lg font-black uppercase tracking-tight">
             {{ injuryForm.id ? t('injuries.dialog.editTitle') : t('injuries.dialog.newTitle') }}

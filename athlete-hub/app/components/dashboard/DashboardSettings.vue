@@ -101,10 +101,10 @@ function exportSettings() {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div class="bg-card rounded-lg border border-border shadow-lg max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div class="bg-card rounded-lg border border-border shadow-lg max-w-md w-full mx-4 max-h-[85dvh] overflow-y-auto">
         <!-- Header -->
-        <div class="sticky top-0 flexitems-center justify-between p-4 border-b border-border bg-card">
+        <div class="sticky top-0 flex items-center justify-between p-4 border-b border-border bg-card">
           <h2 class="text-lg font-bold text-foreground">
             {{ t('dashboard.settings.title') }}
           </h2>
