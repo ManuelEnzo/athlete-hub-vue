@@ -157,18 +157,18 @@ function getRpeDotColor(val: number) {
   if (val === 0) return 'bg-muted-foreground'
   if (val <= 2) return 'bg-success'
   if (val <= 4) return 'bg-warning'
-  if (val <= 6) return 'bg-warning'
+  if (val <= 6) return 'bg-caution'
   if (val <= 8) return 'bg-danger'
-  return 'bg-danger'
+  return 'bg-critical'
 }
 
 function getRpeBarColor(val: number) {
   if (val === 0) return 'bg-muted'
   if (val <= 2) return 'bg-success'
   if (val <= 4) return 'bg-warning'
-  if (val <= 6) return 'bg-warning'
+  if (val <= 6) return 'bg-caution'
   if (val <= 8) return 'bg-danger'
-  return 'bg-danger'
+  return 'bg-critical'
 }
 
 function getRpeLabel(val: number) {
@@ -242,7 +242,7 @@ const rpeDistributionSeries = computed<number[]>(() => {
 const rpeDistributionOptions = computed<ApexOptions>(() => ({
   labels: ['Riposo (0)', 'Leggero (1–2)', 'Moderato (3–4)', 'Impegnativo (5–6)', 'Duro (7–8)', 'Massimale (9–10)'],
   // Zone ordinate di rischio: neutro → stati (verde, giallo, arancio, rosso, rosso scuro)
-  colors: [neutral.value.axis, chartStatus.value.success, chartStatus.value.warning, '#f18a59', chartStatus.value.danger, '#a32a2b'],
+  colors: [neutral.value.axis, chartStatus.value.success, chartStatus.value.warning, chartStatus.value.caution, chartStatus.value.danger, chartStatus.value.critical],
   legend: { show: false },
   plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: 'Atleti', fontSize: '11px', fontWeight: 700, formatter: () => String(athletesOverview.value.length) } } } } },
   tooltip: { y: { formatter: (v: number) => `${v} atleti` } },
@@ -308,9 +308,9 @@ onMounted(fetchOverview)
           <div class="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success inline-block" />0–2 {{ t('rpe.labels.light') }}</span>
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning inline-block" />3–4 {{ t('rpe.labels.moderate') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning inline-block" />5–6 {{ t('rpe.labels.challenging') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-caution inline-block" />5–6 {{ t('rpe.labels.challenging') }}</span>
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-danger inline-block" />7–8 {{ t('rpe.labels.hard') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-danger inline-block" />9–10 {{ t('rpe.labels.maximal') }}</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-critical inline-block" />9–10 {{ t('rpe.labels.maximal') }}</span>
           </div>
         </div>
 

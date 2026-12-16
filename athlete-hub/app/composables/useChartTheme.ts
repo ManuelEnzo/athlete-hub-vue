@@ -1,6 +1,6 @@
 import type { ApexOptions } from 'apexcharts'
 
-export type ChartStatus = 'success' | 'warning' | 'danger' | 'info'
+export type ChartStatus = 'success' | 'warning' | 'caution' | 'danger' | 'critical' | 'info'
 
 const PALETTE_SIZE = 8
 
@@ -67,7 +67,9 @@ function readTheme(): ThemeSnapshot {
     status: {
       success: readVar(style, '--success'),
       warning: readVar(style, '--warning'),
+      caution: readVar(style, '--caution'),
       danger: readVar(style, '--danger'),
+      critical: readVar(style, '--critical'),
       info: readVar(style, '--info'),
     },
     text: readVar(style, '--foreground'),

@@ -27,7 +27,7 @@ function onDelete() { emits('delete', props.event.id) }
   <div class="relative border-l-4 p-3 md:p-4 rounded-r-lg md:rounded-r-xl shadow-sm border group transition-all hover:translate-x-1" :class="[getEventStyle(event.type).border, getEventStyle(event.type).bg]">
     <div class="flex justify-between items-start gap-2">
       <div class="flex-1 min-w-0">
-        <span class="font-black text-[8px] md:text-[10px] uppercase block mb-1" :class="getEventStyle(event.type).dot.replace('bg-', 'text-')">
+        <span class="font-black text-[8px] md:text-[10px] uppercase block mb-1" :class="getEventStyle(event.type).text ?? 'text-foreground'">
           {{ t(`eventTypes.${event.type}`) }}
         </span>
         <span class="font-bold text-xs md:text-sm leading-tight break-words">{{ event.title }}</span>

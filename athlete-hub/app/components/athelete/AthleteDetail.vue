@@ -755,7 +755,7 @@ const rpeLoadSessions = computed(() =>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-muted-foreground w-16 shrink-0 text-right">{{ t('analytics.rpe_target') }}</span>
                   <div class="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                    <div class="h-full rounded-full bg-muted transition-all duration-500" :style="{ width: `${(s.target / 10) * 100}%` }" />
+                    <div class="h-full rounded-full bg-muted-foreground/40 transition-all duration-500" :style="{ width: `${(s.target / 10) * 100}%` }" />
                   </div>
                   <span class="text-xs text-muted-foreground w-8 shrink-0 tabular-nums">{{ s.target.toFixed(1) }}</span>
                 </div>

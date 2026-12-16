@@ -17,8 +17,8 @@ const { t } = useI18n()
 const STAGE_CONFIG: Record<SleepStatus, { label: string, color: string, bg: string }> = {
   [SleepStatus.Awake]: { label: 'sleep.stages.awake', color: 'bg-danger', bg: 'bg-danger/10 text-danger-ink' },
   [SleepStatus.Core]: { label: 'sleep.stages.core', color: 'bg-muted-foreground', bg: 'bg-muted text-muted-foreground' },
-  [SleepStatus.REM]: { label: 'sleep.stages.rem', color: 'bg-primary', bg: 'bg-primary/10 text-primary' },
-  [SleepStatus.Deep]: { label: 'sleep.stages.deep', color: 'bg-primary', bg: 'bg-primary/10 text-primary' },
+  [SleepStatus.REM]: { label: 'sleep.stages.rem', color: 'bg-chart-7', bg: 'bg-chart-7/10 text-foreground' },
+  [SleepStatus.Deep]: { label: 'sleep.stages.deep', color: 'bg-chart-1', bg: 'bg-chart-1/10 text-foreground' },
 }
 
 const segments = computed(() => props.entry?.segments ?? [])

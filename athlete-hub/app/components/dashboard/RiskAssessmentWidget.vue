@@ -46,7 +46,7 @@ function trendRowClass(trend: number): string {
   if (trend >= 3)
     return 'border-l-4 border-l-danger bg-danger/5'
   if (trend === 2)
-    return 'border-l-4 border-l-warning bg-warning/5'
+    return 'border-l-4 border-l-caution bg-caution/5'
   if (trend === 1)
     return 'border-l-4 border-l-warning bg-warning/5'
   return 'border-l-4 border-l-success bg-success/5'

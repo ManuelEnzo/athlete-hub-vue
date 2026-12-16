@@ -3,18 +3,19 @@ export interface EventStyle {
   border: string
   bg: string
   dot: string
+  text?: string
   icon?: any
 }
 
 export const EVENT_CONFIG: Record<string, EventStyle> = {
-  Strength: { color: 'red', border: 'border-danger/30', bg: 'bg-danger/10', dot: 'bg-danger' },
-  Endurance: { color: 'green', border: 'border-success/30', bg: 'bg-success/10', dot: 'bg-success' },
-  Test: { color: 'purple', border: 'border-primary/30', bg: 'bg-primary/10', dot: 'bg-primary' },
-  Recovery: { color: 'yellow', border: 'border-warning/30', bg: 'bg-warning/10', dot: 'bg-warning' },
-  Checkup: { color: 'blue', border: 'border-info/30', bg: 'bg-info/10', dot: 'bg-info' },
-  Conditioning: { color: 'orange', border: 'border-warning/30', bg: 'bg-warning/10', dot: 'bg-warning' },
-  Match: { color: 'black', border: 'border-black', bg: 'bg-muted-foreground/10', dot: 'bg-black' },
-  Technical: { color: 'teal', border: 'border-teal-500', bg: 'bg-teal-500/10', dot: 'bg-teal-500' },
+  Strength: { color: 'red', border: 'border-chart-8', bg: 'bg-chart-8/10', dot: 'bg-chart-8', text: 'text-foreground' },
+  Endurance: { color: 'green', border: 'border-chart-6', bg: 'bg-chart-6/10', dot: 'bg-chart-6', text: 'text-foreground' },
+  Test: { color: 'purple', border: 'border-chart-7', bg: 'bg-chart-7/10', dot: 'bg-chart-7', text: 'text-foreground' },
+  Recovery: { color: 'yellow', border: 'border-chart-4', bg: 'bg-chart-4/10', dot: 'bg-chart-4', text: 'text-foreground' },
+  Checkup: { color: 'blue', border: 'border-chart-1', bg: 'bg-chart-1/10', dot: 'bg-chart-1', text: 'text-foreground' },
+  Conditioning: { color: 'orange', border: 'border-chart-2', bg: 'bg-chart-2/10', dot: 'bg-chart-2', text: 'text-foreground' },
+  Match: { color: 'black', border: 'border-foreground/60', bg: 'bg-muted-foreground/10', dot: 'bg-foreground', text: 'text-foreground' },
+  Technical: { color: 'teal', border: 'border-chart-3', bg: 'bg-chart-3/10', dot: 'bg-chart-3', text: 'text-foreground' },
 }
 
 export const EVENT_TYPES = Object.keys(EVENT_CONFIG)

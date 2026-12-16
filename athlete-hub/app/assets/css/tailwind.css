@@ -49,6 +49,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
+  --color-caution: var(--caution);
+  --color-critical: var(--critical);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-success-ink: var(--success-ink);
@@ -125,6 +127,8 @@
   --warning-foreground: #3d2a00;
   --danger: #dc3c3d;
   --danger-foreground: #ffffff;
+  --caution: #f18a59;
+  --critical: #a32a2b;
   --info: #257de0;
   --info-foreground: #ffffff;
   /* Testo di stato leggibile (>= 4.5:1 sullo sfondo) */
@@ -191,6 +195,8 @@
   --warning-foreground: #2b1d00;
   --danger: #eb6263;
   --danger-foreground: #1a0505;
+  --caution: #f18a59;
+  --critical: #c9393a;
   --info: #338ced;
   --info-foreground: #ffffff;
   --success-ink: #53c556;

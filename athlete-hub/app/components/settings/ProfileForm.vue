@@ -105,7 +105,7 @@ const strengthLabel = computed(() => {
 })
 
 const strengthClass = computed(() => {
-  return ['bg-danger', 'bg-warning', 'bg-warning', 'bg-success'][strength.value - 1] || 'bg-muted'
+  return ['bg-danger', 'bg-caution', 'bg-warning', 'bg-success'][strength.value - 1] || 'bg-muted'
 })
 
 // ─── Utils ───
