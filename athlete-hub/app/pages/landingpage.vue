@@ -71,7 +71,14 @@ async function handleFormSubmit() {
     // 1. S-08: il codice invito lo genera e lo invia via email il backend
     // (/Invitation/request, pubblico e rate-limited). Il browser non lo vede più:
     // prima veniva generato client-side e loggato in console.
-    await invitationApi.request(emailValue)
+    // Un errore qui (429, SMTP giù) non deve far perdere l'iscrizione: la notifica
+    // all'admin parte comunque e l'invito si può rigenerare da lì.
+    try {
+      await invitationApi.request(emailValue)
+    }
+    catch {
+      // già segnalato dal client HTTP; si prosegue con la notifica
+    }
 
     // 2. Send admin notification via FormSubmit (senza codice)
     const endpoint = config.formEndpoint || 'https://formsubmit.co/ajax/athletehub.sport@gmail.com'

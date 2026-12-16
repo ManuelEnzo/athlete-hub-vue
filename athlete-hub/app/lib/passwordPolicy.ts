@@ -9,7 +9,7 @@ export function isStrongPassword(password: string, email?: string): boolean {
   if (!password || password.length < 10)
     return false
 
-  if (!/\p{L}/u.test(password) || !/\p{N}/u.test(password))
+  if (!/\p{L}/u.test(password) || !/\p{Nd}/u.test(password))
     return false
 
   if (email && password.toLowerCase() === email.trim().toLowerCase())
