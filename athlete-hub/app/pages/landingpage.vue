@@ -68,28 +68,12 @@ async function handleFormSubmit() {
 
   isSubmitting.value = true
   try {
-    // 1. Generate invitation code from the backend
-    let invitationCode: string | null = null
-    let expiresAt: string | null = null
+    // 1. S-08: il codice invito lo genera e lo invia via email il backend
+    // (/Invitation/request, pubblico e rate-limited). Il browser non lo vede più:
+    // prima veniva generato client-side e loggato in console.
+    await invitationApi.request(emailValue)
 
-    if (!config.apiEndpoint) {
-      console.error('[AthleteHub] VITE_ATHLETE_HUB_API non è impostato — il codice invito non verrà generato.')
-    }
-    else {
-      try {
-        const invRes = await invitationApi.generate(emailValue)
-        invitationCode = invRes.data?.value?.code ?? null
-        expiresAt = invRes.data?.value?.expiresAt ?? null
-        console.log('[AthleteHub] Invitation code generated:', invitationCode)
-      }
-      catch (invErr: any) {
-        const status = invErr?.response?.status
-        const msg = invErr?.response?.data?.error?.message || invErr?.message || String(invErr)
-        console.error(`[AthleteHub] Invitation API error (HTTP ${status ?? 'N/A'}):`, msg, invErr)
-      }
-    }
-
-    // 2. Send admin notification via FormSubmit
+    // 2. Send admin notification via FormSubmit (senza codice)
     const endpoint = config.formEndpoint || 'https://formsubmit.co/ajax/athletehub.sport@gmail.com'
     await fetch(endpoint, {
       method: 'POST',
@@ -98,15 +82,12 @@ async function handleFormSubmit() {
         email: emailValue,
         _subject: `Nuova iscrizione waitlist AthleteHub — ${emailValue}`,
         _captcha: false,
-        invitation_code: invitationCode ?? 'n/a',
       }),
     })
 
     // 3. Send confirmation email to subscriber via EmailJS
+    // (il codice non viaggia più qui: arriva dall'email del backend)
     const registerUrl = 'https://athletehub.dev/register'
-    const expiresFormatted = expiresAt
-      ? new Date(expiresAt).toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-      : ''
 
     if (config.emailjsServiceId && config.emailjsTemplateId && config.emailjsPublicKey) {
       await emailjs.send(
@@ -114,8 +95,6 @@ async function handleFormSubmit() {
         config.emailjsTemplateId,
         {
           to_email: emailValue,
-          invitation_code: invitationCode ?? '',
-          expires_at: expiresFormatted,
           register_url: registerUrl,
           user_email: emailValue,
         },

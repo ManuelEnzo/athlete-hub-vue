@@ -26,8 +26,11 @@ export interface InvitationResponseDto {
   expiresAt: string
 }
 
-// NOTE: the backend endpoint requires [AllowAnonymous] (see InvitationController).
 export const invitationApi = {
+  // S-08: pubblica (waitlist landing). Il codice invito NON torna nella risposta:
+  // viene inviato via email dall'API. Risponde sempre { ok: true }.
+  request: (email: string) => api.post<{ ok: boolean }>('/Invitation/request', { email }),
+  // Solo amministrazione ([Authorize(Roles = "Admin")]): restituisce il codice.
   generate: (email: string, validityHours = 48) =>
     api.post<Result<InvitationResponseDto>>('/Invitation/generate', { email, validityHours }),
 }

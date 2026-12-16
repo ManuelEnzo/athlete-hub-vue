@@ -88,7 +88,7 @@ function processQueue(error: any, token: string | null = null) {
   }
 }
 
-const PUBLIC_ROUTES = ['/Auth/sign-in', '/Auth/sign-up', '/Auth/forgot-password', '/Invitation/generate']
+const PUBLIC_ROUTES = ['/Auth/sign-in', '/Auth/sign-up', '/Auth/forgot-password', '/Invitation/request']
 
 // ============================================
 // REQUEST CACHING CONFIGURATION
