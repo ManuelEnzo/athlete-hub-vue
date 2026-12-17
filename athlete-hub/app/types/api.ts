@@ -52,12 +52,16 @@ export interface UserProfileResponse {
 // Gli enum arrivano come stringhe (JsonStringEnumConverter)
 export type PreferredSleepSource = 'Unknown' | 'Device' | 'Questionnaire' | 'Mixed'
 
+// Modalità di inserimento RPE: 'Email' = link inviato all'atleta, 'Staff' = lo inserisce lo staff
+export type RpeEntryMode = 'Email' | 'Staff'
+
 export interface AthleteResponse {
   id: number
   firstName: string
   lastName: string
   fullName: string
-  email: string
+  email: string | null
+  rpeEntryMode: RpeEntryMode
   age: number
   gender?: string
   weight: number
@@ -72,7 +76,8 @@ export interface AthleteResponse {
 export interface AthleteCreateRequest {
   firstName: string
   lastName: string
-  email: string
+  email?: string | null // obbligatoria solo con rpeEntryMode 'Email'
+  rpeEntryMode: RpeEntryMode
   birthDate: string // Formato ISO 8601
   gender?: string
   weight: number
@@ -333,6 +338,44 @@ export interface RpeHistoricalEntryDto {
   rpeStatus?: string
   targetRpe?: number
   nomeSessione: string
+  enteredByStaff: boolean // true se l'RPE è stato inserito dallo staff
+}
+
+// --- RPE inserito dallo staff ---
+
+export interface RpeEventEntry {
+  athleteId: number
+  athleteName: string
+  delivery: RpeEntryMode
+  status: 'Pending' | 'Processing' | 'Completed' | 'Failed' | null // null = link non ancora creato
+  rpe: number | null
+  durationMinutes: number | null
+  notes: string | null
+  enteredByStaff: boolean
+  editable: boolean // false se l'RPE è stato inserito dall'atleta
+}
+
+export interface RpeEventEntries {
+  eventId: number
+  title: string
+  date: string
+  plannedDurationMinutes: number | null
+  targetRpe: number | null
+  entries: RpeEventEntry[]
+}
+
+export interface StaffRpeEntry {
+  athleteId: number
+  rpe: number // 0–10
+  durationMinutes?: number | null // 0–600
+  notes?: string | null
+}
+
+export interface StaffPendingEvent {
+  eventId: number
+  title: string
+  date: string
+  pendingCount: number
 }
 
 export interface Pagination<T> {

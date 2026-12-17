@@ -19,12 +19,15 @@ import type {
   Pagination,
   Result,
   RpeEmailStatus,
+  RpeEventEntries,
   RpeHistoricalEntryDto,
   RpeLastSessionOverviewDto,
   RpeLinkQueueResponseDto,
   RpeLinkQueueSubmitRpeDto,
   SleepQuestionnaireSubmitDto,
   SleepResponseDto,
+  StaffPendingEvent,
+  StaffRpeEntry,
   TestDefinitionDto,
   TestEntryGridDto,
   TestManagementCreateRequest,
@@ -90,6 +93,16 @@ export const athleteApi = {
   // 3. Salva i risultati del test in modo massivo
   saveTestResults: (eventId: number, results: TestResultSaveDto[]) =>
     api.post<Result<boolean>>(`/Calendar/${eventId}/results`, results),
+
+  // RPE inserito dallo staff (atleti con modalità 'Staff', es. minorenni)
+  getEventRpeEntries: (eventId: number) =>
+    api.get<Result<RpeEventEntries>>(`/RpeLinkQueue/event/${eventId}/entries`),
+
+  saveStaffRpeEntries: (eventId: number, entries: StaffRpeEntry[]) =>
+    api.put<Result<number>>(`/RpeLinkQueue/event/${eventId}/staff-entries`, entries),
+
+  getStaffPendingEvents: () =>
+    api.get<Result<StaffPendingEvent[]>>('/RpeLinkQueue/staff-pending-events'),
 
   submitRpe: (data: RpeLinkQueueSubmitRpeDto) =>
     api.post<Result<boolean>>('/RpeLinkQueue/submit-rpe-value', data),

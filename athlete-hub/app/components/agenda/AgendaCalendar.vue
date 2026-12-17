@@ -34,6 +34,7 @@ import useToast from '~/composables/useToast'
 import { athleteApi } from '../../api/business'
 // Config & Types
 import { EVENT_CONFIG, EVENT_TYPES } from '../../constants/eventConfig'
+import StaffRpeEntryDialog from '../rpe/StaffRpeEntryDialog.vue'
 import EventCard from './EventCard.vue'
 
 const timeUtils = {
@@ -77,6 +78,8 @@ const isLoading = ref(false)
 const isAddDialogOpen = ref(false)
 const isDeleteDialogOpen = ref(false)
 const isTestGridOpen = ref(false)
+const isStaffRpeOpen = ref(false)
+const staffRpeEventId = ref<number | null>(null)
 const isDeleting = ref(false)
 const eventToDeleteId = ref<number | null>(null)
 const isEditing = ref(false)
@@ -351,6 +354,28 @@ function getPlaceholder(type: number | undefined) {
   return t('calendar.placeholders.empty')
 }
 
+// --- RPE INSERITO DALLO STAFF ---
+// Apertura manuale dall'agenda: per gli atleti email che non hanno risposto o per correggere quanto già inserito
+function openStaffRpe(eventId: number) {
+  staffRpeEventId.value = eventId
+  isStaffRpeOpen.value = true
+}
+
+// Apre la griglia "Inserisci RPE" se l'evento ha atleti in modalità Staff senza RPE.
+async function openStaffRpeIfNeeded(eventId: number) {
+  try {
+    const res = await athleteApi.getEventRpeEntries(eventId)
+    const entries = res.data.value?.entries ?? []
+    if (entries.some(e => e.delivery === 'Staff' && e.rpe == null)) {
+      staffRpeEventId.value = eventId
+      isStaffRpeOpen.value = true
+    }
+  }
+  catch {
+    // Non blocca il salvataggio dell'evento: la griglia resta raggiungibile da Dettagli RPE
+  }
+}
+
 // --- SAVE ACTIONS ---
 async function handleSaveEvent() {
   if (!newEvent.athleteIds.length || !newEvent.title.trim()) {
@@ -373,17 +398,22 @@ async function handleSaveEvent() {
       isCompleted: newEvent.isCompleted,
     }
 
+    let savedEventId: number | null = null
     if (isEditing.value && editingEventId.value) {
       await athleteApi.updateEvent(editingEventId.value, payload)
+      savedEventId = editingEventId.value
       notifications.success('', t('calendar.toast.updated'))
     }
     else {
-      await athleteApi.createEvent(payload)
+      const created = await athleteApi.createEvent(payload)
+      savedEventId = created.data.value?.id ?? null
       notifications.success('', t('calendar.toast.created'))
     }
 
     await fetchEvents()
     isAddDialogOpen.value = false
+    if (payload.isCompleted && savedEventId)
+      await openStaffRpeIfNeeded(savedEventId)
   }
   catch {
     handler.handleError(new Error(t('calendar.errors.saveEvent')))
@@ -450,6 +480,7 @@ async function saveTestResults() {
     notifications.success(t('calendar.toast.resultsSaved'))
     await fetchEvents()
     isTestGridOpen.value = false
+    await openStaffRpeIfNeeded(currentGrid.eventId)
   }
   catch {
     notifications.error(t('calendar.errors.saveResults'))
@@ -567,6 +598,7 @@ onMounted(async () => {
             :key="event.id"
             :event="event"
             @open-test="(id) => openTestGrid(id)"
+            @enter-rpe="(id) => openStaffRpe(id)"
             @edit="(id) => openEditDialog(id)"
             @delete="(id) => openDeleteDialog(id)"
           />
@@ -884,6 +916,8 @@ onMounted(async () => {
         </CardFooter>
       </Card>
     </div>
+
+    <StaffRpeEntryDialog v-model:open="isStaffRpeOpen" :event-id="staffRpeEventId" />
 
     <ConfirmDialog
       v-model:open="isDeleteDialogOpen"

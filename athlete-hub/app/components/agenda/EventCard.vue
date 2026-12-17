@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CalendarEventResponse } from '@/types/api'
-import { ClipboardList, Clock, Pencil, Target, Trash2, User } from 'lucide-vue-next'
+import { ClipboardList, Clock, Gauge, Pencil, Target, Trash2, User } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import { EVENT_CONFIG } from '../../constants/eventConfig'
@@ -8,6 +9,7 @@ import { EVENT_CONFIG } from '../../constants/eventConfig'
 const props = defineProps<{ event: CalendarEventResponse }>()
 const emits = defineEmits<{
   (e: 'openTest', id: number): void
+  (e: 'enterRpe', id: number): void
   (e: 'edit', id: number): void
   (e: 'delete', id: number): void
 }>()
@@ -18,7 +20,11 @@ function getEventStyle(type?: string) {
   return EVENT_CONFIG[type || ''] || { color: 'gray', border: 'border-border', bg: 'bg-muted-foreground/10', dot: 'bg-muted-foreground' }
 }
 
+// RPE inseribile dallo staff solo a sessione eseguita (o test con risultati)
+const canEnterRpe = computed(() => props.event.isCompleted || !!(props.event as any).hasResults)
+
 function onOpenTest() { emits('openTest', props.event.id) }
+function onEnterRpe() { emits('enterRpe', props.event.id) }
 function onEdit() { emits('edit', props.event.id) }
 function onDelete() { emits('delete', props.event.id) }
 </script>
@@ -44,6 +50,10 @@ function onDelete() { emits('delete', props.event.id) }
       <div class="flex gap-0.5 shrink-0">
         <Button v-if="event.type === 'Test'" :aria-label="t('calendar.openTestGrid')" variant="outline" size="icon" class="h-7 w-7 md:h-8 md:w-8 rounded-full border-primary/30 text-primary shadow-sm" @click="onOpenTest">
           <ClipboardList class="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
+        </Button>
+
+        <Button v-if="canEnterRpe" :aria-label="t('calendar.enterRpe')" :title="t('calendar.enterRpe')" variant="outline" size="icon" class="h-7 w-7 md:h-8 md:w-8 rounded-full border-primary/30 text-primary shadow-sm" @click="onEnterRpe">
+          <Gauge class="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
         </Button>
 
         <Button :aria-label="t('calendar.editEvent')" variant="ghost" size="icon" class="h-7 w-7 md:h-8 md:w-8 rounded-full" @click="onEdit">

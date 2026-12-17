@@ -422,7 +422,12 @@
     "sleepSourceDevice": "Device",
     "sleepSourceQuestionnaire": "Questionnaire",
     "sleepSourceMixed": "Mixed",
-    "sleepSourceUnknown": "Not specified"
+    "sleepSourceUnknown": "Not specified",
+    "rpeEntryMode": "RPE entry",
+    "rpeEntryModeEmail": "Email to athlete",
+    "rpeEntryModeStaff": "Staff",
+    "rpeEntryModeHint": "With Staff, the RPE is entered by the coach and no email is sent to the athlete",
+    "rpeStaffBadge": "Staff RPE"
   },
   "athlete": {
     "deleteWarning": "This action will permanently delete the athlete and all associated data. Are you sure you want to proceed?",
@@ -728,6 +733,7 @@
     "editEvent": "edit Event",
     "nextMonth": "next Month",
     "openTestGrid": "open Test Grid",
+    "enterRpe": "Enter RPE",
     "previousMonth": "previous Month"
   },
   "common": {
@@ -1066,6 +1072,38 @@
       "unitMin": "min"
     },
     "noEmailsForFilters": "No emails match the selected filters",
+    "staffEntry": {
+      "title": "Enter RPE",
+      "description": "RPE entered by staff",
+      "sectionStaff": "To be entered by staff",
+      "sectionNoReply": "Did not reply",
+      "sectionAthlete": "Already entered by the athlete",
+      "fillAllPrefix": "Fill all with RPE",
+      "fillAll": "Apply",
+      "rpe": "RPE 0-10",
+      "minutes": "Minutes",
+      "notes": "Notes",
+      "readOnly": "Entered by the athlete",
+      "empty": "No athletes to fill in for this event",
+      "later": "Later",
+      "save": "Save ({n})",
+      "saved": "RPE saved for {n} athletes",
+      "errors": {
+        "load": "Unable to load the event RPE entries",
+        "generic": "Unable to save the RPE entries. Please retry.",
+        "nothingToSave": "Fill in at least one RPE before saving",
+        "RPE_ENTERED_BY_ATHLETE": "An RPE was already entered by the athlete and cannot be changed by staff",
+        "INVALID_RPE": "RPE must be a whole number from 0 to 10",
+        "INVALID_DURATION": "Minutes must be a whole number between 0 and {max}",
+        "INVALID_NOTES": "Notes cannot exceed {max} characters"
+      }
+    },
+    "staffPending": {
+      "title": "RPE to enter",
+      "missing": "{n} to enter",
+      "action": "Enter RPE"
+    },
+    "enteredByStaff": "Entered by staff",
     "kpi": {
       "totalAthletes": "Total athletes",
       "avgRpe": "Average RPE",
