@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApexOptions } from 'apexcharts'
-import type { Pagination, RpeHistoricalEntryDto, RpeLastSessionOverviewDto } from '../../types/api'
+import type { Pagination, RpeHistoricalEntryDto, RpeLastSessionOverviewDto, StaffPendingEvent } from '../../types/api'
 import { Activity, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, History, Pencil, TrendingUp, User2, X } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 
@@ -12,6 +12,7 @@ import { athleteApi } from '../../api/business'
 import AppChart from '../charts/AppChart.vue'
 import EmptyState from '../common/EmptyState.vue'
 import PageHeader from '../common/PageHeader.vue'
+import StaffRpeEntryDialog from '../rpe/StaffRpeEntryDialog.vue'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 // UI
@@ -70,6 +71,34 @@ async function fetchHistory(athleteId: number, page = 1) {
   finally {
     loadingHistory.value = false
   }
+}
+
+// --------------------
+// RPE DA INSERIRE (atleti in modalità Staff)
+// --------------------
+const staffPending = ref<StaffPendingEvent[]>([])
+const staffDialogOpen = ref(false)
+const staffDialogEventId = ref<number | null>(null)
+
+async function fetchStaffPending() {
+  try {
+    const res = await athleteApi.getStaffPendingEvents()
+    staffPending.value = res.data.value ?? []
+  }
+  catch {
+    staffPending.value = []
+  }
+}
+
+function openStaffEntry(eventId: number) {
+  staffDialogEventId.value = eventId
+  staffDialogOpen.value = true
+}
+
+async function onStaffSaved() {
+  await Promise.all([fetchStaffPending(), fetchOverview()])
+  if (focusedAthleteId.value)
+    await fetchHistory(focusedAthleteId.value, historicalPagination.value?.currentPage ?? 1)
 }
 
 // --------------------
@@ -277,7 +306,10 @@ const historySparklineOptions = computed<ApexOptions>(() => ({
   },
 }))
 
-onMounted(fetchOverview)
+onMounted(() => {
+  fetchOverview()
+  fetchStaffPending()
+})
 </script>
 
 <template>
@@ -288,6 +320,30 @@ onMounted(fetchOverview)
       <PageHeader :icon="Activity" :title="t('rpe.dashboardTitle')" :description="t('rpe.pageDescription')" />
 
       <div class="space-y-5">
+        <!-- RPE da inserire dallo staff -->
+        <div v-if="staffPending.length" class="rounded-xl border border-border/60 bg-card p-4 space-y-2">
+          <p class="text-xs font-semibold text-foreground">
+            {{ t('rpe.staffPending.title') }}
+          </p>
+          <div
+            v-for="ev in staffPending"
+            :key="ev.eventId"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2"
+          >
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-foreground truncate">
+                {{ ev.title }}
+              </p>
+              <p class="text-xs text-muted-foreground">
+                {{ formatDate(ev.date) }} · {{ t('rpe.staffPending.missing', { n: ev.pendingCount }) }}
+              </p>
+            </div>
+            <Button size="sm" variant="secondary" @click="openStaffEntry(ev.eventId)">
+              {{ t('rpe.staffPending.action') }}
+            </Button>
+          </div>
+        </div>
+
         <!-- Filter + Legend row -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <Select v-model="selectedAthleteFilter">
@@ -529,6 +585,9 @@ onMounted(fetchOverview)
                   <Pencil class="w-3 h-3" />
                 </button>
               </span>
+              <Badge v-if="entry.enteredByStaff" variant="secondary" class="text-[10px] font-semibold">
+                {{ t('rpe.enteredByStaff') }}
+              </Badge>
               <span v-if="entry.rpeStatus" class="font-medium text-foreground/70">{{ entry.rpeStatus }}</span>
               <span v-if="entry.notes" class="italic text-muted-foreground/70">{{ entry.notes }}</span>
             </div>
@@ -562,5 +621,7 @@ onMounted(fetchOverview)
         </div>
       </div>
     </template>
+
+    <StaffRpeEntryDialog v-model:open="staffDialogOpen" :event-id="staffDialogEventId" @saved="onStaffSaved" />
   </div>
 </template>

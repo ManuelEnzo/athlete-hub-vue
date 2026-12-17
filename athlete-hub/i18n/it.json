@@ -1060,6 +1060,36 @@
       "unitMin": "min"
     },
     "noEmailsForFilters": "Nessuna email trovata per i filtri selezionati",
+    "staffEntry": {
+      "title": "Inserisci RPE",
+      "description": "RPE inserito dallo staff",
+      "sectionStaff": "Da inserire dallo staff",
+      "sectionNoReply": "Non hanno risposto",
+      "fillAllPrefix": "Compila tutti con RPE",
+      "fillAll": "Applica",
+      "rpe": "RPE 0-10",
+      "minutes": "Minuti",
+      "notes": "Note",
+      "readOnly": "Inserito dall'atleta",
+      "empty": "Nessun atleta da compilare per questo evento",
+      "later": "Più tardi",
+      "save": "Salva ({n})",
+      "saved": "RPE salvato per {n} atleti",
+      "errors": {
+        "load": "Impossibile caricare gli RPE dell'evento",
+        "generic": "Impossibile salvare gli RPE. Riprova.",
+        "nothingToSave": "Compila almeno un RPE prima di salvare",
+        "RPE_ENTERED_BY_ATHLETE": "Un RPE è già stato inserito dall'atleta e non può essere modificato dallo staff",
+        "INVALID_RPE": "L'RPE deve essere un numero intero da 0 a 10",
+        "INVALID_DURATION": "I minuti devono essere un numero intero tra 0 e {max}"
+      }
+    },
+    "staffPending": {
+      "title": "RPE da inserire",
+      "missing": "{n} da inserire",
+      "action": "Inserisci RPE"
+    },
+    "enteredByStaff": "Inserito dallo staff",
     "kpi": {
       "totalAthletes": "Atleti totali",
       "avgRpe": "RPE medio",
