@@ -9,9 +9,10 @@ import { Input } from '@/components/ui/input'
 import notifications from '@/lib/notificationService'
 import { athleteApi } from '../../api/business'
 
+// I campi numerici (type="number") restituiscono un number: si legge sempre tramite txt()
 interface RowDraft {
-  rpe: string
-  minutes: string
+  rpe: string | number
+  minutes: string | number
   notes: string
 }
 
@@ -20,6 +21,10 @@ const emit = defineEmits<{ saved: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()
+
+function txt(v: string | number | null | undefined): string {
+  return v == null ? '' : String(v).trim()
+}
 
 // Stessi limiti del backend (RpeProcessor)
 const MAX_RPE = 10
@@ -34,7 +39,7 @@ const initialDrafts: Record<number, RowDraft> = {}
 const loading = ref(false)
 const saving = ref(false)
 const errorMessage = ref('')
-const bulkRpe = ref('')
+const bulkRpe = ref<string | number>('')
 
 // Atleti con modalità Staff: sempre da compilare dallo staff
 const staffRows = computed(() => (data.value?.entries ?? []).filter(e => e.delivery === 'Staff'))
@@ -99,18 +104,18 @@ function isRowChanged(e: RpeEventEntry) {
   const initial = initialDrafts[e.athleteId]
   if (!initial)
     return true
-  return d.rpe.trim() !== initial.rpe.trim()
-    || d.minutes.trim() !== initial.minutes.trim()
-    || d.notes.trim() !== initial.notes.trim()
+  return txt(d.rpe) !== txt(initial.rpe)
+    || txt(d.minutes) !== txt(initial.minutes)
+    || txt(d.notes) !== txt(initial.notes)
 }
 
 // Da inviare: riga modificabile, con RPE, e diversa da quanto già salvato
 function isRowFilled(e: RpeEventEntry) {
-  return e.editable && draftOf(e).rpe.trim() !== '' && isRowChanged(e)
+  return e.editable && txt(draftOf(e).rpe) !== '' && isRowChanged(e)
 }
 
 function fillAll() {
-  const raw = bulkRpe.value.trim()
+  const raw = txt(bulkRpe.value)
   const n = Number(raw)
   if (raw === '' || !Number.isInteger(n) || n < 0 || n > MAX_RPE) {
     errorMessage.value = t('rpe.staffEntry.errors.INVALID_RPE')
@@ -119,7 +124,7 @@ function fillAll() {
   errorMessage.value = ''
   for (const e of [...staffRows.value, ...noReplyRows.value]) {
     const d = drafts[e.athleteId]
-    if (d && e.editable && d.rpe.trim() === '')
+    if (d && e.editable && txt(d.rpe) === '')
       d.rpe = String(n)
   }
 }
@@ -147,13 +152,13 @@ async function save() {
     if (!isRowFilled(e))
       continue
     const d = draftOf(e)
-    const rpe = Number(d.rpe.trim())
+    const rpe = Number(txt(d.rpe))
     if (!Number.isInteger(rpe) || rpe < 0 || rpe > MAX_RPE) {
       errorMessage.value = `${e.athleteName}: ${t('rpe.staffEntry.errors.INVALID_RPE')}`
       return
     }
     let durationMinutes: number | null = null
-    const rawMinutes = d.minutes.trim()
+    const rawMinutes = txt(d.minutes)
     if (rawMinutes !== '') {
       durationMinutes = Number(rawMinutes)
       if (!Number.isInteger(durationMinutes) || durationMinutes < 0 || durationMinutes > MAX_DURATION_MINUTES) {
@@ -161,7 +166,7 @@ async function save() {
         return
       }
     }
-    const notes = d.notes.trim()
+    const notes = txt(d.notes)
     if (notes.length > MAX_NOTES_LENGTH) {
       errorMessage.value = `${e.athleteName}: ${t('rpe.staffEntry.errors.INVALID_NOTES', { max: MAX_NOTES_LENGTH })}`
       return
