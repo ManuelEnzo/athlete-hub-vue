@@ -733,6 +733,7 @@
     "editEvent": "edit Event",
     "nextMonth": "next Month",
     "openTestGrid": "open Test Grid",
+    "enterRpe": "Enter RPE",
     "previousMonth": "previous Month"
   },
   "common": {
@@ -1093,7 +1094,8 @@
         "nothingToSave": "Fill in at least one RPE before saving",
         "RPE_ENTERED_BY_ATHLETE": "An RPE was already entered by the athlete and cannot be changed by staff",
         "INVALID_RPE": "RPE must be a whole number from 0 to 10",
-        "INVALID_DURATION": "Minutes must be a whole number between 0 and {max}"
+        "INVALID_DURATION": "Minutes must be a whole number between 0 and {max}",
+        "INVALID_NOTES": "Notes cannot exceed {max} characters"
       }
     },
     "staffPending": {

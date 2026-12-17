@@ -355,6 +355,12 @@ function getPlaceholder(type: number | undefined) {
 }
 
 // --- RPE INSERITO DALLO STAFF ---
+// Apertura manuale dall'agenda: per gli atleti email che non hanno risposto o per correggere quanto già inserito
+function openStaffRpe(eventId: number) {
+  staffRpeEventId.value = eventId
+  isStaffRpeOpen.value = true
+}
+
 // Apre la griglia "Inserisci RPE" se l'evento ha atleti in modalità Staff senza RPE.
 async function openStaffRpeIfNeeded(eventId: number) {
   try {
@@ -592,6 +598,7 @@ onMounted(async () => {
             :key="event.id"
             :event="event"
             @open-test="(id) => openTestGrid(id)"
+            @enter-rpe="(id) => openStaffRpe(id)"
             @edit="(id) => openEditDialog(id)"
             @delete="(id) => openDeleteDialog(id)"
           />

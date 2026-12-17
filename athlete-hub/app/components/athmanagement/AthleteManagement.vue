@@ -339,12 +339,15 @@ async function copyToken(token: string) {
 }
 
 async function sendTokenEmail() {
+  // Atleta senza email (es. gestito dallo staff): nessuna mail da accodare
+  if (!form.email.trim())
+    return
   try {
     const now = new Date().toISOString()
 
     const mail: MailRequestDto = {
       name: `${form.firstName} ${form.lastName}`,
-      email: form.email,
+      email: form.email.trim(),
       subject: t('athlete.email.tokenSubject'),
       text: t('athlete.email.tokenBody', {
         name: form.firstName,
@@ -480,8 +483,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
                     {{ tokenCopied ? t('athlete.success.tokenCopied') : t('athlete.success.tokenCopied').replace('copiato', 'Copia') }}
                   </TooltipContent>
                 </Tooltip>
-                <!-- email -->
-                <Tooltip>
+                <!-- email: solo se l'atleta ha un indirizzo -->
+                <Tooltip v-if="form.email.trim()">
                   <TooltipTrigger as-child>
                     <Button
                       type="button" size="icon" variant="ghost"

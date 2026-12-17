@@ -24,9 +24,13 @@ const { t } = useI18n()
 // Stessi limiti del backend (RpeProcessor)
 const MAX_RPE = 10
 const MAX_DURATION_MINUTES = 600
+// Lunghezza della colonna Notes
+const MAX_NOTES_LENGTH = 500
 
 const data = ref<RpeEventEntries | null>(null)
 const drafts = reactive<Record<number, RowDraft>>({})
+// Valori caricati dal server: si inviano solo le righe modificate rispetto a questi
+const initialDrafts: Record<number, RowDraft> = {}
 const loading = ref(false)
 const saving = ref(false)
 const errorMessage = ref('')
@@ -46,12 +50,15 @@ const athleteRows = computed(() =>
 
 function initDrafts(payload: RpeEventEntries) {
   Object.keys(drafts).forEach(k => delete drafts[Number(k)])
+  Object.keys(initialDrafts).forEach(k => delete initialDrafts[Number(k)])
   for (const e of payload.entries) {
-    drafts[e.athleteId] = {
+    const draft: RowDraft = {
       rpe: e.rpe != null ? String(e.rpe) : '',
       minutes: String(e.durationMinutes ?? payload.plannedDurationMinutes ?? ''),
       notes: e.notes ?? '',
     }
+    drafts[e.athleteId] = draft
+    initialDrafts[e.athleteId] = { ...draft }
   }
 }
 
@@ -87,8 +94,19 @@ function draftOf(e: RpeEventEntry): RowDraft {
   return drafts[e.athleteId] ?? { rpe: '', minutes: '', notes: '' }
 }
 
+function isRowChanged(e: RpeEventEntry) {
+  const d = draftOf(e)
+  const initial = initialDrafts[e.athleteId]
+  if (!initial)
+    return true
+  return d.rpe.trim() !== initial.rpe.trim()
+    || d.minutes.trim() !== initial.minutes.trim()
+    || d.notes.trim() !== initial.notes.trim()
+}
+
+// Da inviare: riga modificabile, con RPE, e diversa da quanto già salvato
 function isRowFilled(e: RpeEventEntry) {
-  return e.editable && draftOf(e).rpe.trim() !== ''
+  return e.editable && draftOf(e).rpe.trim() !== '' && isRowChanged(e)
 }
 
 function fillAll() {
@@ -114,6 +132,8 @@ function errorFromCode(code: string | undefined) {
     case 'INVALID_RPE':
     case 'INVALID_DURATION':
       return t(`rpe.staffEntry.errors.${code}`, { max: MAX_DURATION_MINUTES })
+    case 'INVALID_NOTES':
+      return t('rpe.staffEntry.errors.INVALID_NOTES', { max: MAX_NOTES_LENGTH })
     default:
       return t('rpe.staffEntry.errors.generic')
   }
@@ -141,11 +161,16 @@ async function save() {
         return
       }
     }
+    const notes = d.notes.trim()
+    if (notes.length > MAX_NOTES_LENGTH) {
+      errorMessage.value = `${e.athleteName}: ${t('rpe.staffEntry.errors.INVALID_NOTES', { max: MAX_NOTES_LENGTH })}`
+      return
+    }
     payload.push({
       athleteId: e.athleteId,
       rpe,
       durationMinutes,
-      notes: d.notes.trim() || null,
+      notes: notes || null,
     })
   }
 
@@ -255,6 +280,7 @@ async function save() {
                   />
                   <Input
                     v-model="draftOf(row).notes"
+                    :maxlength="MAX_NOTES_LENGTH"
                     class="h-8"
                     :placeholder="t('rpe.staffEntry.notes')"
                     :aria-label="`${row.athleteName} - ${t('rpe.staffEntry.notes')}`"
