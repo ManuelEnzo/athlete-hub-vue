@@ -1076,6 +1076,7 @@
       "description": "RPE entered by staff",
       "sectionStaff": "To be entered by staff",
       "sectionNoReply": "Did not reply",
+      "sectionAthlete": "Already entered by the athlete",
       "fillAllPrefix": "Fill all with RPE",
       "fillAll": "Apply",
       "rpe": "RPE 0-10",

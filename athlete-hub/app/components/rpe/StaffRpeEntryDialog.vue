@@ -39,6 +39,10 @@ const staffRows = computed(() => (data.value?.entries ?? []).filter(e => e.deliv
 const noReplyRows = computed(() =>
   (data.value?.entries ?? []).filter(e => e.delivery === 'Email' && (e.status !== 'Completed' || e.enteredByStaff)),
 )
+// RPE già inserito dall'atleta: sola lettura (mai inviato, mai toccato da "Compila tutti")
+const athleteRows = computed(() =>
+  (data.value?.entries ?? []).filter(e => !e.editable && !staffRows.value.includes(e) && !noReplyRows.value.includes(e)),
+)
 
 function initDrafts(payload: RpeEventEntries) {
   Object.keys(drafts).forEach(k => delete drafts[Number(k)])
@@ -163,8 +167,10 @@ async function save() {
       errorMessage.value = errorFromCode(res.data.error?.code)
     }
   }
-  catch {
-    errorMessage.value = t('rpe.staffEntry.errors.generic')
+  catch (err: any) {
+    // Il backend risponde 400 con il Result nel body: l'interceptor rigetta, il codice sta in response.data.error.code
+    const body = err?.response?.data
+    errorMessage.value = errorFromCode(body?.error?.code ?? body?.code)
   }
   finally {
     saving.value = false
@@ -212,6 +218,7 @@ async function save() {
           v-for="section in [
             { key: 'staff', title: t('rpe.staffEntry.sectionStaff'), rows: staffRows },
             { key: 'noReply', title: t('rpe.staffEntry.sectionNoReply'), rows: noReplyRows },
+            { key: 'athlete', title: t('rpe.staffEntry.sectionAthlete'), rows: athleteRows },
           ]" :key="section.key"
         >
           <template v-if="section.rows.length">
@@ -265,7 +272,7 @@ async function save() {
           </template>
         </div>
 
-        <p v-if="!staffRows.length && !noReplyRows.length" class="py-6 text-center text-sm text-muted-foreground">
+        <p v-if="!staffRows.length && !noReplyRows.length && !athleteRows.length" class="py-6 text-center text-sm text-muted-foreground">
           {{ t('rpe.staffEntry.empty') }}
         </p>
       </template>

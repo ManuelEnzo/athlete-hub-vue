@@ -1065,6 +1065,7 @@
       "description": "RPE inserito dallo staff",
       "sectionStaff": "Da inserire dallo staff",
       "sectionNoReply": "Non hanno risposto",
+      "sectionAthlete": "Già inserito dall'atleta",
       "fillAllPrefix": "Compila tutti con RPE",
       "fillAll": "Applica",
       "rpe": "RPE 0-10",
