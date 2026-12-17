@@ -422,7 +422,12 @@
     "sleepSourceDevice": "Device",
     "sleepSourceQuestionnaire": "Questionnaire",
     "sleepSourceMixed": "Mixed",
-    "sleepSourceUnknown": "Not specified"
+    "sleepSourceUnknown": "Not specified",
+    "rpeEntryMode": "RPE entry",
+    "rpeEntryModeEmail": "Email to athlete",
+    "rpeEntryModeStaff": "Staff",
+    "rpeEntryModeHint": "With Staff, the RPE is entered by the coach and no email is sent to the athlete",
+    "rpeStaffBadge": "Staff RPE"
   },
   "athlete": {
     "deleteWarning": "This action will permanently delete the athlete and all associated data. Are you sure you want to proceed?",

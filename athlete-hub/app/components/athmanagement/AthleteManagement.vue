@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AthleteCreateRequest, AthleteResponse, MailRequestDto, PreferredSleepSource } from '../../types/api'
+import type { AthleteCreateRequest, AthleteResponse, MailRequestDto, PreferredSleepSource, RpeEntryMode } from '../../types/api'
 import { Clipboard, ClipboardCheck, ClipboardList, Edit3, HelpCircle, Loader2, Mail, Plus, Search, Smartphone, Trash2, User, X } from 'lucide-vue-next'
 import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { computed } from 'vue'
@@ -46,7 +46,11 @@ const form = reactive({
   gender: 'F',
   tokenSleepId: '',
   preferredSleepSource: 'Unknown' as PreferredSleepSource,
+  rpeEntryMode: 'Email' as RpeEntryMode,
 })
+
+// Vero dopo che l'utente ha scelto a mano la modalità RPE: da lì in poi l'età non la cambia più
+const rpeModeTouched = ref(false)
 
 // UI state
 const searchQuery = ref('')
@@ -56,6 +60,41 @@ const sleepSourceOptions = computed(() => [
   { value: 'Questionnaire' as PreferredSleepSource, label: t('fields.sleepSourceQuestionnaire'), icon: ClipboardList },
   { value: 'Unknown' as PreferredSleepSource, label: t('fields.sleepSourceUnknown'), icon: HelpCircle },
 ])
+
+const rpeEntryModeOptions = computed(() => [
+  { value: 'Email' as RpeEntryMode, label: t('fields.rpeEntryModeEmail'), icon: Mail },
+  { value: 'Staff' as RpeEntryMode, label: t('fields.rpeEntryModeStaff'), icon: ClipboardList },
+])
+
+function selectRpeEntryMode(mode: RpeEntryMode) {
+  rpeModeTouched.value = true
+  form.rpeEntryMode = mode
+}
+
+function isMinor(birthDate: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate))
+    return false
+  const [y, m, d] = birthDate.split('-').map(Number) as [number, number, number]
+  const birth = new Date(y, m - 1, d)
+  if (birth.getFullYear() !== y || birth.getMonth() !== m - 1 || birth.getDate() !== d)
+    return false
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  if (birth > today)
+    return false
+  const eighteenth = new Date(y + 18, m - 1, d)
+  return eighteenth > today
+}
+
+// Solo per un nuovo atleta e finché l'utente non ha toccato il campo: minorenne => Staff
+watch(
+  () => form.birthDate,
+  (value) => {
+    if (editingId.value !== null || rpeModeTouched.value)
+      return
+    form.rpeEntryMode = isMinor(value) ? 'Staff' : 'Email'
+  },
+)
 
 const displayedAthletes = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
@@ -83,13 +122,14 @@ function validateForm(): boolean {
     return false
   }
 
-  if (!form.email.trim()) {
+  // Email obbligatoria solo con modalità Email; con Staff è facoltativa ma, se presente, valida
+  if (form.rpeEntryMode === 'Email' && !form.email.trim()) {
     handler.handleError(new Error(t('athlete.errors.emailRequired')))
     return false
   }
 
   const emailRegex = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/
-  if (!emailRegex.test(form.email)) {
+  if (form.email.trim() && !emailRegex.test(form.email.trim())) {
     handler.handleError(new Error(t('athlete.errors.emailInvalid')))
     return false
   }
@@ -162,12 +202,13 @@ async function saveAthlete() {
     return
 
   try {
+    const payload = { ...form, email: form.email.trim() || null }
     if (editingId.value !== null) {
-      await athleteApi.update(editingId.value, form)
+      await athleteApi.update(editingId.value, payload)
       notifications.success('', t('athlete.success.updated'))
     }
     else {
-      await athleteApi.create(form as AthleteCreateRequest)
+      await athleteApi.create(payload as AthleteCreateRequest)
       notifications.success('', t('athlete.success.created'))
     }
     // re-sync store
@@ -199,12 +240,13 @@ async function confirmDelete() {
 // ---------------- UI ----------------
 function editAthlete(a: AthleteResponse) {
   editingId.value = a.id
+  rpeModeTouched.value = true
   const formattedDate = a.dateOfBirth ? a.dateOfBirth.split('T')[0] : ''
 
   Object.assign(form, {
     firstName: a.firstName,
     lastName: a.lastName,
-    email: a.email,
+    email: a.email ?? '',
     sportCategory: a.sportCategory,
     birthDate: formattedDate,
     weight: a.weight,
@@ -212,6 +254,7 @@ function editAthlete(a: AthleteResponse) {
     gender: a.gender || 'F',
     tokenSleepId: a.tokenSleepId,
     preferredSleepSource: (a.preferredSleepSource ?? 'Unknown') as PreferredSleepSource,
+    rpeEntryMode: (a.rpeEntryMode ?? 'Email') as RpeEntryMode,
   })
 
   emit('update:showForm', true)
@@ -251,6 +294,7 @@ watch(
 
 function resetForm() {
   editingId.value = null
+  rpeModeTouched.value = false
   Object.assign(form, {
     firstName: '',
     lastName: '',
@@ -262,6 +306,7 @@ function resetForm() {
     gender: 'F',
     tokenSleepId: '',
     preferredSleepSource: 'Unknown' as PreferredSleepSource,
+    rpeEntryMode: 'Email' as RpeEntryMode,
   })
 
   emit('update:showForm', false)
@@ -495,6 +540,29 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
             </div>
             <p class="text-[10px] text-muted-foreground ml-1 mt-0.5">{{ t('fields.sleepSourceHint') }}</p>
           </div>
+
+          <!-- RPE entry mode — full width row -->
+          <div class="space-y-1.5 col-span-full">
+            <label class="text-[11px] font-bold uppercase ml-1 text-muted-foreground block h-4">{{ t('fields.rpeEntryMode') }}</label>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="opt in rpeEntryModeOptions"
+                :key="opt.value"
+                type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all"
+                :class="form.rpeEntryMode === opt.value
+                  ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                  : 'bg-background text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'"
+                @click="selectRpeEntryMode(opt.value)"
+              >
+                <component :is="opt.icon" class="h-3.5 w-3.5" />
+                {{ opt.label }}
+              </button>
+            </div>
+            <p class="text-[10px] text-muted-foreground ml-1 mt-0.5">
+              {{ t('fields.rpeEntryModeHint') }}
+            </p>
+          </div>
         </CardContent>
 
         <CardFooter class="flex justify-end gap-2 bg-muted/50 p-4 mt-2">
@@ -533,6 +601,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
               <div class="flex items-center gap-2">
                 <Badge variant="secondary" class="text-[10px] font-bold px-2 py-0">
                   {{ athlete.sportCategory }}
+                </Badge>
+                <Badge v-if="athlete.rpeEntryMode === 'Staff'" variant="outline" class="text-[10px] font-bold px-2 py-0">
+                  {{ t('fields.rpeStaffBadge') }}
                 </Badge>
                 <span class="text-[11px] text-muted-foreground italic truncate">
                   {{ athlete.email }}
