@@ -11,6 +11,7 @@ import LoadBaselineDialog from '@/components/athelete/LoadBaselineDialog.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { formatInjuryDate, injuryDaysOut } from '@/lib/injuryDays'
 import { athleteApi } from '~/api/business'
 import { useMonitoring } from '~/composables/useMonitoring'
 import { useAnalyticsService } from '~/services/dataService'
@@ -247,7 +248,8 @@ const injuryTimeline = computed(() => {
     const start = new Date(i.date)
     const isActive = i.status.toLowerCase() === 'active'
     const isRehab = i.status.toLowerCase().includes('rehab')
-    const end = isActive ? today : new Date(start.getTime() + Math.max(1, i.daysOut ?? 1) * 86400000)
+    // Attivo o in riabilitazione: ancora fuori, la barra arriva a oggi
+    const end = (isActive || isRehab) ? today : new Date(start.getTime() + Math.max(1, i.daysOut ?? 1) * 86400000)
     const leftPct = Math.max(0, (start.getTime() - rangeStart.getTime()) / rangeMs * 100)
     const rawRight = (end.getTime() - rangeStart.getTime()) / rangeMs * 100
     const rightPct = Math.min(100, rawRight)
@@ -758,10 +760,10 @@ const rpeLoadSessions = computed(() =>
                 <li v-for="injury in injuries" :key="injury.date + injury.injury" class="flex justify-between items-center p-2.5 rounded-lg border hover:bg-muted/40 transition-colors">
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium truncate">{{ injury.injury }}</p>
-                    <p class="text-[11px] text-muted-foreground">{{ new Date(injury.date).toLocaleDateString() }}</p>
+                    <p class="text-[11px] text-muted-foreground">{{ formatInjuryDate(injury.date) }}</p>
                   </div>
                   <span class="ml-3 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold" :class="getInjuryBadgeClass(injury.status)">
-                    {{ translateInjuryStatus(injury.status) }} · {{ injury.daysOut }}{{ t('common.days_short') }}
+                    {{ translateInjuryStatus(injury.status) }} · {{ injuryDaysOut(injury, injury.status.toLowerCase() === 'returned') }}{{ t('common.days_short') }}
                   </span>
                 </li>
               </ul>

@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatInjuryDate, injuryDaysOut, isoDatePart, localIsoToday } from '@/lib/injuryDays'
 import notifications from '@/lib/notificationService'
 import { useInjuryService } from '~/services/dataService'
 
@@ -55,7 +56,7 @@ interface InjuryForm {
 
 const injuryForm = reactive<InjuryForm>({
   id: null,
-  date: new Date().toISOString().split('T')[0] ?? '',
+  date: localIsoToday(),
   injury: '',
   category: 0,
   severity: 0,
@@ -85,7 +86,7 @@ async function handleSave() {
     return
   }
 
-  const validDate: string = (injuryForm.date || new Date().toISOString().split('T')[0]) ?? ''
+  const validDate: string = injuryForm.date || localIsoToday()
 
   try {
     if (injuryForm.id) {
@@ -150,13 +151,13 @@ function openDialog(injury: InjuryResponseDTO | null = null) {
   if (injury) {
     Object.assign(injuryForm, {
       id: injury.id,
-      date: injury.date ? injury.date.split('T')[0] : new Date().toISOString().split('T')[0],
+      date: injury.date ? isoDatePart(injury.date) : localIsoToday(),
       injury: injury.injury,
       category: injury.category,
       severity: injury.severity,
       status: injury.status,
       bodyLocation: injury.bodyLocation || '',
-      expectedReturnDate: injury.expectedReturnDate ? injury.expectedReturnDate.split('T')[0] : '',
+      expectedReturnDate: injury.expectedReturnDate ? isoDatePart(injury.expectedReturnDate) : '',
     })
   }
   else {
@@ -168,7 +169,7 @@ function openDialog(injury: InjuryResponseDTO | null = null) {
 function resetForm() {
   Object.assign(injuryForm, {
     id: null,
-    date: new Date().toISOString().split('T')[0],
+    date: localIsoToday(),
     injury: '',
     category: 0,
     severity: 0,
@@ -246,7 +247,7 @@ watch(() => props.athleteId, () => {
               />
               <span class="text-[9px] font-black uppercase">{{ t(`injuries.statuses.${item.status === 0 ? 'active' : item.status === 1 ? 'rehab' : 'returned'}`) }}</span>
             </div>
-            <span class="text-[10px] font-mono font-bold">{{ new Date(item.date).toLocaleDateString() }}</span>
+            <span class="text-[10px] font-mono font-bold">{{ formatInjuryDate(item.date) }}</span>
           </div>
 
           <div class="flex justify-between items-center px-1">
@@ -256,7 +257,7 @@ watch(() => props.athleteId, () => {
             </div>
             <div class="flex flex-col text-right">
               <span class="text-[8px] font-bold text-muted-foreground uppercase">{{ t('injuries.fields.daysOut') }}</span>
-              <span class="font-black text-[10px] text-primary">{{ item.daysOut }} gg</span>
+              <span class="font-black text-[10px] text-primary">{{ injuryDaysOut(item, item.status === 2) }} gg</span>
             </div>
           </div>
 
