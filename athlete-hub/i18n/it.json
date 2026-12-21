@@ -606,7 +606,7 @@
     "description": "Pianifica e gestisci gli allenamenti e gli eventi del team",
     "infoTooltip": "Una volta inserita l'attività, se è completata, potrai aprirla in modifica tramite il tasto pennina e marcarla come conclusa per inviare la RPE all'atleta.",
     "placeholders": {
-      "timeFormat": "00:00.00",
+      "timeFormat": "es. 3,52 o 1:23,40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -704,6 +704,7 @@
     },
     "validation": {
       "noResults": "Inserisci almeno un risultato prima di salvare",
+      "invalidValue": "Valore non valido per {athlete}, {metric}",
       "selectAthlete": "Seleziona almeno un atleta",
       "validationError": "Per favore compila tutti i campi visualizzati"
     },

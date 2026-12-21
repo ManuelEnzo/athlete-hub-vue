@@ -5,6 +5,7 @@ import type {
   AthleteResponse,
   CalendarEventCreateRequest,
   CalendarEventResponse,
+  MetricDto,
   TestEntryGridDto,
   TestResultSaveDto,
 } from '@/types/api'
@@ -31,6 +32,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
+import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
 import { athleteApi } from '../../api/business'
 // Config & Types
 import { EVENT_CONFIG, EVENT_TYPES } from '../../constants/eventConfig'
@@ -89,6 +92,8 @@ const titleInputRef = ref<HTMLInputElement | null>(null)
 // Test Grid
 const selectedGridData = ref<TestEntryGridDto | null>(null)
 const resultsMap = reactive<Record<number, Record<number, string>>>({})
+// Celle che hanno bloccato il salvataggio, segnate finché non vengono modificate
+const invalidCells = reactive(new Set<string>())
 
 // Date Management
 const dateNow = new Date()
@@ -344,12 +349,17 @@ function updateValue(athleteId: number, metricId: number, val: string) {
   if (!resultsMap[athleteId])
     resultsMap[athleteId] = {}
   resultsMap[athleteId][metricId] = val
+  invalidCells.delete(cellKey(athleteId, metricId))
 }
 
-function getPlaceholder(type: number | undefined) {
-  if (type === 1)
-    return t('calendar.placeholders.timeFormat')
-  if (type === 2)
+function cellKey(athleteId: number, metricId: number) {
+  return `${athleteId}-${metricId}`
+}
+
+function getPlaceholder(metric: MetricDto) {
+  if (metric.dataType === 1)
+    return isSecondsTime(metric) ? t('calendar.placeholders.timeFormat') : ''
+  if (metric.dataType === 2)
     return t('calendar.placeholders.level')
   return t('calendar.placeholders.empty')
 }
@@ -432,6 +442,7 @@ async function openTestGrid(eventId: number) {
       return
 
     Object.keys(resultsMap).forEach(key => delete resultsMap[Number(key)])
+    invalidCells.clear()
 
     selectedGridData.value = grid
     grid.athletes.forEach((athlete: AthleteEntryDto) => {
@@ -458,18 +469,26 @@ async function saveTestResults() {
     return
 
   const currentGrid = selectedGridData.value
-  const validMetricIds = new Set(currentGrid.metrics.map(m => m.id))
   const resultsToSave: TestResultSaveDto[] = []
+  let firstInvalid: { athlete: string, metric: string } | null = null
+  invalidCells.clear()
 
-  Object.entries(resultsMap).forEach(([athId, metrics]) => {
-    Object.entries(metrics).forEach(([mId, val]) => {
-      const metricId = Number(mId)
-      const parsedVal = Number.parseFloat(String(val).replace(',', '.'))
-      if (validMetricIds.has(metricId) && !Number.isNaN(parsedVal)) {
-        resultsToSave.push({ athleteId: Number(athId), testMetricId: metricId, value: parsedVal })
+  // Il server elimina le celle assenti dall'invio: un testo non valido blocca il salvataggio, non si salta
+  for (const athlete of currentGrid.athletes) {
+    for (const metric of currentGrid.metrics) {
+      const parsed = parseTestValue(resultsMap[athlete.id]?.[metric.id] ?? '', metric)
+      if (!parsed.ok) {
+        invalidCells.add(cellKey(athlete.id, metric.id))
+        firstInvalid ??= { athlete: athlete.fullName, metric: metric.name }
       }
-    })
-  })
+      else if (parsed.value !== null) {
+        resultsToSave.push({ athleteId: athlete.id, testMetricId: metric.id, value: parsed.value })
+      }
+    }
+  }
+
+  if (firstInvalid)
+    return notifications.error(t('calendar.validation.invalidValue', firstInvalid))
 
   if (!resultsToSave.length)
     return notifications.error(t('calendar.validation.noResults'))
@@ -482,8 +501,8 @@ async function saveTestResults() {
     isTestGridOpen.value = false
     await openStaffRpeIfNeeded(currentGrid.eventId)
   }
-  catch {
-    notifications.error(t('calendar.errors.saveResults'))
+  catch (error) {
+    notifications.error(getServerErrorMessage(error) || t('calendar.errors.saveResults'))
   }
   finally {
     isLoading.value = false
@@ -858,11 +877,12 @@ onMounted(async () => {
                 >
                   <div class="relative flex items-center group w-full max-w-[160px] md:max-w-[180px] mx-auto">
                     <input
-                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary pr-10 transition-all box-border"
+                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary pr-10 transition-all box-border aria-invalid:border-destructive aria-invalid:bg-destructive/5"
                       :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
-                      :type="metric.dataType === 1 ? 'number' : 'text'"
-                      :value="resultsMap[athlete.id]?.[metric.id] || ''"
-                      :placeholder="getPlaceholder(metric.dataType)"
+                      type="text" :inputmode="testValueInputMode(metric)"
+                      :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
+                      :placeholder="getPlaceholder(metric)"
+                      :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
                       @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                     >
                     <span
@@ -890,10 +910,12 @@ onMounted(async () => {
                     {{ metric.name }} <span class="text-primary text-[9px]">({{ metric.unit || '--' }})</span>
                   </div>
                   <input
-                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary transition-all box-border"
+                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary transition-all box-border aria-invalid:border-destructive aria-invalid:bg-destructive/5"
                     :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
-                    :type="metric.dataType === 1 ? 'number' : 'text'" :value="resultsMap[athlete.id]?.[metric.id] || ''"
-                    :placeholder="getPlaceholder(metric.dataType)"
+                    type="text" :inputmode="testValueInputMode(metric)"
+                    :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
+                    :placeholder="getPlaceholder(metric)"
+                    :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
                     @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                   >
                 </div>

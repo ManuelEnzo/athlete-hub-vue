@@ -614,7 +614,7 @@
     "infoTooltip": "Once you've entered the activity, if it's completed you can open it for editing using the edit (pen) button and mark it as completed to send the RPE to the athlete.",
     "description": "Plan and manage team training sessions and events",
     "placeholders": {
-      "timeFormat": "00:00.00",
+      "timeFormat": "e.g. 3.52 or 1:23.40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -723,6 +723,7 @@
     },
     "validation": {
       "noResults": "No results found",
+      "invalidValue": "Invalid value for {athlete}, {metric}",
       "selectAthlete": "Select at least one athlete",
       "validationError": "Please fill all displayed fields"
     },
