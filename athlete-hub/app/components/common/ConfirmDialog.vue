@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Loader2 } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description?: string
   /** Avviso in evidenza sotto il testo (es. "l'operazione è irreversibile") */
@@ -12,6 +13,8 @@ withDefaults(defineProps<{
   confirmLabel?: string
   loading?: boolean
   destructive?: boolean
+  /** Con `loading` il dialogo non si chiude: né Annulla, né X, né Esc, né clic fuori */
+  lockWhileLoading?: boolean
 }>(), {
   destructive: true,
 })
@@ -21,11 +24,19 @@ const emit = defineEmits<{ confirm: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()
+
+const isLocked = computed(() => props.lockWhileLoading && props.loading)
+
+function onOpenChange(value: boolean) {
+  if (!isLocked.value)
+    open.value = value
+}
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="sm:max-w-md">
+  <Dialog :open="open" @update:open="onOpenChange">
+    <!-- La X è il pulsante figlio diretto di DialogContent: bloccata va anche spenta a vista -->
+    <DialogContent class="sm:max-w-md" :class="{ '[&>button]:pointer-events-none [&>button]:opacity-30': isLocked }">
       <DialogHeader>
         <DialogTitle>{{ title }}</DialogTitle>
         <DialogDescription v-if="description">
@@ -41,7 +52,7 @@ const { t } = useI18n()
         </p>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variant="ghost" @click="open = false">
+        <Button variant="ghost" :disabled="isLocked" @click="open = false">
           {{ t('common.cancel') }}
         </Button>
         <Button :variant="destructive ? 'destructive' : 'default'" :disabled="loading" @click="emit('confirm')">

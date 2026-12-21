@@ -548,7 +548,7 @@
     "metrics": "Metriche Associate",
     "addMetric": "Aggiungi Metrica",
     "metricName": "Nome Metrica (es. Salto)",
-    "unit": "Unità (es. cm, sec)",
+    "unit": "Unità (es. cm, s)",
     "dataType": "Tipo Dato",
     "standardValue": "Valore Standard",
     "saveSuccess": "Test salvato con successo",
@@ -577,13 +577,13 @@
       "testsCount": "Test"
     },
     "statuses": {
-      "Better": "Migliorato",
-      "Worse": "Peggiorato",
-      "Unknown": "Sconosciuto",
+      "Better": "Standard raggiunto",
+      "Worse": "Standard non raggiunto",
+      "Unknown": "Senza standard",
       "Missing": "Nessun risultato"
     },
-    "positive": "Sopra lo standard",
-    "negative": "Sotto lo standard",
+    "positive": "Standard raggiunto",
+    "negative": "Standard non raggiunto",
     "lowerIsBetter": "{name} (meno è meglio)",
     "noStandards": "Aggiungi i valori standard in Impostazioni test per vedere il confronto"
   },
@@ -606,7 +606,7 @@
     "description": "Pianifica e gestisci gli allenamenti e gli eventi del team",
     "infoTooltip": "Una volta inserita l'attività, se è completata, potrai aprirla in modifica tramite il tasto pennina e marcarla come conclusa per inviare la RPE all'atleta.",
     "placeholders": {
-      "timeFormat": "es. 3,52 o 1:23,40",
+      "timeFormat": "1:23,40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -692,7 +692,7 @@
       "resultsSaved": "Risultati salvati con successo"
     },
     "clearResults": {
-      "title": "Cancellare tutti i risultati di questo test?"
+      "title": "Cancellare i risultati degli atleti presenti in questo test?"
     },
     "delete": {
       "title": "Elimina Sessione",
@@ -1227,8 +1227,10 @@
     "betterResult": "Risultato migliore",
     "higher": "Più alto",
     "lower": "Più basso",
-    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. 4,2)",
-    "invalidStandardValueAt": "Il valore standard della metrica n. {position} non è un numero valido (es. 4,2)"
+    "standardExample": "4,2",
+    "standardExampleTime": "4,2 o 1:23,40",
+    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. {example})",
+    "invalidStandardValueAt": "Il valore standard della metrica n. {position} non è un numero valido (es. {example})"
   },
   "injuries": {
     "title": "Centro Medico",

@@ -41,7 +41,7 @@ import notifications from '@/lib/notificationService'
 import { athleteApi } from '~/api/business'
 import { MetricDataType } from '~/types/api'
 import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
-import { parseTestValue, testValueInputMode } from '~/utils/testValue'
+import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
 
 const { t } = useI18n()
 
@@ -132,9 +132,10 @@ async function saveTest() {
     const standard = parseTestValue(String(metric.standardValue ?? ''), metric)
     if (!standard.ok) {
       const name = metric.name.trim()
+      const example = t(isSecondsTime(metric) ? 'testManagement.standardExampleTime' : 'testManagement.standardExample')
       notifications.error(name
-        ? t('testManagement.invalidStandardValue', { metric: name })
-        : t('testManagement.invalidStandardValueAt', { position: index + 1 }))
+        ? t('testManagement.invalidStandardValue', { metric: name, example })
+        : t('testManagement.invalidStandardValueAt', { position: index + 1, example }))
       return
     }
     metrics.push({ ...metric, standardValue: standard.value })
@@ -327,7 +328,7 @@ onMounted(fetchTests)
                   {{ t('testManagement.betterResult') }}
                 </label>
                 <Select
-                  :model-value="metric.isBetterHigher ? 'higher' : 'lower'"
+                  :model-value="metric.isBetterHigher == null ? undefined : metric.isBetterHigher ? 'higher' : 'lower'"
                   :disabled="saving"
                   @update:model-value="metric.isBetterHigher = $event === 'higher'"
                 >

@@ -71,7 +71,7 @@ const kpiTestsCount = computed(() => (comparisonsList.value ?? []).length)
 const athleteResults = computed(() => selectedComparison.value?.results ?? [])
 const positiveCount = computed(() => athleteResults.value.filter(r => r.status === 'Better').length)
 const negativeCount = computed(() => athleteResults.value.filter(r => r.status === 'Worse').length)
-const hasStandards = computed(() => metrics.value.some(m => m.standardValue != null))
+const hasStandards = computed(() => metrics.value.some(m => (m.standardValue ?? 0) > 0))
 
 const metricAvgSeries = computed(() => {
   const st = selectedTest.value
@@ -122,7 +122,7 @@ const tableRows = computed(() => {
   return metrics.value.map((m: any) => {
     const r = getResultFor(m.id)
     const delta = r && r.delta != null ? Number(r.delta) : null
-    const percent = r && r.percentOfStandard != null ? Math.round(r.percentOfStandard) + '%' : null
+    const percent = r && r.percentOfStandard != null ? Math.round(r.percentOfStandard * 10) / 10 + '%' : null
     const status = r?.status ?? null
     const deltaTone = status === 'Better' ? 'success' as const : (status === 'Worse' ? 'danger' as const : 'neutral' as const)
     const pClass = status === 'Better' ? 'text-success-ink' : (status === 'Worse' ? 'text-danger-ink' : 'text-muted-foreground')

@@ -16,7 +16,7 @@ const MINUTES_SECONDS = /^(\d+):([0-5]\d(?:[.,]\d+)?)$/
 
 /** Tempo misurato in secondi: l'unico che si può scrivere come minuti:secondi. */
 export function isSecondsTime(metric: TestValueMetric): boolean {
-  return metric.dataType === TIME && metric.unit?.trim().toLowerCase() === 's'
+  return metric.dataType === TIME && ['s', 'sec'].includes(metric.unit?.trim().toLowerCase())
 }
 
 /** Le tastiere numeriche dei telefoni possono non avere né il meno né i due punti. */

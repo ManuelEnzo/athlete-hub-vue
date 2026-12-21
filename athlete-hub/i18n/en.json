@@ -557,7 +557,7 @@
     "metrics": "Metriche Associate",
     "addMetric": "Aggiungi Metrica",
     "metricName": "Nome Metrica (es. Salto)",
-    "unit": "Unità (es. cm, sec)",
+    "unit": "Unità (es. cm, s)",
     "dataType": "Tipo Dato",
     "standardValue": "Valore Standard",
     "saveSuccess": "Test salvato con successo",
@@ -586,13 +586,13 @@
       "testsCount": "Tests"
     },
     "statuses": {
-      "Better": "Improved",
-      "Worse": "Worsened",
-      "Unknown": "Unknown",
+      "Better": "Standard met",
+      "Worse": "Standard not met",
+      "Unknown": "No standard",
       "Missing": "No result"
     },
-    "positive": "Above standard",
-    "negative": "Below standard",
+    "positive": "Standard met",
+    "negative": "Standard not met",
     "lowerIsBetter": "{name} (lower is better)",
     "noStandards": "Add the standard values in Test settings to see the comparison"
   },
@@ -614,7 +614,7 @@
     "infoTooltip": "Once you've entered the activity, if it's completed you can open it for editing using the edit (pen) button and mark it as completed to send the RPE to the athlete.",
     "description": "Plan and manage team training sessions and events",
     "placeholders": {
-      "timeFormat": "e.g. 3.52 or 1:23.40",
+      "timeFormat": "1:23.40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -704,7 +704,7 @@
       "metrics": "Associated Metrics",
       "addMetric": "Add Metric",
       "metricName": "Metric Name (e.g., Jump)",
-      "unit": "Unit (e.g., cm, sec)",
+      "unit": "Unit (e.g., cm, s)",
       "dataType": "Data Type",
       "standardValue": "Standard Value",
       "saveSuccess": "Test saved successfully",
@@ -722,7 +722,7 @@
       "resultsSaved": "Results saved successfully"
     },
     "clearResults": {
-      "title": "Delete all the results of this test?"
+      "title": "Delete the results of the athletes listed in this test?"
     },
     "validation": {
       "noResults": "No results found",
@@ -1239,8 +1239,10 @@
     "betterResult": "Better result",
     "higher": "Higher",
     "lower": "Lower",
-    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. 4.2)",
-    "invalidStandardValueAt": "The standard value of metric no. {position} is not a valid number (e.g. 4.2)"
+    "standardExample": "4.2",
+    "standardExampleTime": "4.2 or 1:23.40",
+    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. {example})",
+    "invalidStandardValueAt": "The standard value of metric no. {position} is not a valid number (e.g. {example})"
   },
   "injuries": {
     "title": "Medical Center",

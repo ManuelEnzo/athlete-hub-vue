@@ -59,6 +59,8 @@ test('tempi in secondi, anche come minuti:secondi', () => {
   accepts('0:59', seconds, 59)
   accepts('3,52', seconds, 3.52)
   accepts('1:23', { dataType: 1, unit: ' S ' }, 83)
+  accepts('1:23,40', { dataType: 1, unit: 'sec' }, 83.4)
+  accepts('1:23', { dataType: 1, unit: ' SEC ' }, 83)
 })
 
 test('risultato arrotondato a 3 decimali', () => {
@@ -68,6 +70,8 @@ test('risultato arrotondato a 3 decimali', () => {
 
 test('minuti:secondi solo per i tempi in secondi', () => {
   rejects('1:23', millis)
+  rejects('1:23', { dataType: 1, unit: 'secondi' })
+  rejects('1:23', { dataType: 1, unit: 'min' })
   rejects('1:23', numeric)
   rejects('1:23', level)
   rejects('1:23', { dataType: 0, unit: 's' })
@@ -81,9 +85,10 @@ test('testi che non sono un numero', () => {
     rejects(raw, numeric)
 })
 
-test('unità "s" riconosciuta senza badare a spazi e maiuscole', () => {
+test('unità "s" e "sec" riconosciute senza badare a spazi e maiuscole', () => {
   assert.equal(isSecondsTime(seconds), true)
   assert.equal(isSecondsTime({ dataType: 1, unit: ' S ' }), true)
+  assert.equal(isSecondsTime({ dataType: 1, unit: ' Sec ' }), true)
   assert.equal(isSecondsTime(millis), false)
   assert.equal(isSecondsTime({ dataType: 0, unit: 's' }), false)
 })

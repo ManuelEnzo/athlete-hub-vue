@@ -857,7 +857,10 @@ onMounted(async () => {
             <ClipboardList class="h-4 w-4 md:h-5 md:w-5 text-primary" /> <span class="truncate">{{
               selectedGridData?.testName }}</span>
           </CardTitle>
-          <Button :aria-label="t('common.close')" variant="ghost" size="icon" @click="isTestGridOpen = false">
+          <Button
+            :aria-label="t('common.close')" variant="ghost" size="icon" :disabled="isSavingResults"
+            @click="isTestGridOpen = false"
+          >
             <X class="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
           </Button>
         </CardHeader>
@@ -948,7 +951,10 @@ onMounted(async () => {
           </div>
         </CardContent>
         <CardFooter class="flex justify-end gap-2 border-t p-4 md:p-6 bg-muted/20">
-          <Button variant="ghost" size="sm" class="text-xs md:text-sm h-8 md:h-10" @click="isTestGridOpen = false">
+          <Button
+            variant="ghost" size="sm" class="text-xs md:text-sm h-8 md:h-10" :disabled="isSavingResults"
+            @click="isTestGridOpen = false"
+          >
             {{
               t('common.cancel') }}
           </Button>
@@ -968,6 +974,7 @@ onMounted(async () => {
       :title="t('calendar.clearResults.title')"
       :description="t('calendar.delete.description')"
       :loading="isSavingResults"
+      lock-while-loading
       @confirm="confirmClearResults"
     />
 
