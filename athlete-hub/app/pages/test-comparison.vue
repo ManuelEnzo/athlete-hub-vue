@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAthletesStore } from '~/stores/athletesStore'
 
 const { t } = useI18n()
-const { palette, baseOptions } = useChartTheme()
+const { baseOptions } = useChartTheme()
 
 const svc = useTestService()
 const { data, loading, error } = svc
@@ -68,50 +68,10 @@ watch(selectedAthleteId, async (val) => {
 const metrics = computed(() => selectedTest.value?.metrics ?? [])
 
 const kpiTestsCount = computed(() => (comparisonsList.value ?? []).length)
-const kpiAvgDelta = computed(() => {
-  const vals: number[] = (comparisonsList.value ?? []).flatMap(c =>
-    (c.athleteComparisons ?? []).flatMap((a: any) => (a.results ?? []).map((r: any) => Number(r.delta)).filter((v: number) => !Number.isNaN(v)))
-  )
-  if (vals.length === 0) return null
-  return Math.round((vals.reduce((s, n) => s + n, 0) / vals.length) * 100) / 100
-})
-
-const kpiBestMetric = computed(() => {
-  const map = new Map<string, number>()
-  ;(comparisonsList.value ?? []).forEach(c => {
-    (c.athleteComparisons ?? []).forEach((a: any) => {
-      (a.results ?? []).forEach((r: any) => {
-        const m = metrics.value.find((mm: any) => mm.id === r.metricId)
-        if (!m) return
-        const val = Number(r.value)
-        const prev = map.get(m.name) ?? -Infinity
-        if (!Number.isNaN(val) && val > prev) map.set(m.name, val)
-      })
-    })
-  })
-  if (map.size === 0) return null
-  let best: string | null = null
-  let bestVal = -Infinity
-  for (const [k, v] of map) {
-    if (v > bestVal) { bestVal = v; best = k }
-  }
-  return best
-})
-
 const athleteResults = computed(() => selectedComparison.value?.results ?? [])
-const positiveCount = computed(() => athleteResults.value.filter(r => Number(r.delta) > 0).length)
-const negativeCount = computed(() => athleteResults.value.filter(r => Number(r.delta) < 0).length)
-const bestDeltaMetric = computed(() => {
-  const res = athleteResults.value
-  if (!res || res.length === 0) return null
-  let best: any = null
-  res.forEach(r => {
-    if (!best || Number(r.delta) > Number(best.delta)) best = r
-  })
-  if (!best) return null
-  const m = selectedTest.value?.metrics?.find((mm: any) => mm.id === best.metricId)
-  return m ? `${m.name} (${best.delta > 0 ? '+' : ''}${best.delta})` : null
-})
+const positiveCount = computed(() => athleteResults.value.filter(r => r.status === 'Better').length)
+const negativeCount = computed(() => athleteResults.value.filter(r => r.status === 'Worse').length)
+const hasStandards = computed(() => metrics.value.some(m => m.standardValue != null))
 
 const metricAvgSeries = computed(() => {
   const st = selectedTest.value
@@ -132,7 +92,7 @@ const metricAvgSeries = computed(() => {
 
 const metricAvgOptions = computed<ApexOptions>(() => ({
   xaxis: {
-    categories: metrics.value.map((m: any) => m.name),
+    categories: metrics.value.map(m => m.isBetterHigher ? m.name : t('testComparison.lowerIsBetter', { name: m.name })),
     labels: { rotate: -35, hideOverlappingLabels: true },
     title: { text: t('testComparison.metric') },
   },
@@ -153,46 +113,6 @@ const metricAvgOptions = computed<ApexOptions>(() => ({
   ],
 }))
 
-const metricDeltaSeries = computed(() => {
-  const st = selectedTest.value
-  if (!st) return []
-  const names = (st.metrics ?? []).map((m: any) => m.name)
-  const vals = names.map((n: string) => {
-    const deltas: number[] = (st.athleteComparisons ?? []).flatMap((a: any) =>
-      (a.results ?? []).filter((r: any) => {
-        const metric = st.metrics.find((mm: any) => mm.id === r.metricId)
-        return metric && metric.name === n && r.delta != null
-      }).map((r: any) => Number(r.delta))
-    )
-    if (deltas.length === 0) return null
-    return Math.round((deltas.reduce((s, x) => s + x, 0) / deltas.length) * 100) / 100
-  })
-  return [{ name: t('testComparison.delta'), data: vals }]
-})
-
-const metricDeltaOptions = computed<ApexOptions>(() => ({
-  colors: [palette.value[1]],
-  xaxis: {
-    categories: metrics.value.map((m: any) => m.name),
-    labels: { rotate: -35, hideOverlappingLabels: true },
-    title: { text: t('testComparison.metric') },
-  },
-  yaxis: {
-    labels: { formatter: (v: number) => `${v}` },
-    title: { text: t('testComparison.delta') },
-  },
-  tooltip: {
-    shared: true,
-    intersect: false,
-    y: { formatter: (v: number) => (v == null ? '-' : `${v}`) },
-  },
-  dataLabels: { enabled: false },
-  legend: { show: false },
-  responsive: [
-    { breakpoint: 768, options: { xaxis: { labels: { rotate: -25 } } } },
-  ],
-}))
-
 function getStatusLabel(status?: string | null) {
   if (!status) return '-'
   return t(`testComparison.statuses.${status}`) ?? status
@@ -204,7 +124,7 @@ const tableRows = computed(() => {
     const delta = r && r.delta != null ? Number(r.delta) : null
     const percent = r && r.percentOfStandard != null ? Math.round(r.percentOfStandard) + '%' : null
     const status = r?.status ?? null
-    const deltaTone = delta == null ? 'neutral' as const : (delta > 0 ? 'success' as const : (delta < 0 ? 'danger' as const : 'neutral' as const))
+    const deltaTone = status === 'Better' ? 'success' as const : (status === 'Worse' ? 'danger' as const : 'neutral' as const)
     const pClass = status === 'Better' ? 'text-success-ink' : (status === 'Worse' ? 'text-danger-ink' : 'text-muted-foreground')
     return { metric: m, value: r?.value ?? null, delta, deltaTone, deltaText: delta == null ? null : (delta > 0 ? `+${delta}` : `${delta}`), percent, percentClass: pClass, status }
   })
@@ -231,18 +151,10 @@ const tableRows = computed(() => {
 
     <div class="space-y-6">
       <!-- KPI summary row -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="grid grid-cols-3 gap-3">
         <div class="p-4 bg-card border border-border/60 rounded-xl">
           <div class="text-xs text-muted-foreground">{{ t('testComparison.kpi.testsCount') }}</div>
           <div class="text-2xl font-bold mt-1">{{ kpiTestsCount }}</div>
-        </div>
-        <div class="p-4 bg-card border border-border/60 rounded-xl">
-          <div class="text-xs text-muted-foreground">{{ t('testComparison.kpi.avgDelta') }}</div>
-          <div class="text-2xl font-bold mt-1">{{ kpiAvgDelta !== null ? kpiAvgDelta : '-' }}</div>
-        </div>
-        <div class="p-4 bg-card border border-border/60 rounded-xl">
-          <div class="text-xs text-muted-foreground">{{ t('testComparison.kpi.bestMetric') }}</div>
-          <div class="text-lg font-bold mt-1 truncate">{{ kpiBestMetric ?? '-' }}</div>
         </div>
         <div class="p-4 bg-card border border-border/60 rounded-xl">
           <div class="text-xs text-muted-foreground">{{ t('testComparison.positive') }}</div>
@@ -270,26 +182,20 @@ const tableRows = computed(() => {
           &nbsp;·&nbsp;{{ t('testComparison.eventId') }}: {{ selectedTest.eventId }}
         </div>
 
-        <!-- Charts row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-sm font-semibold">{{ t('testComparison.kpi.bestMetric') }}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AppChart type="bar" :height="220" :options="metricAvgOptions" :series="metricAvgSeries" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-sm font-semibold">{{ t('testComparison.delta') }}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AppChart type="bar" :height="220" :options="metricDeltaOptions" :series="metricDeltaSeries" />
-            </CardContent>
-          </Card>
-        </div>
+        <!-- Grafico delle percentuali -->
+        <Card class="mb-6">
+          <CardHeader>
+            <CardTitle class="text-sm font-semibold">{{ t('testComparison.percent') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p v-if="selectedTest && !hasStandards" class="py-8 text-center text-sm text-muted-foreground">
+              <NuxtLink to="/testmanagement" class="underline underline-offset-4 hover:text-foreground">
+                {{ t('testComparison.noStandards') }}
+              </NuxtLink>
+            </p>
+            <AppChart v-else type="bar" :height="220" :options="metricAvgOptions" :series="metricAvgSeries" />
+          </CardContent>
+        </Card>
 
         <div class="mb-3 text-xs text-muted-foreground">{{ t('testComparison.metricsCount') }}: {{ metrics.length }}</div>
 
@@ -322,7 +228,7 @@ const tableRows = computed(() => {
                   <span v-else class="text-muted-foreground">-</span>
                 </td>
                 <td class="px-3 py-2.5 align-top">
-                  <span :class="{'text-success-ink font-medium': row.status==='Better', 'text-danger-ink font-medium': row.status==='Worse', 'text-muted-foreground': !row.status}">
+                  <span :class="{'text-success-ink font-medium': row.status==='Better', 'text-danger-ink font-medium': row.status==='Worse', 'text-muted-foreground': row.status !== 'Better' && row.status !== 'Worse'}">
                     {{ getStatusLabel(row.status) }}
                   </span>
                 </td>

@@ -574,18 +574,18 @@
     "metricsCount": "Metriche",
     "eventId": "Evento",
     "kpi": {
-      "testsCount": "Test",
-      "avgDelta": "Delta Medio",
-      "bestMetric": "Migliore Metrica"
+      "testsCount": "Test"
     },
     "statuses": {
       "Better": "Migliorato",
       "Worse": "Peggiorato",
-      "Equal": "Invariato",
-      "Unknown": "Sconosciuto"
+      "Unknown": "Sconosciuto",
+      "Missing": "Nessun risultato"
     },
-    "positive": "Positivi",
-    "negative": "Negativi"
+    "positive": "Sopra lo standard",
+    "negative": "Sotto lo standard",
+    "lowerIsBetter": "{name} (meno è meglio)",
+    "noStandards": "Aggiungi i valori standard in Impostazioni test per vedere il confronto"
   },
   "calendar": {
     "grid": {

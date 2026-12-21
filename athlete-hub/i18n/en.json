@@ -583,18 +583,18 @@
     "metricsCount": "Metrics",
     "eventId": "Event",
     "kpi": {
-      "testsCount": "Tests",
-      "avgDelta": "Avg Delta",
-      "bestMetric": "Top Metric"
+      "testsCount": "Tests"
     },
     "statuses": {
       "Better": "Improved",
       "Worse": "Worsened",
-      "Equal": "No change",
-      "Unknown": "Unknown"
+      "Unknown": "Unknown",
+      "Missing": "No result"
     },
-    "positive": "Positive",
-    "negative": "Negative"
+    "positive": "Above standard",
+    "negative": "Below standard",
+    "lowerIsBetter": "{name} (lower is better)",
+    "noStandards": "Add the standard values in Test settings to see the comparison"
   },
   "calendar": {
     "grid": {
