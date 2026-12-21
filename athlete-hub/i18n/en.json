@@ -1230,7 +1230,12 @@
     "pageDescription": "Configure athletic test protocols and templates",
     "noMetrics": "No metrics defined.",
     "metricTypeNumber": "Number",
-    "metricTypeText": "Text"
+    "metricTypeTime": "Time",
+    "metricTypeLevel": "Level",
+    "betterResult": "Better result",
+    "higher": "Higher",
+    "lower": "Lower",
+    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. 4.2)"
   },
   "injuries": {
     "title": "Medical Center",

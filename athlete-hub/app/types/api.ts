@@ -206,7 +206,11 @@ export interface MetricDto {
   id: number
   name: string
   unit: string
-  dataType: number // (0: Numeric, 1: Time, 2: LevelStep)
+  dataType: MetricDataType
+  standardValue: number | null
+  isBetterHigher: boolean
+  normativeDataRef?: string | null
+  formula?: string | null
 }
 
 export interface AthleteEntryDto {
@@ -270,32 +274,21 @@ export interface TestDefinitionDto {
 }
 
 export enum MetricDataType {
-  Number = 0,
-  Text = 1,
-  Boolean = 2,
-  Duration = 3, // Esempio: mm:ss
+  Numeric = 0,
+  Time = 1,
+  LevelStep = 2,
 }
 
 export interface TestManagementCreateRequest {
   name: string
   description: string
-  metrics: MetricDto[] // Deve usare l'interfaccia sopra
+  metrics: MetricDto[]
 }
 
 export interface TestManagementUpdateRequest extends TestManagementCreateRequest {
   // In TypeScript solitamente l'ID viene passato nel path,
   // ma lo aggiungiamo qui se il tuo backend lo richiede nel body
   id?: number
-}
-
-export interface MetricDto {
-  id: number
-  name: string
-  unit: string
-  dataType: number
-  standardValue?: number | null // Il punto interrogativo è fondamentale
-  normativeDataRef?: string | null // Aggiungi questi per completezza
-  formula?: string | null
 }
 
 export interface RpeLinkQueueTokenRequestDto {

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import type {
+  MetricDto,
   TestDefinitionDto,
   TestManagementCreateRequest,
 } from '~/types/api'
 import {
   Hash,
+  Layers,
   Loader2,
   Pencil,
   PlusCircle,
   Ruler,
   Save,
+  Timer,
   Trash2,
-  Type,
 } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 
@@ -37,6 +39,8 @@ import { Textarea } from '@/components/ui/textarea'
 import notifications from '@/lib/notificationService'
 
 import { athleteApi } from '~/api/business'
+import { MetricDataType } from '~/types/api'
+import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
 
 const { t } = useI18n()
 
@@ -46,11 +50,19 @@ const loading = ref(false)
 const isFormVisible = ref(false)
 const editingId = ref<number | null>(null)
 
+const saving = ref(false)
+
 const testToDelete = ref<TestDefinitionDto | null>(null)
 const isDeleteDialogOpen = ref(false)
 
 // ---------------- FORM ----------------
-const form = ref<TestManagementCreateRequest>({
+// Nel modulo il valore standard è il testo digitato: la virgola decimale si converte al salvataggio
+type MetricForm = Omit<MetricDto, 'standardValue'> & { standardValue: string | number | null }
+
+// Metriche per cui il preparatore ha scelto il verso: il tipo non lo cambia più
+const chosenDirection = new WeakSet<MetricForm>()
+
+const form = ref<Omit<TestManagementCreateRequest, 'metrics'> & { metrics: MetricForm[] }>({
   name: '',
   description: '',
   metrics: [],
@@ -79,8 +91,9 @@ function addMetric() {
     id: 0,
     name: '',
     unit: '',
-    dataType: 0,
+    dataType: MetricDataType.Numeric,
     standardValue: null,
+    isBetterHigher: true,
     normativeDataRef: '',
     formula: '',
   })
@@ -88,6 +101,23 @@ function addMetric() {
 
 function removeMetric(index: number) {
   form.value.metrics.splice(index, 1)
+}
+
+// Sulle metriche nuove il tipo "Tempo" propone "Più basso"
+function suggestDirection(metric: MetricForm) {
+  if (metric.id === 0 && !chosenDirection.has(metric))
+    metric.isBetterHigher = metric.dataType !== MetricDataType.Time
+}
+
+// Vuoto → null; undefined = testo che non è un numero
+function parseStandardValue(value: string | number | null): number | null | undefined {
+  const text = String(value ?? '').trim().replace(',', '.')
+  if (!text)
+    return null
+  const number = Number(text)
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) && Number.isFinite(number)
+    ? number
+    : undefined
 }
 
 // ---------------- FORM MANAGEMENT ----------------
@@ -103,23 +133,40 @@ async function saveTest() {
     return
   }
 
+  if (saving.value)
+    return
+
+  const metrics: MetricDto[] = []
+  for (const metric of form.value.metrics) {
+    const standardValue = parseStandardValue(metric.standardValue)
+    if (standardValue === undefined) {
+      notifications.error(t('testManagement.invalidStandardValue', { metric: metric.name }))
+      return
+    }
+    metrics.push({ ...metric, standardValue })
+  }
+  const request: TestManagementCreateRequest = { ...form.value, metrics }
+
+  saving.value = true
   try {
-    let res
-    if (editingId.value) {
-      res = await athleteApi.testDefUpdate(editingId.value, form.value)
-    }
-    else {
-      res = await athleteApi.testDefCreate(form.value)
-    }
+    const res = editingId.value
+      ? await athleteApi.testDefUpdate(editingId.value, request)
+      : await athleteApi.testDefCreate(request)
 
     if (res.data.isSuccess) {
       notifications.success(t('tests.saveSuccess'))
       resetForm()
       fetchTests()
     }
+    else {
+      notifications.error(res.data.error?.message || t('common.error'))
+    }
   }
-  catch {
-    notifications.error(t('common.error'))
+  catch (error) {
+    notifications.error(getServerErrorMessage(error) || t('common.error'))
+  }
+  finally {
+    saving.value = false
   }
 }
 
@@ -148,9 +195,12 @@ async function confirmDelete() {
         t => t.id !== testToDelete.value!.id,
       )
     }
+    else {
+      notifications.error(res.data.error?.message || t('common.error'))
+    }
   }
-  catch {
-    notifications.error(t('common.error'))
+  catch (error) {
+    notifications.error(getServerErrorMessage(error) || t('common.error'))
   }
   finally {
     isDeleteDialogOpen.value = false
@@ -177,6 +227,7 @@ onMounted(fetchTests)
 
       <Button
         :variant="isFormVisible ? 'secondary' : 'default'"
+        :disabled="saving"
         @click="isFormVisible ? resetForm() : isFormVisible = true"
       >
         <PlusCircle v-if="!isFormVisible" class="h-4 w-4 mr-2" />
@@ -249,34 +300,61 @@ onMounted(fetchTests)
                 <Input v-model="metric.unit" />
               </div>
 
-              <div class="md:col-span-3 space-y-1">
+              <div class="md:col-span-2 space-y-1">
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.dataType') }}
                 </label>
-                <Select v-model="metric.dataType">
+                <Select v-model="metric.dataType" @update:model-value="suggestDirection(metric)">
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem :value="0">
+                    <SelectItem :value="MetricDataType.Numeric">
                       <div class="flex items-center gap-2">
                         <Hash class="h-3 w-3" /> {{ t('testManagement.metricTypeNumber') }}
                       </div>
                     </SelectItem>
-                    <SelectItem :value="1">
+                    <SelectItem :value="MetricDataType.Time">
                       <div class="flex items-center gap-2">
-                        <Type class="h-3 w-3" /> {{ t('testManagement.metricTypeText') }}
+                        <Timer class="h-3 w-3" /> {{ t('testManagement.metricTypeTime') }}
+                      </div>
+                    </SelectItem>
+                    <SelectItem :value="MetricDataType.LevelStep">
+                      <div class="flex items-center gap-2">
+                        <Layers class="h-3 w-3" /> {{ t('testManagement.metricTypeLevel') }}
                       </div>
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              <div class="md:col-span-3 space-y-1">
+              <div class="md:col-span-2 space-y-1">
+                <label class="text-[10px] font-bold uppercase text-muted-foreground">
+                  {{ t('testManagement.betterResult') }}
+                </label>
+                <Select
+                  :model-value="metric.isBetterHigher ? 'higher' : 'lower'"
+                  @update:model-value="metric.isBetterHigher = $event === 'higher'"
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="higher" @select="chosenDirection.add(metric)">
+                      {{ t('testManagement.higher') }}
+                    </SelectItem>
+                    <SelectItem value="lower" @select="chosenDirection.add(metric)">
+                      {{ t('testManagement.lower') }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div class="md:col-span-2 space-y-1">
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.standardValue') }}
                 </label>
-                <Input v-model="metric.standardValue" type="number" step="0.1" />
+                <Input v-model="metric.standardValue" type="text" inputmode="decimal" />
               </div>
 
               <div class="md:col-span-1 flex justify-end">
@@ -291,12 +369,13 @@ onMounted(fetchTests)
           </div>
 
           <div class="flex justify-end gap-2 pt-4">
-            <Button variant="ghost" @click="resetForm">
+            <Button variant="ghost" :disabled="saving" @click="resetForm">
               {{ t('common.cancel') }}
             </Button>
 
-            <Button @click="saveTest">
-              <Save class="h-4 w-4 mr-2" />
+            <Button :disabled="saving" @click="saveTest">
+              <Loader2 v-if="saving" class="h-4 w-4 mr-2 animate-spin" />
+              <Save v-else class="h-4 w-4 mr-2" />
               {{ t('common.save') }}
             </Button>
           </div>
@@ -318,7 +397,7 @@ onMounted(fetchTests)
           </CardTitle>
 
           <div class="flex gap-1">
-            <Button variant="ghost" size="icon" @click="editTest(test)">
+            <Button variant="ghost" size="icon" :disabled="saving" @click="editTest(test)">
               <Pencil class="h-4 w-4" />
             </Button>
 

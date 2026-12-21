@@ -1218,7 +1218,12 @@
     "pageDescription": "Configura i protocolli e i modelli di test atletici",
     "noMetrics": "Nessuna metrica definita.",
     "metricTypeNumber": "Numero",
-    "metricTypeText": "Testo"
+    "metricTypeTime": "Tempo",
+    "metricTypeLevel": "Livello",
+    "betterResult": "Risultato migliore",
+    "higher": "Più alto",
+    "lower": "Più basso",
+    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. 4,2)"
   },
   "injuries": {
     "title": "Centro Medico",
