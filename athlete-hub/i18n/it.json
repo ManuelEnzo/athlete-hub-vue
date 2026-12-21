@@ -691,6 +691,9 @@
       "deleted": "Evento eliminato con successo",
       "resultsSaved": "Risultati salvati con successo"
     },
+    "clearResults": {
+      "title": "Cancellare tutti i risultati di questo test?"
+    },
     "delete": {
       "title": "Elimina Sessione",
       "description": "Sei sicuro? Questa azione non può essere annullata."

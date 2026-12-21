@@ -94,6 +94,9 @@ const selectedGridData = ref<TestEntryGridDto | null>(null)
 const resultsMap = reactive<Record<number, Record<number, string>>>({})
 // Celle che hanno bloccato il salvataggio, segnate finché non vengono modificate
 const invalidCells = reactive(new Set<string>())
+// Separato da isLoading, che fetchEvents riporta a false anche a salvataggio in corso
+const isSavingResults = ref(false)
+const isClearResultsOpen = ref(false)
 
 // Date Management
 const dateNow = new Date()
@@ -465,7 +468,7 @@ async function openTestGrid(eventId: number) {
 }
 
 async function saveTestResults() {
-  if (!selectedGridData.value)
+  if (!selectedGridData.value || isSavingResults.value)
     return
 
   const currentGrid = selectedGridData.value
@@ -490,22 +493,40 @@ async function saveTestResults() {
   if (firstInvalid)
     return notifications.error(t('calendar.validation.invalidValue', firstInvalid))
 
-  if (!resultsToSave.length)
-    return notifications.error(t('calendar.validation.noResults'))
+  if (!resultsToSave.length) {
+    // Griglia svuotata: l'invio vuoto cancella i risultati, quindi serve una conferma
+    if (currentGrid.athletes.some(a => Object.keys(a.tempResults ?? {}).length > 0))
+      isClearResultsOpen.value = true
+    else
+      notifications.error(t('calendar.validation.noResults'))
+    return
+  }
 
-  isLoading.value = true
+  await postTestResults(currentGrid.eventId, resultsToSave)
+}
+
+async function confirmClearResults() {
+  if (selectedGridData.value && !isSavingResults.value)
+    await postTestResults(selectedGridData.value.eventId, [])
+}
+
+async function postTestResults(eventId: number, results: TestResultSaveDto[]) {
+  isSavingResults.value = true
   try {
-    await athleteApi.saveTestResults(currentGrid.eventId, resultsToSave)
+    await athleteApi.saveTestResults(eventId, results)
     notifications.success(t('calendar.toast.resultsSaved'))
     await fetchEvents()
     isTestGridOpen.value = false
-    await openStaffRpeIfNeeded(currentGrid.eventId)
+    // Senza risultati non c'è una sessione appena registrata per cui chiedere l'RPE
+    if (results.length)
+      await openStaffRpeIfNeeded(eventId)
   }
   catch (error) {
     notifications.error(getServerErrorMessage(error) || t('calendar.errors.saveResults'))
   }
   finally {
-    isLoading.value = false
+    isSavingResults.value = false
+    isClearResultsOpen.value = false
   }
 }
 
@@ -827,7 +848,8 @@ onMounted(async () => {
 
     <div
       v-if="isTestGridOpen"
-      class="fixed inset-0 bg-background/80 backdrop-blur-sm z-[60] flex items-center justify-center p-2 md:p-4"
+      class="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center p-2 md:p-4"
+      :class="isClearResultsOpen ? 'z-40' : 'z-[60]'"
     >
       <Card class="w-full max-w-sm md:max-w-5xl shadow-2xl border-none max-h-[95vh] md:max-h-[90vh] flex flex-col">
         <CardHeader class="flex flex-row items-center justify-between border-b pb-3 md:pb-4 px-3 md:px-6 py-3 md:py-4">
@@ -883,6 +905,7 @@ onMounted(async () => {
                       :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
                       :placeholder="getPlaceholder(metric)"
                       :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
+                      :disabled="isSavingResults"
                       @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                     >
                     <span
@@ -916,6 +939,7 @@ onMounted(async () => {
                     :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
                     :placeholder="getPlaceholder(metric)"
                     :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
+                    :disabled="isSavingResults"
                     @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                   >
                 </div>
@@ -930,14 +954,22 @@ onMounted(async () => {
           </Button>
           <Button
             size="sm" class="bg-primary hover:bg-primary text-xs md:text-sm h-8 md:h-10"
-            :disabled="isLoading" @click="saveTestResults"
+            :disabled="isSavingResults" @click="saveTestResults"
           >
-            <Loader2 v-if="isLoading" class="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" />
+            <Loader2 v-if="isSavingResults" class="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" />
             <Save class="mr-2 h-3 w-3 md:h-4 md:w-4" /> {{ t('common.save') }}
           </Button>
         </CardFooter>
       </Card>
     </div>
+
+    <ConfirmDialog
+      v-model:open="isClearResultsOpen"
+      :title="t('calendar.clearResults.title')"
+      :description="t('calendar.delete.description')"
+      :loading="isSavingResults"
+      @confirm="confirmClearResults"
+    />
 
     <StaffRpeEntryDialog v-model:open="isStaffRpeOpen" :event-id="staffRpeEventId" />
 

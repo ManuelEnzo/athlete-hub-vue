@@ -721,6 +721,9 @@
       "deleted": "Event deleted successfully",
       "resultsSaved": "Results saved successfully"
     },
+    "clearResults": {
+      "title": "Delete all the results of this test?"
+    },
     "validation": {
       "noResults": "No results found",
       "invalidValue": "Invalid value for {athlete}, {metric}",
