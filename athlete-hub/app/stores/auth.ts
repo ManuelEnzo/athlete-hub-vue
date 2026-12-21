@@ -46,7 +46,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Impostati quando si sta uscendo; non tornano indietro perché la pagina viene ricaricata
+  let loggingOut = false
+  let leaving = false
+
   function markLoggedIn() {
+    // Un refresh del token arrivato dopo il logout non deve riattivare la sessione
+    if (leaving)
+      return
     sessionCookie.value = '1'
     clearLegacyTokenCookies()
   }
@@ -62,7 +69,34 @@ export const useAuthStore = defineStore('auth', () => {
     useCookie('refresh_token', { path: '/' }).value = null
   }
 
+  // Unica uscita dalla sessione: vale la prima chiamata, così i redirect non si sovrappongono
+  function leaveSession(url = '/login') {
+    if (leaving)
+      return
+    leaving = true
+    clearSession()
+    user.value = null
+    clearClientSession()
+    // Ricarica completa: azzera store e polling rimasti in memoria
+    if (import.meta.client) {
+      window.location.replace(url)
+    }
+  }
+
+  // Sessione finita altrove (logout in un'altra scheda, cookie scaduto): anche qui
+  // si cancellano i dati e si ricarica. Durante logout() aspettiamo la risposta dell'API.
+  if (import.meta.client) {
+    watch(isAuthenticated, (now, before) => {
+      if (before && !now && !loggingOut)
+        leaveSession()
+    })
+  }
+
   async function logout() {
+    if (loggingOut)
+      return
+    loggingOut = true
+
     try {
       if (isAuthenticated.value) {
         await authApi.logout()
@@ -73,13 +107,7 @@ export const useAuthStore = defineStore('auth', () => {
       console.warn('[AuthStore] logout API failed')
     }
     finally {
-      clearSession()
-      user.value = null
-      clearClientSession()
-      // Ricarica completa: azzera store e polling rimasti in memoria
-      if (import.meta.client) {
-        window.location.replace('/login')
-      }
+      leaveSession()
     }
 
     if (import.meta.server) {
@@ -92,7 +120,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     fetchProfile,
     markLoggedIn,
-    clearSession,
+    leaveSession,
     logout,
   }
 })

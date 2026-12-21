@@ -641,15 +641,6 @@ export interface RpeEmailStatus {
   dataInserimento: string | null
 }
 
-export interface MailRequestDto {
-  name: string
-  email: string
-  subject: string
-  text: string
-  inseredAt: string
-  updatedAt: string
-}
-
 // -------------------- SLEEP DTOs --------------------
 
 export enum SleepDataSource {
