@@ -19,7 +19,7 @@ export const useAuthStore = defineStore('auth', () => {
     encode: value => encodeURIComponent(String(value)),
   })
 
-  const isAuthenticated = computed(() => String(sessionCookie.value ?? '') === '1')
+  const isAuthenticated = computed(() => String(sessionCookie.value ?? '').startsWith('1'))
 
   const user = ref<UserProfileResponse | null>(null)
 
@@ -54,7 +54,9 @@ export const useAuthStore = defineStore('auth', () => {
     // Un refresh del token arrivato dopo il logout non deve riattivare la sessione
     if (leaving)
       return
-    sessionCookie.value = '1'
+    // Il valore cambia ogni volta: Nuxt non riscrive un cookie uguale, e il flag
+    // scadrebbe 7 giorni dopo il login anche per chi sta usando l'app
+    sessionCookie.value = `1.${Date.now()}`
     clearLegacyTokenCookies()
   }
 
@@ -89,6 +91,11 @@ export const useAuthStore = defineStore('auth', () => {
     watch(isAuthenticated, (now, before) => {
       if (before && !now && !loggingOut)
         leaveSession()
+    })
+    // Tasto Indietro dopo l'uscita: il browser può ripristinare la pagina com'era, dati compresi
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && leaving)
+        window.location.replace('/login')
     })
   }
 
