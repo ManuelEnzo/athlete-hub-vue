@@ -557,7 +557,7 @@
     "metrics": "Metriche Associate",
     "addMetric": "Aggiungi Metrica",
     "metricName": "Nome Metrica (es. Salto)",
-    "unit": "Unità (es. cm, sec)",
+    "unit": "Unità (es. cm, s)",
     "dataType": "Tipo Dato",
     "standardValue": "Valore Standard",
     "saveSuccess": "Test salvato con successo",
@@ -583,18 +583,18 @@
     "metricsCount": "Metrics",
     "eventId": "Event",
     "kpi": {
-      "testsCount": "Tests",
-      "avgDelta": "Avg Delta",
-      "bestMetric": "Top Metric"
+      "testsCount": "Tests"
     },
     "statuses": {
-      "Better": "Improved",
-      "Worse": "Worsened",
-      "Equal": "No change",
-      "Unknown": "Unknown"
+      "Better": "Standard met",
+      "Worse": "Standard not met",
+      "Unknown": "No standard",
+      "Missing": "No result"
     },
-    "positive": "Positive",
-    "negative": "Negative"
+    "positive": "Standard met",
+    "negative": "Standard not met",
+    "lowerIsBetter": "{name} (lower is better)",
+    "noStandards": "Add the standard values in Test settings to see the comparison"
   },
   "calendar": {
     "grid": {
@@ -614,7 +614,7 @@
     "infoTooltip": "Once you've entered the activity, if it's completed you can open it for editing using the edit (pen) button and mark it as completed to send the RPE to the athlete.",
     "description": "Plan and manage team training sessions and events",
     "placeholders": {
-      "timeFormat": "00:00.00",
+      "timeFormat": "1:23.40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -704,7 +704,7 @@
       "metrics": "Associated Metrics",
       "addMetric": "Add Metric",
       "metricName": "Metric Name (e.g., Jump)",
-      "unit": "Unit (e.g., cm, sec)",
+      "unit": "Unit (e.g., cm, s)",
       "dataType": "Data Type",
       "standardValue": "Standard Value",
       "saveSuccess": "Test saved successfully",
@@ -721,8 +721,12 @@
       "deleted": "Event deleted successfully",
       "resultsSaved": "Results saved successfully"
     },
+    "clearResults": {
+      "title": "Delete the results of the athletes listed in this test?"
+    },
     "validation": {
       "noResults": "No results found",
+      "invalidValue": "Invalid value for {athlete}, {metric}",
       "selectAthlete": "Select at least one athlete",
       "validationError": "Please fill all displayed fields"
     },
@@ -1230,7 +1234,15 @@
     "pageDescription": "Configure athletic test protocols and templates",
     "noMetrics": "No metrics defined.",
     "metricTypeNumber": "Number",
-    "metricTypeText": "Text"
+    "metricTypeTime": "Time",
+    "metricTypeLevel": "Level",
+    "betterResult": "Better result",
+    "higher": "Higher",
+    "lower": "Lower",
+    "standardExample": "4.2",
+    "standardExampleTime": "4.2 or 1:23.40",
+    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. {example})",
+    "invalidStandardValueAt": "The standard value of metric no. {position} is not a valid number (e.g. {example})"
   },
   "injuries": {
     "title": "Medical Center",

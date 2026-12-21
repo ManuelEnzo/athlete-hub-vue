@@ -548,7 +548,7 @@
     "metrics": "Metriche Associate",
     "addMetric": "Aggiungi Metrica",
     "metricName": "Nome Metrica (es. Salto)",
-    "unit": "Unità (es. cm, sec)",
+    "unit": "Unità (es. cm, s)",
     "dataType": "Tipo Dato",
     "standardValue": "Valore Standard",
     "saveSuccess": "Test salvato con successo",
@@ -574,18 +574,18 @@
     "metricsCount": "Metriche",
     "eventId": "Evento",
     "kpi": {
-      "testsCount": "Test",
-      "avgDelta": "Delta Medio",
-      "bestMetric": "Migliore Metrica"
+      "testsCount": "Test"
     },
     "statuses": {
-      "Better": "Migliorato",
-      "Worse": "Peggiorato",
-      "Equal": "Invariato",
-      "Unknown": "Sconosciuto"
+      "Better": "Standard raggiunto",
+      "Worse": "Standard non raggiunto",
+      "Unknown": "Senza standard",
+      "Missing": "Nessun risultato"
     },
-    "positive": "Positivi",
-    "negative": "Negativi"
+    "positive": "Standard raggiunto",
+    "negative": "Standard non raggiunto",
+    "lowerIsBetter": "{name} (meno è meglio)",
+    "noStandards": "Aggiungi i valori standard in Impostazioni test per vedere il confronto"
   },
   "calendar": {
     "grid": {
@@ -606,7 +606,7 @@
     "description": "Pianifica e gestisci gli allenamenti e gli eventi del team",
     "infoTooltip": "Una volta inserita l'attività, se è completata, potrai aprirla in modifica tramite il tasto pennina e marcarla come conclusa per inviare la RPE all'atleta.",
     "placeholders": {
-      "timeFormat": "00:00.00",
+      "timeFormat": "1:23,40",
       "level": "LV.SH",
       "empty": "--"
     },
@@ -691,6 +691,9 @@
       "deleted": "Evento eliminato con successo",
       "resultsSaved": "Risultati salvati con successo"
     },
+    "clearResults": {
+      "title": "Cancellare i risultati degli atleti presenti in questo test?"
+    },
     "delete": {
       "title": "Elimina Sessione",
       "description": "Sei sicuro? Questa azione non può essere annullata."
@@ -704,6 +707,7 @@
     },
     "validation": {
       "noResults": "Inserisci almeno un risultato prima di salvare",
+      "invalidValue": "Valore non valido per {athlete}, {metric}",
       "selectAthlete": "Seleziona almeno un atleta",
       "validationError": "Per favore compila tutti i campi visualizzati"
     },
@@ -1218,7 +1222,15 @@
     "pageDescription": "Configura i protocolli e i modelli di test atletici",
     "noMetrics": "Nessuna metrica definita.",
     "metricTypeNumber": "Numero",
-    "metricTypeText": "Testo"
+    "metricTypeTime": "Tempo",
+    "metricTypeLevel": "Livello",
+    "betterResult": "Risultato migliore",
+    "higher": "Più alto",
+    "lower": "Più basso",
+    "standardExample": "4,2",
+    "standardExampleTime": "4,2 o 1:23,40",
+    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. {example})",
+    "invalidStandardValueAt": "Il valore standard della metrica n. {position} non è un numero valido (es. {example})"
   },
   "injuries": {
     "title": "Centro Medico",

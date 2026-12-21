@@ -5,6 +5,7 @@ import type {
   AthleteResponse,
   CalendarEventCreateRequest,
   CalendarEventResponse,
+  MetricDto,
   TestEntryGridDto,
   TestResultSaveDto,
 } from '@/types/api'
@@ -31,6 +32,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
+import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
 import { athleteApi } from '../../api/business'
 // Config & Types
 import { EVENT_CONFIG, EVENT_TYPES } from '../../constants/eventConfig'
@@ -89,6 +92,11 @@ const titleInputRef = ref<HTMLInputElement | null>(null)
 // Test Grid
 const selectedGridData = ref<TestEntryGridDto | null>(null)
 const resultsMap = reactive<Record<number, Record<number, string>>>({})
+// Celle che hanno bloccato il salvataggio, segnate finché non vengono modificate
+const invalidCells = reactive(new Set<string>())
+// Separato da isLoading, che fetchEvents riporta a false anche a salvataggio in corso
+const isSavingResults = ref(false)
+const isClearResultsOpen = ref(false)
 
 // Date Management
 const dateNow = new Date()
@@ -344,12 +352,17 @@ function updateValue(athleteId: number, metricId: number, val: string) {
   if (!resultsMap[athleteId])
     resultsMap[athleteId] = {}
   resultsMap[athleteId][metricId] = val
+  invalidCells.delete(cellKey(athleteId, metricId))
 }
 
-function getPlaceholder(type: number | undefined) {
-  if (type === 1)
-    return t('calendar.placeholders.timeFormat')
-  if (type === 2)
+function cellKey(athleteId: number, metricId: number) {
+  return `${athleteId}-${metricId}`
+}
+
+function getPlaceholder(metric: MetricDto) {
+  if (metric.dataType === 1)
+    return isSecondsTime(metric) ? t('calendar.placeholders.timeFormat') : ''
+  if (metric.dataType === 2)
     return t('calendar.placeholders.level')
   return t('calendar.placeholders.empty')
 }
@@ -432,6 +445,7 @@ async function openTestGrid(eventId: number) {
       return
 
     Object.keys(resultsMap).forEach(key => delete resultsMap[Number(key)])
+    invalidCells.clear()
 
     selectedGridData.value = grid
     grid.athletes.forEach((athlete: AthleteEntryDto) => {
@@ -454,39 +468,65 @@ async function openTestGrid(eventId: number) {
 }
 
 async function saveTestResults() {
-  if (!selectedGridData.value)
+  if (!selectedGridData.value || isSavingResults.value)
     return
 
   const currentGrid = selectedGridData.value
-  const validMetricIds = new Set(currentGrid.metrics.map(m => m.id))
   const resultsToSave: TestResultSaveDto[] = []
+  let firstInvalid: { athlete: string, metric: string } | null = null
+  invalidCells.clear()
 
-  Object.entries(resultsMap).forEach(([athId, metrics]) => {
-    Object.entries(metrics).forEach(([mId, val]) => {
-      const metricId = Number(mId)
-      const parsedVal = Number.parseFloat(String(val).replace(',', '.'))
-      if (validMetricIds.has(metricId) && !Number.isNaN(parsedVal)) {
-        resultsToSave.push({ athleteId: Number(athId), testMetricId: metricId, value: parsedVal })
+  // Il server elimina le celle assenti dall'invio: un testo non valido blocca il salvataggio, non si salta
+  for (const athlete of currentGrid.athletes) {
+    for (const metric of currentGrid.metrics) {
+      const parsed = parseTestValue(resultsMap[athlete.id]?.[metric.id] ?? '', metric)
+      if (!parsed.ok) {
+        invalidCells.add(cellKey(athlete.id, metric.id))
+        firstInvalid ??= { athlete: athlete.fullName, metric: metric.name }
       }
-    })
-  })
+      else if (parsed.value !== null) {
+        resultsToSave.push({ athleteId: athlete.id, testMetricId: metric.id, value: parsed.value })
+      }
+    }
+  }
 
-  if (!resultsToSave.length)
-    return notifications.error(t('calendar.validation.noResults'))
+  if (firstInvalid)
+    return notifications.error(t('calendar.validation.invalidValue', firstInvalid))
 
-  isLoading.value = true
+  if (!resultsToSave.length) {
+    // Griglia svuotata: l'invio vuoto cancella i risultati, quindi serve una conferma
+    if (currentGrid.athletes.some(a => Object.keys(a.tempResults ?? {}).length > 0))
+      isClearResultsOpen.value = true
+    else
+      notifications.error(t('calendar.validation.noResults'))
+    return
+  }
+
+  await postTestResults(currentGrid.eventId, resultsToSave)
+}
+
+async function confirmClearResults() {
+  if (selectedGridData.value && !isSavingResults.value)
+    await postTestResults(selectedGridData.value.eventId, [])
+}
+
+async function postTestResults(eventId: number, results: TestResultSaveDto[]) {
+  isSavingResults.value = true
   try {
-    await athleteApi.saveTestResults(currentGrid.eventId, resultsToSave)
+    await athleteApi.saveTestResults(eventId, results)
     notifications.success(t('calendar.toast.resultsSaved'))
     await fetchEvents()
     isTestGridOpen.value = false
-    await openStaffRpeIfNeeded(currentGrid.eventId)
+    // Senza risultati non c'è una sessione appena registrata per cui chiedere l'RPE
+    if (results.length)
+      await openStaffRpeIfNeeded(eventId)
   }
-  catch {
-    notifications.error(t('calendar.errors.saveResults'))
+  catch (error) {
+    notifications.error(getServerErrorMessage(error) || t('calendar.errors.saveResults'))
   }
   finally {
-    isLoading.value = false
+    isSavingResults.value = false
+    isClearResultsOpen.value = false
   }
 }
 
@@ -808,7 +848,8 @@ onMounted(async () => {
 
     <div
       v-if="isTestGridOpen"
-      class="fixed inset-0 bg-background/80 backdrop-blur-sm z-[60] flex items-center justify-center p-2 md:p-4"
+      class="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center p-2 md:p-4"
+      :class="isClearResultsOpen ? 'z-40' : 'z-[60]'"
     >
       <Card class="w-full max-w-sm md:max-w-5xl shadow-2xl border-none max-h-[95vh] md:max-h-[90vh] flex flex-col">
         <CardHeader class="flex flex-row items-center justify-between border-b pb-3 md:pb-4 px-3 md:px-6 py-3 md:py-4">
@@ -816,7 +857,10 @@ onMounted(async () => {
             <ClipboardList class="h-4 w-4 md:h-5 md:w-5 text-primary" /> <span class="truncate">{{
               selectedGridData?.testName }}</span>
           </CardTitle>
-          <Button :aria-label="t('common.close')" variant="ghost" size="icon" @click="isTestGridOpen = false">
+          <Button
+            :aria-label="t('common.close')" variant="ghost" size="icon" :disabled="isSavingResults"
+            @click="isTestGridOpen = false"
+          >
             <X class="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
           </Button>
         </CardHeader>
@@ -858,11 +902,13 @@ onMounted(async () => {
                 >
                   <div class="relative flex items-center group w-full max-w-[160px] md:max-w-[180px] mx-auto">
                     <input
-                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary pr-10 transition-all box-border"
+                      class="flex h-7 md:h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-xs md:text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary pr-10 transition-all box-border aria-invalid:border-destructive aria-invalid:bg-destructive/5"
                       :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
-                      :type="metric.dataType === 1 ? 'number' : 'text'"
-                      :value="resultsMap[athlete.id]?.[metric.id] || ''"
-                      :placeholder="getPlaceholder(metric.dataType)"
+                      type="text" :inputmode="testValueInputMode(metric)"
+                      :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
+                      :placeholder="getPlaceholder(metric)"
+                      :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
+                      :disabled="isSavingResults"
                       @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                     >
                     <span
@@ -890,10 +936,13 @@ onMounted(async () => {
                     {{ metric.name }} <span class="text-primary text-[9px]">({{ metric.unit || '--' }})</span>
                   </div>
                   <input
-                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary transition-all box-border"
+                    class="flex w-full h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-sm text-center font-mono focus-visible:ring-1 focus-visible:ring-primary transition-all box-border aria-invalid:border-destructive aria-invalid:bg-destructive/5"
                     :class="metric.dataType === 1 ? 'border-info/30 bg-info/5' : 'border-primary/30 bg-primary/5'"
-                    :type="metric.dataType === 1 ? 'number' : 'text'" :value="resultsMap[athlete.id]?.[metric.id] || ''"
-                    :placeholder="getPlaceholder(metric.dataType)"
+                    type="text" :inputmode="testValueInputMode(metric)"
+                    :value="resultsMap[athlete.id]?.[metric.id] ?? ''"
+                    :placeholder="getPlaceholder(metric)"
+                    :aria-invalid="invalidCells.has(cellKey(athlete.id, metric.id))"
+                    :disabled="isSavingResults"
                     @input="(e: any) => updateValue(athlete.id, metric.id, e.target.value)"
                   >
                 </div>
@@ -902,20 +951,32 @@ onMounted(async () => {
           </div>
         </CardContent>
         <CardFooter class="flex justify-end gap-2 border-t p-4 md:p-6 bg-muted/20">
-          <Button variant="ghost" size="sm" class="text-xs md:text-sm h-8 md:h-10" @click="isTestGridOpen = false">
+          <Button
+            variant="ghost" size="sm" class="text-xs md:text-sm h-8 md:h-10" :disabled="isSavingResults"
+            @click="isTestGridOpen = false"
+          >
             {{
               t('common.cancel') }}
           </Button>
           <Button
             size="sm" class="bg-primary hover:bg-primary text-xs md:text-sm h-8 md:h-10"
-            :disabled="isLoading" @click="saveTestResults"
+            :disabled="isSavingResults" @click="saveTestResults"
           >
-            <Loader2 v-if="isLoading" class="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" />
+            <Loader2 v-if="isSavingResults" class="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" />
             <Save class="mr-2 h-3 w-3 md:h-4 md:w-4" /> {{ t('common.save') }}
           </Button>
         </CardFooter>
       </Card>
     </div>
+
+    <ConfirmDialog
+      v-model:open="isClearResultsOpen"
+      :title="t('calendar.clearResults.title')"
+      :description="t('calendar.delete.description')"
+      :loading="isSavingResults"
+      lock-while-loading
+      @confirm="confirmClearResults"
+    />
 
     <StaffRpeEntryDialog v-model:open="isStaffRpeOpen" :event-id="staffRpeEventId" />
 

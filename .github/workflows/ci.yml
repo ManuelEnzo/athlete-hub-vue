@@ -41,5 +41,8 @@ jobs:
         run: pnpm lint
         continue-on-error: true
 
+      - name: Unit test
+        run: pnpm test:unit
+
       - name: Build
         run: pnpm build

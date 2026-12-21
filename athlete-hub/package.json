@@ -48,6 +48,7 @@
     "postinstall": "nuxt prepare",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint .",
+    "test:unit": "node --experimental-strip-types --test tests/*.test.ts",
     "format": "eslint --fix .",
     "release": "release-it"
   },
