@@ -1,9 +1,12 @@
 import { requestCache } from '~/api/cache'
 import { throttler } from '~/api/throttle'
 
+// Preferenze del dispositivo, non dati dell'utente
+const KEPT_KEYS = ['lang', 'nuxt-color-mode']
+
 /**
  * Toglie dal browser i dati dell'utente che esce (cache delle richieste e storage),
- * così chi accede dopo non li vede. Resta solo la lingua scelta.
+ * così chi accede dopo non li vede. Restano solo lingua e tema.
  * Non importa né store né client axios: la usano entrambi, senza cicli.
  */
 export function clearClientSession(): void {
@@ -22,7 +25,7 @@ export function clearClientSession(): void {
   }
   try {
     Object.keys(localStorage)
-      .filter(key => key !== 'lang')
+      .filter(key => !KEPT_KEYS.includes(key))
       .forEach(key => localStorage.removeItem(key))
   }
   catch {
