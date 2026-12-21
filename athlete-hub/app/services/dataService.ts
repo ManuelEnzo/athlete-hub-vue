@@ -106,6 +106,8 @@ export function useDashboardService() {
   const lastUpdated = ref<Date | null>(null)
   let lastFrom: string | undefined
   let lastTo: string | undefined
+  let requestId = 0
+  let latest: Promise<CoachDashboardSummaryDto | null> | undefined
 
   const isStale = computed(() => {
     if (!lastUpdated.value)
@@ -115,8 +117,13 @@ export function useDashboardService() {
   })
 
   const fetch = async (from?: string, to?: string) => {
-    // Return cached if fresh
-    if (!isStale.value && data.value) {
+    // La cache vale solo per lo stesso intervallo (senza argomenti = l'ultimo richiesto)
+    const rangeChanged = (!!from && from !== lastFrom) || (!!to && to !== lastTo)
+    if (rangeChanged) {
+      // Anche se la richiesta fallisce, i dati vecchi non valgono per il nuovo intervallo
+      lastUpdated.value = null
+    }
+    else if (!isStale.value && data.value) {
       return data.value
     }
     if (from) lastFrom = from
@@ -125,23 +132,38 @@ export function useDashboardService() {
     loading.value = true
     error.value = null
 
+    latest = load(++requestId, lastFrom, lastTo)
+    return latest
+  }
+
+  // Scrive lo stato solo la richiesta più recente: una risposta superata
+  // restituisce al chiamante l'esito di quella nuova
+  async function load(id: number, from?: string, to?: string): Promise<CoachDashboardSummaryDto | null> {
+    const superseded = () => latest!.catch(() => data.value)
+
     try {
       const result = await withRetry(async () => {
-        const res = await athleteApi.getSummary(lastFrom, lastTo)
+        const res = await athleteApi.getSummary(from, to)
         if (!res.data.isSuccess) {
           throw new DataServiceError(
             'API_ERROR',
             res.data.error?.message || 'Errore caricamento dashboard',
           )
         }
-        return res.data.value
+        return res.data.value ?? null
       })
+
+      if (id !== requestId)
+        return superseded()
 
       data.value = result
       lastUpdated.value = new Date()
       return result
     }
     catch (err) {
+      if (id !== requestId)
+        return superseded()
+
       const dataError = err instanceof DataServiceError
         ? err
         : new DataServiceError('UNKNOWN_ERROR', String(err))
@@ -149,7 +171,8 @@ export function useDashboardService() {
       throw dataError
     }
     finally {
-      loading.value = false
+      if (id === requestId)
+        loading.value = false
     }
   }
 

@@ -1,7 +1,7 @@
 import type { UserProfileResponse } from '~/types/api'
 import { defineStore } from 'pinia'
 import { authApi } from '~/api/auth'
-import { useErrorHandler } from '~/composables/useErrorHandler'
+import { clearClientSession } from '~/utils/clearClientSession'
 
 export const useAuthStore = defineStore('auth', () => {
   // I token JWT stanno in cookie HttpOnly impostati dal backend: il JavaScript non li vede.
@@ -19,7 +19,7 @@ export const useAuthStore = defineStore('auth', () => {
     encode: value => encodeURIComponent(String(value)),
   })
 
-  const isAuthenticated = computed(() => String(sessionCookie.value ?? '') === '1')
+  const isAuthenticated = computed(() => String(sessionCookie.value ?? '').startsWith('1'))
 
   const user = ref<UserProfileResponse | null>(null)
 
@@ -46,8 +46,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Impostati quando si sta uscendo; non tornano indietro perché la pagina viene ricaricata
+  let loggingOut = false
+  let leaving = false
+
   function markLoggedIn() {
-    sessionCookie.value = '1'
+    // Un refresh del token arrivato dopo il logout non deve riattivare la sessione
+    if (leaving)
+      return
+    // Il valore cambia ogni volta: Nuxt non riscrive un cookie uguale, e il flag
+    // scadrebbe 7 giorni dopo il login anche per chi sta usando l'app
+    sessionCookie.value = `1.${Date.now()}`
     clearLegacyTokenCookies()
   }
 
@@ -62,37 +71,53 @@ export const useAuthStore = defineStore('auth', () => {
     useCookie('refresh_token', { path: '/' }).value = null
   }
 
+  // Unica uscita dalla sessione: vale la prima chiamata, così i redirect non si sovrappongono
+  function leaveSession(url = '/login') {
+    if (leaving)
+      return
+    leaving = true
+    clearSession()
+    user.value = null
+    clearClientSession()
+    // Ricarica completa: azzera store e polling rimasti in memoria
+    if (import.meta.client) {
+      window.location.replace(url)
+    }
+  }
+
+  // Sessione finita altrove (logout in un'altra scheda, cookie scaduto): anche qui
+  // si cancellano i dati e si ricarica. Durante logout() aspettiamo la risposta dell'API.
+  if (import.meta.client) {
+    watch(isAuthenticated, (now, before) => {
+      if (before && !now && !loggingOut)
+        leaveSession()
+    })
+    // Tasto Indietro dopo l'uscita: il browser può ripristinare la pagina com'era, dati compresi
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && leaving)
+        window.location.replace('/login')
+    })
+  }
+
   async function logout() {
-    let shouldNavigate = false
+    if (loggingOut)
+      return
+    loggingOut = true
 
     try {
       if (isAuthenticated.value) {
         await authApi.logout()
       }
-      shouldNavigate = true
     }
-    catch (error) {
-      const handler = useErrorHandler({ component: 'AuthStore' })
-      handler.handleError(error instanceof Error ? error : new Error(String(error)))
-      shouldNavigate = true
+    catch {
+      // Si esce comunque: la pagina viene ricaricata, un avviso non si vedrebbe
+      console.warn('[AuthStore] logout API failed')
     }
     finally {
-      clearSession()
-      user.value = null
-
-      // Remove only auth-related localStorage keys
-      try {
-        if (import.meta.client) {
-          localStorage.removeItem('auth_token')
-          localStorage.removeItem('refresh_token')
-        }
-      }
-      catch {
-        // ignore storage errors
-      }
+      leaveSession()
     }
 
-    if (shouldNavigate) {
+    if (import.meta.server) {
       return navigateTo('/login')
     }
   }
@@ -102,7 +127,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     fetchProfile,
     markLoggedIn,
-    clearSession,
+    leaveSession,
     logout,
   }
 })

@@ -345,16 +345,7 @@ async function forceLogout(authStore: any) {
   isLoggingOut = true
 
   try {
-    authStore.clearSession()
-    authStore.user = null
-    requestCache.clear() // Clear cache on logout
-    throttler.reset() // Reset rate limits
-
-    if (import.meta.client) {
-      localStorage.clear()
-      sessionStorage.clear()
-      window.location.replace('/login?reason=expired')
-    }
+    authStore.leaveSession('/login?reason=expired')
   }
   finally {
     isLoggingOut = false

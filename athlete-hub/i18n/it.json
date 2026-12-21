@@ -433,8 +433,6 @@
     "deleteQuestion": "Eliminare?",
     "unknown": "Atleta sconosciuto",
     "email": {
-      "tokenSubject": "Token Sleep ID",
-      "tokenBody": "Ciao {name}, il tuo Token Sleep ID è: {token}. Salvalo per utilizzarlo nell'app.",
       "sendTokenTooltip": "Invia mail token"
     },
     "details": {
@@ -480,7 +478,8 @@
     },
     "message": {
       "resend": "Errore durante l'invio dell'email. Riprova.",
-      "resendSuccess": "Email di token inviata con successo"
+      "resendSuccess": "Email di token inviata con successo",
+      "saveEmailFirst": "Salva l'atleta prima di inviare il token: l'email va all'indirizzo salvato."
     },
     "tokenSleepId": "Token Sleep ID"
   },

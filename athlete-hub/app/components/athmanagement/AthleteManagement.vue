@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AthleteCreateRequest, AthleteResponse, MailRequestDto, PreferredSleepSource, RpeEntryMode } from '../../types/api'
+import type { AthleteCreateRequest, AthleteResponse, PreferredSleepSource, RpeEntryMode } from '../../types/api'
 import { Clipboard, ClipboardCheck, ClipboardList, Edit3, HelpCircle, Loader2, Mail, Plus, Search, Smartphone, Trash2, User, X } from 'lucide-vue-next'
 import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { computed } from 'vue'
@@ -8,6 +8,7 @@ import { useErrorHandler } from '~/composables/useErrorHandler'
 
 import { useNotificationStore } from '~/stores/notificationStore'
 import { useAthletesStore } from '~/stores/athletesStore'
+import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
 import { athleteApi } from '../../api/business'
 import ConfirmDialog from '../common/ConfirmDialog.vue'
 import { Badge } from '../ui/badge'
@@ -31,6 +32,7 @@ const loading = computed(() => athletesStore.loading)
 
 const editingId = ref<number | null>(null)
 const tokenCopied = ref(false)
+const sendingToken = ref(false)
 const formCardRef = ref<HTMLElement | null>(null)
 const athleteToDelete = ref<AthleteResponse | null>(null)
 const isDeleteDialogOpen = ref(false)
@@ -340,27 +342,24 @@ async function copyToken(token: string) {
 
 async function sendTokenEmail() {
   // Atleta senza email (es. gestito dallo staff): nessuna mail da accodare
-  if (!form.email.trim())
+  if (!form.email.trim() || editingId.value === null || sendingToken.value)
     return
+  // Il server spedisce all'indirizzo salvato, non a quello scritto nel modulo
+  const savedEmail = athletes.value.find((a: AthleteResponse) => a.id === editingId.value)?.email ?? ''
+  if (form.email.trim() !== savedEmail.trim()) {
+    notifications.warning('', t('athlete.message.saveEmailFirst'))
+    return
+  }
+  sendingToken.value = true
   try {
-    const now = new Date().toISOString()
-
-    const mail: MailRequestDto = {
-      name: `${form.firstName} ${form.lastName}`,
-      email: form.email.trim(),
-      subject: t('athlete.email.tokenSubject'),
-      text: t('athlete.email.tokenBody', {
-        name: form.firstName,
-        token: form.tokenSleepId,
-      }),
-      inseredAt: now,
-      updatedAt: now,
-    }
-    await athleteApi.createNewMailAsync(mail)
+    await athleteApi.sendSleepTokenEmail(editingId.value)
     notifications.success('', t('athlete.message.resendSuccess'))
   }
   catch (err) {
-    handler.handleError(err instanceof Error ? err : new Error(t('athlete.message.resend')))
+    notifications.error('', getServerErrorMessage(err) || t('athlete.message.resend'))
+  }
+  finally {
+    sendingToken.value = false
   }
 }
 
@@ -489,6 +488,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
                     <Button
                       type="button" size="icon" variant="ghost"
                       class="h-9 w-9 shrink-0"
+                      :disabled="sendingToken"
                       @click="sendTokenEmail"
                     >
                       <Mail class="h-4 w-4" />
