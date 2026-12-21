@@ -41,6 +41,7 @@ import notifications from '@/lib/notificationService'
 import { athleteApi } from '~/api/business'
 import { MetricDataType } from '~/types/api'
 import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { parseTestValue, testValueInputMode } from '~/utils/testValue'
 
 const { t } = useI18n()
 
@@ -109,17 +110,6 @@ function suggestDirection(metric: MetricForm) {
     metric.isBetterHigher = metric.dataType !== MetricDataType.Time
 }
 
-// Vuoto → null; undefined = testo che non è un numero
-function parseStandardValue(value: string | number | null): number | null | undefined {
-  const text = String(value ?? '').trim().replace(',', '.')
-  if (!text)
-    return null
-  const number = Number(text)
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) && Number.isFinite(number)
-    ? number
-    : undefined
-}
-
 // ---------------- FORM MANAGEMENT ----------------
 function resetForm() {
   form.value = { name: '', description: '', metrics: [] }
@@ -137,13 +127,17 @@ async function saveTest() {
     return
 
   const metrics: MetricDto[] = []
-  for (const metric of form.value.metrics) {
-    const standardValue = parseStandardValue(metric.standardValue)
-    if (standardValue === undefined) {
-      notifications.error(t('testManagement.invalidStandardValue', { metric: metric.name }))
+  for (const [index, metric] of form.value.metrics.entries()) {
+    // Stesse regole della griglia dei risultati: i tempi in secondi accettano anche minuti:secondi
+    const standard = parseTestValue(String(metric.standardValue ?? ''), metric)
+    if (!standard.ok) {
+      const name = metric.name.trim()
+      notifications.error(name
+        ? t('testManagement.invalidStandardValue', { metric: name })
+        : t('testManagement.invalidStandardValueAt', { position: index + 1 }))
       return
     }
-    metrics.push({ ...metric, standardValue })
+    metrics.push({ ...metric, standardValue: standard.value })
   }
   const request: TestManagementCreateRequest = { ...form.value, metrics }
 
@@ -250,14 +244,14 @@ onMounted(fetchTests)
               <label class="text-xs font-bold uppercase text-muted-foreground">
                 {{ t('tests.testName') }}
               </label>
-              <Input v-model="form.name" />
+              <Input v-model="form.name" :disabled="saving" />
             </div>
 
             <div class="space-y-2">
               <label class="text-xs font-bold uppercase text-muted-foreground">
                 {{ t('tests.description') }}
               </label>
-              <Textarea v-model="form.description" rows="1" />
+              <Textarea v-model="form.description" rows="1" :disabled="saving" />
             </div>
           </div>
 
@@ -269,7 +263,7 @@ onMounted(fetchTests)
                 {{ t('tests.metrics') }}
               </h3>
 
-              <Button type="button" variant="outline" size="sm" @click="addMetric">
+              <Button type="button" variant="outline" size="sm" :disabled="saving" @click="addMetric">
                 <PlusCircle class="h-4 w-4 mr-2" />
                 {{ t('tests.addMetric') }}
               </Button>
@@ -290,21 +284,21 @@ onMounted(fetchTests)
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.metricName') }}
                 </label>
-                <Input v-model="metric.name" />
+                <Input v-model="metric.name" :disabled="saving" />
               </div>
 
               <div class="md:col-span-2 space-y-1">
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.unit') }}
                 </label>
-                <Input v-model="metric.unit" />
+                <Input v-model="metric.unit" :disabled="saving" />
               </div>
 
               <div class="md:col-span-2 space-y-1">
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.dataType') }}
                 </label>
-                <Select v-model="metric.dataType" @update:model-value="suggestDirection(metric)">
+                <Select v-model="metric.dataType" :disabled="saving" @update:model-value="suggestDirection(metric)">
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -334,6 +328,7 @@ onMounted(fetchTests)
                 </label>
                 <Select
                   :model-value="metric.isBetterHigher ? 'higher' : 'lower'"
+                  :disabled="saving"
                   @update:model-value="metric.isBetterHigher = $event === 'higher'"
                 >
                   <SelectTrigger>
@@ -354,12 +349,12 @@ onMounted(fetchTests)
                 <label class="text-[10px] font-bold uppercase text-muted-foreground">
                   {{ t('tests.standardValue') }}
                 </label>
-                <Input v-model="metric.standardValue" type="text" inputmode="decimal" />
+                <Input v-model="metric.standardValue" type="text" :inputmode="testValueInputMode(metric)" :disabled="saving" />
               </div>
 
               <div class="md:col-span-1 flex justify-end">
                 <Button
-                  variant="ghost" size="icon"
+                  variant="ghost" size="icon" :disabled="saving"
                   class="h-9 w-9 rounded-full text-destructive hover:bg-destructive/10" @click="removeMetric(index)"
                 >
                   <Trash2 class="h-4 w-4" />

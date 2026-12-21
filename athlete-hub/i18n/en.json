@@ -1236,7 +1236,8 @@
     "betterResult": "Better result",
     "higher": "Higher",
     "lower": "Lower",
-    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. 4.2)"
+    "invalidStandardValue": "The standard value of metric \"{metric}\" is not a valid number (e.g. 4.2)",
+    "invalidStandardValueAt": "The standard value of metric no. {position} is not a valid number (e.g. 4.2)"
   },
   "injuries": {
     "title": "Medical Center",

@@ -1224,7 +1224,8 @@
     "betterResult": "Risultato migliore",
     "higher": "Più alto",
     "lower": "Più basso",
-    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. 4,2)"
+    "invalidStandardValue": "Il valore standard della metrica \"{metric}\" non è un numero valido (es. 4,2)",
+    "invalidStandardValueAt": "Il valore standard della metrica n. {position} non è un numero valido (es. 4,2)"
   },
   "injuries": {
     "title": "Centro Medico",
