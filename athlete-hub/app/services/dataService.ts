@@ -115,8 +115,13 @@ export function useDashboardService() {
   })
 
   const fetch = async (from?: string, to?: string) => {
-    // Return cached if fresh
-    if (!isStale.value && data.value) {
+    // La cache vale solo per lo stesso intervallo (senza argomenti = l'ultimo richiesto)
+    const rangeChanged = (!!from && from !== lastFrom) || (!!to && to !== lastTo)
+    if (rangeChanged) {
+      // Anche se la richiesta fallisce, i dati vecchi non valgono per il nuovo intervallo
+      lastUpdated.value = null
+    }
+    else if (!isStale.value && data.value) {
       return data.value
     }
     if (from) lastFrom = from

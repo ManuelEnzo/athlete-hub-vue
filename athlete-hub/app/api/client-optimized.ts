@@ -16,6 +16,7 @@ import axios from 'axios'
 import config from '@/config'
 import notifications from '@/lib/notificationService'
 import { t } from '~/lib/i18n-client'
+import { clearClientSession } from '~/utils/clearClientSession'
 import { useAuthStore } from '../stores/auth'
 import { requestCache } from './cache'
 import { throttler } from './throttle'
@@ -347,12 +348,9 @@ async function forceLogout(authStore: any) {
   try {
     authStore.clearSession()
     authStore.user = null
-    requestCache.clear() // Clear cache on logout
-    throttler.reset() // Reset rate limits
+    clearClientSession()
 
     if (import.meta.client) {
-      localStorage.clear()
-      sessionStorage.clear()
       window.location.replace('/login?reason=expired')
     }
   }

@@ -1,7 +1,7 @@
 import type { UserProfileResponse } from '~/types/api'
 import { defineStore } from 'pinia'
 import { authApi } from '~/api/auth'
-import { useErrorHandler } from '~/composables/useErrorHandler'
+import { clearClientSession } from '~/utils/clearClientSession'
 
 export const useAuthStore = defineStore('auth', () => {
   // I token JWT stanno in cookie HttpOnly impostati dal backend: il JavaScript non li vede.
@@ -63,36 +63,26 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
-    let shouldNavigate = false
-
     try {
       if (isAuthenticated.value) {
         await authApi.logout()
       }
-      shouldNavigate = true
     }
-    catch (error) {
-      const handler = useErrorHandler({ component: 'AuthStore' })
-      handler.handleError(error instanceof Error ? error : new Error(String(error)))
-      shouldNavigate = true
+    catch {
+      // Si esce comunque: la pagina viene ricaricata, un avviso non si vedrebbe
+      console.warn('[AuthStore] logout API failed')
     }
     finally {
       clearSession()
       user.value = null
-
-      // Remove only auth-related localStorage keys
-      try {
-        if (import.meta.client) {
-          localStorage.removeItem('auth_token')
-          localStorage.removeItem('refresh_token')
-        }
-      }
-      catch {
-        // ignore storage errors
+      clearClientSession()
+      // Ricarica completa: azzera store e polling rimasti in memoria
+      if (import.meta.client) {
+        window.location.replace('/login')
       }
     }
 
-    if (shouldNavigate) {
+    if (import.meta.server) {
       return navigateTo('/login')
     }
   }

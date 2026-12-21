@@ -15,7 +15,6 @@ import type {
   InjuryCreateDTO,
   InjuryResponseDTO,
   InjuryUpdateDTO,
-  MailRequestDto,
   Pagination,
   Result,
   RpeEmailStatus,
@@ -206,8 +205,9 @@ export const athleteApi = {
   updateRpeDuration: (rpeId: number, durationMinutes: number) =>
     api.put<Result<boolean>>(`/RpeLinkQueue/${rpeId}/duration`, { durationMinutes }),
 
-  createNewMailAsync: (data: MailRequestDto) =>
-    api.post(`/Mail/create-new-mail`, data),
+  // Destinatario, oggetto e testo sono decisi dal server
+  sendSleepTokenEmail: (athleteId: number) =>
+    api.post<Result<boolean>>(`/Athletes/${athleteId}/sleep-token-email`),
 
   // -------------------- SLEEP --------------------
   getSleepData: (athleteId: number, date: string) =>
