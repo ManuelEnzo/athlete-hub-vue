@@ -1001,7 +1001,7 @@
       "waiting": "In attesa di compilazione"
     },
     "validation": {
-      "range": "L'RPE deve essere compreso tra 1 e 10",
+      "range": "L'RPE deve essere compreso tra 0 e 10",
       "duration": "La durata deve essere compresa tra 0 e 600 minuti"
     },
     "success": {
@@ -1041,6 +1041,10 @@
     },
     "messages": {
       "resendSuccess": "Email reinviata con successo a {email}"
+    },
+    "resendConfirm": {
+      "title": "Reinviare l'email?",
+      "warning": "L'RPE già inserito verrà cancellato finché l'atleta non risponde di nuovo."
     },
     "filters": {
       "allAthletes": "Tutti gli atleti",

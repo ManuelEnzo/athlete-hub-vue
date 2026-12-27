@@ -199,8 +199,9 @@ export const athleteApi = {
       params: { pageIndex, pageSize },
     }),
 
-  resendRpeEmail: (emailId: number) =>
-    api.post(`/RpeLinkQueue/resend`, { emailId }),
+  // confirmOverwrite: reinvia anche se l'RPE è già compilato, cancellandolo
+  resendRpeEmail: (emailId: number, confirmOverwrite = false) =>
+    api.post(`/RpeLinkQueue/resend`, { emailId, confirmOverwrite }),
 
   // Correzione della durata effettiva di una sessione RPE (staff)
   updateRpeDuration: (rpeId: number, durationMinutes: number) =>

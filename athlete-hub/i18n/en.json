@@ -1011,7 +1011,7 @@
       "unknown": "unknown"
     },
     "validation": {
-      "range": "RPE must be between 1 and 10",
+      "range": "RPE must be between 0 and 10",
       "duration": "Duration must be between 0 and 600 minutes"
     },
     "success": {
@@ -1051,6 +1051,10 @@
     },
     "messages": {
       "resendSuccess": "Email successfully resent to {email}"
+    },
+    "resendConfirm": {
+      "title": "Resend the email?",
+      "warning": "The RPE already entered will be deleted until the athlete answers again."
     },
     "filters": {
       "allAthletes": "All Athletes",
