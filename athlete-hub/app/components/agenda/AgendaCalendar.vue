@@ -90,7 +90,7 @@ const eventToDeleteId = ref<number | null>(null)
 const rpeLossWarning = ref<string>()
 const isEditing = ref(false)
 const editingEventId = ref<number | null>(null)
-const titleInputRef = ref<HTMLInputElement | null>(null)
+const titleInputRef = ref<{ $el: HTMLInputElement } | null>(null)
 
 // Test Grid
 const selectedGridData = ref<TestEntryGridDto | null>(null)
@@ -285,7 +285,7 @@ function openAddDialog() {
     isCompleted: false,
   })
   isAddDialogOpen.value = true
-  nextTick(() => titleInputRef.value?.focus())
+  nextTick(() => titleInputRef.value?.$el.focus())
 }
 
 function openEditDialog(id: number) {
@@ -312,7 +312,7 @@ function openEditDialog(id: number) {
     isCompleted: event.isCompleted,
   })
   isAddDialogOpen.value = true
-  nextTick(() => titleInputRef.value?.focus())
+  nextTick(() => titleInputRef.value?.$el.focus())
 }
 
 function openDeleteDialog(id: number) {
@@ -406,7 +406,7 @@ async function handleSaveEvent() {
   if (!newEvent.athleteIds.length || !newEvent.title.trim()) {
     notifications.error(t('calendar.validation.validationError'), '')
     // focus title to speed up correction
-    nextTick(() => titleInputRef.value?.focus())
+    nextTick(() => titleInputRef.value?.$el.focus())
     return
   }
 
