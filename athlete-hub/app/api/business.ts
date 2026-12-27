@@ -78,8 +78,9 @@ export const athleteApi = {
   updateEvent: (id: number, data: CalendarEventUpdateRequest) =>
     api.put<Result<boolean>>(`/Calendar/${id}`, data),
 
-  deleteEvent: (id: number) =>
-    api.delete<Result<boolean>>(`/Calendar/${id}`),
+  // confirmRpeLoss: elimina anche se l'evento ha RPE compilati
+  deleteEvent: (id: number, confirmRpeLoss = false) =>
+    api.delete<Result<boolean>>(`/Calendar/${id}`, { params: confirmRpeLoss ? { confirmRpeLoss: true } : undefined }),
 
   // 1. Recupera i protocolli di test disponibili (es. Salto CMJ, Sprint 30m)
   getTestDefinitions: () =>

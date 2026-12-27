@@ -685,7 +685,9 @@
     },
     "delete": {
       "title": "Delete Session",
-      "description": "Are you sure? This action cannot be undone."
+      "description": "Are you sure? This action cannot be undone.",
+      "anyway": "Delete anyway",
+      "rpeWarning": "Deleting this session will lose the RPE values already filled in."
     },
     "test": {
       "gridDescription": "Massive data entry for test session",

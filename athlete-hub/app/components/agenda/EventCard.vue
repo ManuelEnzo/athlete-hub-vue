@@ -37,6 +37,7 @@ function onDelete() { emits('delete', props.event.id) }
           {{ t(`eventTypes.${event.type}`) }}
         </span>
         <span class="font-bold text-xs md:text-sm leading-tight break-words">{{ event.title }}</span>
+        <span v-if="event.focus" class="block mt-1 text-[9px] md:text-[11px] text-muted-foreground break-words">{{ event.focus }}</span>
         <div class="mt-2 text-[9px] md:text-[11px] font-medium text-muted-foreground space-y-1">
           <Clock class="inline-block h-3.5 w-3.5 text-muted-foreground mr-1" aria-hidden="true" />
           <span>{{ event.date ? new Date(event.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--' }}</span>

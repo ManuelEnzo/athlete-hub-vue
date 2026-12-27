@@ -696,7 +696,9 @@
     },
     "delete": {
       "title": "Elimina Sessione",
-      "description": "Sei sicuro? Questa azione non può essere annullata."
+      "description": "Sei sicuro? Questa azione non può essere annullata.",
+      "anyway": "Elimina comunque",
+      "rpeWarning": "Eliminando la sessione si perdono gli RPE già compilati."
     },
     "test": {
       "gridDescription": "Inserimento dati massivo per la sessione di test",
