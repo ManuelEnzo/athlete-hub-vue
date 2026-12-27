@@ -1021,7 +1021,9 @@
     "error": {
       "sending": "Error while sending",
       "invalidToken": "Invalid or expired link",
-      "contactCoach": "Contact your coach to receive a new submission link."
+      "contactCoach": "Contact your coach to receive a new submission link.",
+      "loadFailed": "Unable to load the page. Please try again.",
+      "retry": "Retry"
     },
     "labels": {
       "0": "No effort 😴",

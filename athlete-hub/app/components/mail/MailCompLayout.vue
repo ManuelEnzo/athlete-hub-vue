@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import axios from 'axios'
 import {
   AlertCircle,
   CheckCircle2,
@@ -100,6 +101,13 @@ function handleResend(row: any) {
     resend(row, false)
 }
 
+// Messaggio del server, altrimenti quello del client (es. troppe richieste);
+// gli errori axios hanno solo un testo tecnico in inglese
+function resendErrorMessage(err: unknown): string {
+  const ownMessage = err instanceof Error && !axios.isAxiosError(err) ? err.message : undefined
+  return getServerErrorMessage(err) ?? ownMessage ?? t('rpe.errors.resend')
+}
+
 async function resend(row: any, confirmOverwrite: boolean) {
   isResending.value = true
   try {
@@ -113,7 +121,7 @@ async function resend(row: any, confirmOverwrite: boolean) {
     if (!confirmOverwrite && getServerErrorCode(err) === 'RPE_ALREADY_COMPLETED')
       askOverwrite(row)
     else
-      handler.handleError(new Error(getServerErrorMessage(err) ?? t('rpe.errors.resend')))
+      handler.handleError(new Error(resendErrorMessage(err)))
   }
   finally {
     isResending.value = false
@@ -366,6 +374,7 @@ const stats = computed(() => {
                       size="icon"
                       class="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/10 hover:text-primary"
                       :title="t('rpe.actions.resend')"
+                      :disabled="isResending"
                       @click="handleResend(row)"
                     >
                       <Send class="h-3.5 w-3.5" />
@@ -462,6 +471,7 @@ const stats = computed(() => {
                 variant="outline"
                 size="sm"
                 class="w-full h-8 text-xs font-medium gap-1.5 border-border/60"
+                :disabled="isResending"
                 @click="handleResend(row)"
               >
                 <Send class="h-3 w-3" />{{ t('rpe.actions.resend') }}

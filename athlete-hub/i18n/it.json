@@ -1011,7 +1011,9 @@
     "error": {
       "sending": "Errore durante l’invio",
       "invalidToken": "Link non valido o scaduto",
-      "contactCoach": "Contatta il tuo allenatore per ricevere un nuovo link di inserimento."
+      "contactCoach": "Contatta il tuo allenatore per ricevere un nuovo link di inserimento.",
+      "loadFailed": "Impossibile caricare la pagina. Riprova.",
+      "retry": "Riprova"
     },
     "labels": {
       "0": "Nessuno sforzo 😴",

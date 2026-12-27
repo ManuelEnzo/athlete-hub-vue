@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RpeLinkQueueResponseDto, RpeLinkQueueSubmitRpeDto } from '../../types/api'
 import { Calendar, Loader2, Send, User } from 'lucide-vue-next'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -31,11 +31,21 @@ const submitted = ref(false)
 const sessionInfo = ref<RpeLinkQueueResponseDto | null>(null)
 
 // Errore che impedisce di compilare: il messaggio del server diventa il titolo della pagina
-const linkError = ref<{ code?: string, message?: string } | null>(null)
+// retryable: caricamento fallito per rete o server, il link può essere buono
+const linkError = ref<{ code?: string, message?: string, retryable?: boolean } | null>(null)
 const ALREADY_DONE_CODES = ['ALREADY_COMPLETED', 'ALREADY_SUBMITTED']
 const LINK_ERROR_CODES = [...ALREADY_DONE_CODES, 'TOKEN_EXPIRED', 'TOKEN_NOT_FOUND']
 
 const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i)
+
+const canRetry = computed(() => !linkError.value || !!linkError.value.retryable)
+const errorTitle = computed(() => {
+  if (canRetry.value)
+    return t('rpe.error.loadFailed')
+  if (linkError.value?.message)
+    return linkError.value.message
+  return linkError.value?.code === 'TOKEN_NOT_FOUND' ? t('rpe.error.invalidToken') : t('rpe.error.loadFailed')
+})
 
 const form = reactive({
   // null finché l'atleta non sceglie
@@ -86,6 +96,7 @@ function getRpeLabel(val: number) {
 
 async function fetchSessionDetails() {
   fetchingData.value = true
+  linkError.value = null
   try {
     const res = await athleteApi.getAllInfoFromToken(rpeToken)
     sessionInfo.value = res.data.value
@@ -93,8 +104,10 @@ async function fetchSessionDetails() {
     form.durationMinutes = sessionInfo.value?.plannedDurationMinutes ?? ''
   }
   catch (err) {
-    linkError.value = { code: getServerErrorCode(err), message: getServerErrorMessage(err) }
-    notifications.error(linkError.value.message || t('rpe.error.invalidToken'))
+    const code = getServerErrorCode(err)
+    const status = (err as { response?: { status?: number } })?.response?.status ?? 0
+    linkError.value = { code, message: getServerErrorMessage(err), retryable: !code || status >= 500 }
+    notifications.error(errorTitle.value)
   }
   finally {
     fetchingData.value = false
@@ -186,7 +199,7 @@ onMounted(() => {
             {{ t('rpe.description') }}
           </p>
 
-          <fieldset class="space-y-4" :disabled="submitted">
+          <fieldset class="space-y-4" :disabled="submitted" aria-describedby="rpe-effort">
             <legend class="sr-only">
               {{ t('rpe.fields.rpe') }} (0-10)
             </legend>
@@ -197,24 +210,27 @@ onMounted(() => {
               <span class="text-2xl font-bold text-primary">{{ form.rpeValue ?? '–' }}</span>
             </div>
 
-            <div class="grid grid-cols-6 gap-2">
-              <label v-for="value in RPE_VALUES" :key="value" class="cursor-pointer">
-                <input
-                  v-model="form.rpeValue"
-                  type="radio" name="rpe-value"
-                  :value="value"
-                  class="peer sr-only"
-                >
-                <span class="flex h-11 items-center justify-center rounded-md border border-input bg-background text-sm font-semibold transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:opacity-50">
-                  {{ value }}
-                </span>
-              </label>
-            </div>
+            <div>
+              <div class="grid grid-cols-6 gap-2">
+                <label v-for="value in RPE_VALUES" :key="value" class="cursor-pointer">
+                  <input
+                    v-model="form.rpeValue"
+                    type="radio" name="rpe-value"
+                    :value="value"
+                    class="peer sr-only"
+                  >
+                  <span class="flex h-11 items-center justify-center rounded-md border border-input bg-background text-sm font-semibold transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:opacity-50">
+                    {{ value }}
+                  </span>
+                </label>
+              </div>
 
-            <div v-if="form.rpeValue !== null" class="flex justify-center">
-              <Badge variant="secondary" class="text-[10px] font-bold uppercase">
-                {{ getRpeLabel(form.rpeValue) }}
-              </Badge>
+              <!-- Sempre presente: così la lettura dello schermo annuncia l'etichetta scelta -->
+              <div id="rpe-effort" class="flex justify-center" aria-live="polite">
+                <Badge v-if="form.rpeValue !== null" variant="secondary" class="mt-4 text-[10px] font-bold uppercase">
+                  {{ getRpeLabel(form.rpeValue) }}
+                </Badge>
+              </div>
             </div>
           </fieldset>
 
@@ -276,9 +292,12 @@ onMounted(() => {
         <User class="h-10 w-10 text-destructive" />
       </div>
       <h2 class="text-xl font-bold">
-        {{ linkError?.message || t('rpe.error.invalidToken') }}
+        {{ errorTitle }}
       </h2>
-      <p v-if="!ALREADY_DONE_CODES.includes(linkError?.code ?? '')" class="text-muted-foreground text-sm">
+      <Button v-if="canRetry" @click="fetchSessionDetails">
+        {{ t('rpe.error.retry') }}
+      </Button>
+      <p v-else-if="!ALREADY_DONE_CODES.includes(linkError?.code ?? '')" class="text-muted-foreground text-sm">
         {{ t('rpe.error.contactCoach') }}
       </p>
     </div>
