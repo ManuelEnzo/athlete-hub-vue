@@ -33,7 +33,7 @@ import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
 import { getServerErrorCode } from '~/utils/getServerErrorCode'
-import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { getRequestErrorMessage, getServerErrorMessage } from '~/utils/getServerErrorMessage'
 import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
 import { athleteApi } from '../../api/business'
 // Config & Types
@@ -345,7 +345,7 @@ async function confirmDelete() {
     // Con i risultati di test l'eliminazione non si può confermare
     if (code === 'EVENT_LOCKED')
       rpeLossWarning.value = undefined
-    notifications.error(getServerErrorMessage(error) || t('calendar.errors.deleteEvent'))
+    notifications.error(getRequestErrorMessage(error) || t('calendar.errors.deleteEvent'))
   }
   finally {
     isDeleting.value = false
@@ -441,7 +441,7 @@ async function handleSaveEvent() {
       await openStaffRpeIfNeeded(savedEventId)
   }
   catch (error) {
-    notifications.error(getServerErrorMessage(error) || t('calendar.errors.saveEvent'))
+    notifications.error(getRequestErrorMessage(error) || t('calendar.errors.saveEvent'))
   }
   finally {
     isLoading.value = false

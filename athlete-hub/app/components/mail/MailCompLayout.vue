@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import axios from 'axios'
 import {
   AlertCircle,
   CheckCircle2,
@@ -27,7 +26,7 @@ import { useErrorHandler } from '~/composables/useErrorHandler'
 import { useAuthStore } from '~/stores/auth'
 import { useNotificationStore } from '~/stores/notificationStore'
 import { getServerErrorCode } from '~/utils/getServerErrorCode'
-import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { getRequestErrorMessage } from '~/utils/getServerErrorMessage'
 
 const { t } = useI18n()
 const handler = useErrorHandler({ component: 'MailCompLayout' })
@@ -101,13 +100,6 @@ function handleResend(row: any) {
     resend(row, false)
 }
 
-// Messaggio del server, altrimenti quello del client (es. troppe richieste);
-// gli errori axios hanno solo un testo tecnico in inglese
-function resendErrorMessage(err: unknown): string {
-  const ownMessage = err instanceof Error && !axios.isAxiosError(err) ? err.message : undefined
-  return getServerErrorMessage(err) ?? ownMessage ?? t('rpe.errors.resend')
-}
-
 async function resend(row: any, confirmOverwrite: boolean) {
   isResending.value = true
   try {
@@ -121,7 +113,7 @@ async function resend(row: any, confirmOverwrite: boolean) {
     if (!confirmOverwrite && getServerErrorCode(err) === 'RPE_ALREADY_COMPLETED')
       askOverwrite(row)
     else
-      handler.handleError(new Error(resendErrorMessage(err)))
+      notifications.error('', getRequestErrorMessage(err) ?? t('rpe.errors.resend'))
   }
   finally {
     isResending.value = false

@@ -11,3 +11,14 @@ export function getServerErrorMessage(error: unknown): string | undefined {
   }
   return response?.data?.error?.message ?? payload?.error?.message
 }
+
+/**
+ * Messaggio da mostrare per una richiesta fallita: quello del server, altrimenti quello creato
+ * dal client (es. troppe richieste). undefined per i testi tecnici (axios, errori di programmazione).
+ */
+export function getRequestErrorMessage(error: unknown): string | undefined {
+  const isClientError = error instanceof Error
+    && Object.getPrototypeOf(error) === Error.prototype
+    && !(error as { isAxiosError?: boolean }).isAxiosError
+  return getServerErrorMessage(error) ?? (isClientError ? (error as Error).message : undefined)
+}

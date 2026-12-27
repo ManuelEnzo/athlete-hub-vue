@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import notifications from '@/lib/notificationService'
 import { athleteApi } from '../../api/business'
+import { canRetryLoad } from '../../utils/canRetryLoad'
 import { getServerErrorCode } from '../../utils/getServerErrorCode'
 import { getServerErrorMessage } from '../../utils/getServerErrorMessage'
 import { Badge } from '../ui/badge'
@@ -38,13 +39,11 @@ const LINK_ERROR_CODES = [...ALREADY_DONE_CODES, 'TOKEN_EXPIRED', 'TOKEN_NOT_FOU
 
 const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i)
 
-const canRetry = computed(() => !linkError.value || !!linkError.value.retryable)
+const canRetry = computed(() => !!linkError.value?.retryable)
 const errorTitle = computed(() => {
   if (canRetry.value)
     return t('rpe.error.loadFailed')
-  if (linkError.value?.message)
-    return linkError.value.message
-  return linkError.value?.code === 'TOKEN_NOT_FOUND' ? t('rpe.error.invalidToken') : t('rpe.error.loadFailed')
+  return linkError.value?.message || t('rpe.error.invalidToken')
 })
 
 const form = reactive({
@@ -104,9 +103,8 @@ async function fetchSessionDetails() {
     form.durationMinutes = sessionInfo.value?.plannedDurationMinutes ?? ''
   }
   catch (err) {
-    const code = getServerErrorCode(err)
-    const status = (err as { response?: { status?: number } })?.response?.status ?? 0
-    linkError.value = { code, message: getServerErrorMessage(err), retryable: !code || status >= 500 }
+    const retryable = canRetryLoad(err)
+    linkError.value = { code: getServerErrorCode(err), message: getServerErrorMessage(err), retryable }
     notifications.error(errorTitle.value)
   }
   finally {
@@ -199,7 +197,7 @@ onMounted(() => {
             {{ t('rpe.description') }}
           </p>
 
-          <fieldset class="space-y-4" :disabled="submitted" aria-describedby="rpe-effort">
+          <fieldset class="space-y-4" :disabled="loading || submitted" aria-describedby="rpe-effort">
             <legend class="sr-only">
               {{ t('rpe.fields.rpe') }} (0-10)
             </legend>
@@ -243,7 +241,7 @@ onMounted(() => {
               v-model.number="form.durationMinutes"
               type="number" min="0" max="600" step="1"
               inputmode="numeric"
-              :disabled="submitted"
+              :disabled="loading || submitted"
               :class="durationError ? 'border-destructive' : 'border-input'"
               class="w-full p-2 rounded-md bg-background border focus:ring-1 focus:ring-primary transition-all text-sm"
               @input="durationError = ''"
@@ -264,7 +262,7 @@ onMounted(() => {
               v-model="form.notes"
               maxlength="500"
               :placeholder="t('rpe.fields.notesPlaceholder')"
-              :disabled="submitted"
+              :disabled="loading || submitted"
               class="w-full min-h-[80px] p-3 rounded-md bg-background border border-input focus:ring-1 focus:ring-primary transition-all resize-none text-sm"
             />
           </div>
