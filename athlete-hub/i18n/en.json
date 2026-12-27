@@ -685,7 +685,9 @@
     },
     "delete": {
       "title": "Delete Session",
-      "description": "Are you sure? This action cannot be undone."
+      "description": "Are you sure? This action cannot be undone.",
+      "anyway": "Delete anyway",
+      "rpeWarning": "Deleting this session will lose the RPE values already filled in."
     },
     "test": {
       "gridDescription": "Massive data entry for test session",
@@ -1009,7 +1011,7 @@
       "unknown": "unknown"
     },
     "validation": {
-      "range": "RPE must be between 1 and 10",
+      "range": "RPE must be between 0 and 10",
       "duration": "Duration must be between 0 and 600 minutes"
     },
     "success": {
@@ -1019,7 +1021,9 @@
     "error": {
       "sending": "Error while sending",
       "invalidToken": "Invalid or expired link",
-      "contactCoach": "Contact your coach to receive a new submission link."
+      "contactCoach": "Contact your coach to receive a new submission link.",
+      "loadFailed": "Unable to load the page. Please try again.",
+      "retry": "Retry"
     },
     "labels": {
       "0": "No effort 😴",
@@ -1049,6 +1053,10 @@
     },
     "messages": {
       "resendSuccess": "Email successfully resent to {email}"
+    },
+    "resendConfirm": {
+      "title": "Resend the email?",
+      "warning": "The RPE already entered will be deleted until the athlete answers again."
     },
     "filters": {
       "allAthletes": "All Athletes",

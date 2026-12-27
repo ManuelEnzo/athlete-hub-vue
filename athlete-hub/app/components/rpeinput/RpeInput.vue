@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { RpeLinkQueueResponseDto, RpeLinkQueueSubmitRpeDto } from '../../types/api'
 import { Calendar, Loader2, Send, User } from 'lucide-vue-next'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import notifications from '@/lib/notificationService'
 import { athleteApi } from '../../api/business'
+import { canRetryLoad } from '../../utils/canRetryLoad'
+import { getServerErrorCode } from '../../utils/getServerErrorCode'
+import { getServerErrorMessage } from '../../utils/getServerErrorMessage'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card'
@@ -28,8 +31,24 @@ const fetchingData = ref(true)
 const submitted = ref(false)
 const sessionInfo = ref<RpeLinkQueueResponseDto | null>(null)
 
+// Errore che impedisce di compilare: il messaggio del server diventa il titolo della pagina
+// retryable: caricamento fallito per rete o server, il link può essere buono
+const linkError = ref<{ code?: string, message?: string, retryable?: boolean } | null>(null)
+const ALREADY_DONE_CODES = ['ALREADY_COMPLETED', 'ALREADY_SUBMITTED']
+const LINK_ERROR_CODES = [...ALREADY_DONE_CODES, 'TOKEN_EXPIRED', 'TOKEN_NOT_FOUND']
+
+const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i)
+
+const canRetry = computed(() => !!linkError.value?.retryable)
+const errorTitle = computed(() => {
+  if (canRetry.value)
+    return t('rpe.error.loadFailed')
+  return linkError.value?.message || t('rpe.error.invalidToken')
+})
+
 const form = reactive({
-  rpeValue: 1,
+  // null finché l'atleta non sceglie
+  rpeValue: null as number | null,
   notes: '',
   // minuti effettivi; stringa vuota = usa la durata pianificata
   durationMinutes: '' as number | string | null,
@@ -76,15 +95,17 @@ function getRpeLabel(val: number) {
 
 async function fetchSessionDetails() {
   fetchingData.value = true
+  linkError.value = null
   try {
     const res = await athleteApi.getAllInfoFromToken(rpeToken)
     sessionInfo.value = res.data.value
     // Precompila con la durata pianificata (vuoto se non impostata)
     form.durationMinutes = sessionInfo.value?.plannedDurationMinutes ?? ''
   }
-  catch (err: any) {
-    const msg = err?.payload?.error?.message || t('rpe.error.invalidToken')
-    notifications.error(msg)
+  catch (err) {
+    const retryable = canRetryLoad(err)
+    linkError.value = { code: getServerErrorCode(err), message: getServerErrorMessage(err), retryable }
+    notifications.error(errorTitle.value)
   }
   finally {
     fetchingData.value = false
@@ -92,7 +113,7 @@ async function fetchSessionDetails() {
 }
 
 async function submitRpe() {
-  if (form.rpeValue < 0 || form.rpeValue > 10) {
+  if (form.rpeValue === null) {
     notifications.error(t('rpe.validation.range'))
     return
   }
@@ -112,12 +133,17 @@ async function submitRpe() {
     submitted.value = true
     notifications.success(t('rpe.success.sent'))
   }
-  catch (err: any) {
+  catch (err) {
     // Include il messaggio del backend (es. INVALID_DURATION)
-    const apiError = err?.payload?.error ?? err?.response?.data?.error
-    const msg = apiError?.message || t('rpe.error.sending')
-    if (apiError?.code === 'INVALID_DURATION')
+    const code = getServerErrorCode(err)
+    const msg = getServerErrorMessage(err) || t('rpe.error.sending')
+    if (code === 'INVALID_DURATION')
       durationError.value = msg
+    // Link non più utilizzabile: il modulo lascia il posto al messaggio
+    if (code && LINK_ERROR_CODES.includes(code)) {
+      linkError.value = { code, message: msg }
+      sessionInfo.value = null
+    }
     notifications.error(msg)
   }
   finally {
@@ -171,28 +197,40 @@ onMounted(() => {
             {{ t('rpe.description') }}
           </p>
 
-          <div class="space-y-4">
-            <div class="flex justify-between items-end">
-              <label class="text-xs font-semibold uppercase text-muted-foreground ml-1">
+          <fieldset class="space-y-4" :disabled="loading || submitted" aria-describedby="rpe-effort">
+            <legend class="sr-only">
+              {{ t('rpe.fields.rpe') }} (0-10)
+            </legend>
+            <div class="flex justify-between items-end" aria-hidden="true">
+              <span class="text-xs font-semibold uppercase text-muted-foreground ml-1">
                 {{ t('rpe.fields.rpe') }} (0-10)
-              </label>
-              <span class="text-2xl font-bold text-primary">{{ form.rpeValue }}</span>
+              </span>
+              <span class="text-2xl font-bold text-primary">{{ form.rpeValue ?? '–' }}</span>
             </div>
 
-            <input
-              v-model.number="form.rpeValue"
-              type="range" min="1" max="10"
-              step="1"
-              :disabled="submitted"
-              class="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-            >
+            <div>
+              <div class="grid grid-cols-6 gap-2">
+                <label v-for="value in RPE_VALUES" :key="value" class="cursor-pointer">
+                  <input
+                    v-model="form.rpeValue"
+                    type="radio" name="rpe-value"
+                    :value="value"
+                    class="peer sr-only"
+                  >
+                  <span class="flex h-11 items-center justify-center rounded-md border border-input bg-background text-sm font-semibold transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-disabled:opacity-50">
+                    {{ value }}
+                  </span>
+                </label>
+              </div>
 
-            <div class="flex justify-center">
-              <Badge variant="secondary" class="text-[10px] font-bold uppercase">
-                {{ getRpeLabel(form.rpeValue) }}
-              </Badge>
+              <!-- Sempre presente: così la lettura dello schermo annuncia l'etichetta scelta -->
+              <div id="rpe-effort" class="flex justify-center" aria-live="polite">
+                <Badge v-if="form.rpeValue !== null" variant="secondary" class="mt-4 text-[10px] font-bold uppercase">
+                  {{ getRpeLabel(form.rpeValue) }}
+                </Badge>
+              </div>
             </div>
-          </div>
+          </fieldset>
 
           <div class="space-y-2">
             <label for="rpe-duration" class="text-xs font-semibold uppercase text-muted-foreground ml-1">
@@ -203,7 +241,7 @@ onMounted(() => {
               v-model.number="form.durationMinutes"
               type="number" min="0" max="600" step="1"
               inputmode="numeric"
-              :disabled="submitted"
+              :disabled="loading || submitted"
               :class="durationError ? 'border-destructive' : 'border-input'"
               class="w-full p-2 rounded-md bg-background border focus:ring-1 focus:ring-primary transition-all text-sm"
               @input="durationError = ''"
@@ -222,8 +260,9 @@ onMounted(() => {
             </label>
             <textarea
               v-model="form.notes"
+              maxlength="500"
               :placeholder="t('rpe.fields.notesPlaceholder')"
-              :disabled="submitted"
+              :disabled="loading || submitted"
               class="w-full min-h-[80px] p-3 rounded-md bg-background border border-input focus:ring-1 focus:ring-primary transition-all resize-none text-sm"
             />
           </div>
@@ -232,7 +271,7 @@ onMounted(() => {
         <CardFooter class="flex flex-col gap-3 bg-muted/30 p-4">
           <Button
             class="w-full"
-            :disabled="loading || submitted"
+            :disabled="loading || submitted || form.rpeValue === null"
             @click="submitRpe"
           >
             <Loader2 v-if="loading" class="mr-2 h-4 w-4 animate-spin" />
@@ -251,9 +290,12 @@ onMounted(() => {
         <User class="h-10 w-10 text-destructive" />
       </div>
       <h2 class="text-xl font-bold">
-        {{ t('rpe.error.invalidToken') }}
+        {{ errorTitle }}
       </h2>
-      <p class="text-muted-foreground text-sm">
+      <Button v-if="canRetry" @click="fetchSessionDetails">
+        {{ t('rpe.error.retry') }}
+      </Button>
+      <p v-else-if="!ALREADY_DONE_CODES.includes(linkError?.code ?? '')" class="text-muted-foreground text-sm">
         {{ t('rpe.error.contactCoach') }}
       </p>
     </div>

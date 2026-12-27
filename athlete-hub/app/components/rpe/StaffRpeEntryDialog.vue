@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input'
 import notifications from '@/lib/notificationService'
 import { athleteApi } from '../../api/business'
+import { getRequestErrorMessage } from '../../utils/getServerErrorMessage'
 
 // I campi numerici (type="number") restituiscono un number: si legge sempre tramite txt()
 interface RowDraft {
@@ -82,8 +83,8 @@ async function load() {
       initDrafts(res.data.value)
     }
   }
-  catch {
-    notifications.error(t('rpe.staffEntry.errors.load'))
+  catch (err) {
+    notifications.error(getRequestErrorMessage(err) || t('rpe.staffEntry.errors.load'))
   }
   finally {
     loading.value = false
@@ -194,13 +195,13 @@ async function save() {
       open.value = false
     }
     else {
-      errorMessage.value = errorFromCode(res.data.error?.code)
+      errorMessage.value = res.data.error?.message || errorFromCode(res.data.error?.code)
     }
   }
   catch (err: any) {
     // Il backend risponde 400 con il Result nel body: l'interceptor rigetta, il codice sta in response.data.error.code
     const body = err?.response?.data
-    errorMessage.value = errorFromCode(body?.error?.code ?? body?.code)
+    errorMessage.value = getRequestErrorMessage(err) || errorFromCode(body?.error?.code ?? body?.code)
   }
   finally {
     saving.value = false

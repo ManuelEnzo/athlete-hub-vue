@@ -32,7 +32,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
-import { getServerErrorMessage } from '~/utils/getServerErrorMessage'
+import { getServerErrorCode } from '~/utils/getServerErrorCode'
+import { getRequestErrorMessage, getServerErrorMessage } from '~/utils/getServerErrorMessage'
 import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
 import { athleteApi } from '../../api/business'
 // Config & Types
@@ -85,9 +86,11 @@ const isStaffRpeOpen = ref(false)
 const staffRpeEventId = ref<number | null>(null)
 const isDeleting = ref(false)
 const eventToDeleteId = ref<number | null>(null)
+// Messaggio del server quando l'evento ha RPE: la conferma successiva li elimina
+const rpeLossWarning = ref<string>()
 const isEditing = ref(false)
 const editingEventId = ref<number | null>(null)
-const titleInputRef = ref<HTMLInputElement | null>(null)
+const titleInputRef = ref<{ $el: HTMLInputElement } | null>(null)
 
 // Test Grid
 const selectedGridData = ref<TestEntryGridDto | null>(null)
@@ -178,14 +181,14 @@ const isFormValid = computed(() => {
   return true
 })
 
-// Reset automatico campi basato sul tipo
-watch(() => newEvent.type, (newType) => {
-  if (['Recovery', 'Checkup'].includes(newType)) {
+// Reset dei campi solo al cambio di tipo fatto dall'utente: un watch scatterebbe anche aprendo un evento salvato
+function onTypeChange() {
+  if (['Recovery', 'Checkup'].includes(newEvent.type)) {
     newEvent.targetRpe = null
     newEvent.isCompleted = false
     newEvent.testDefinitionId = null
   }
-})
+}
 
 // --- CALENDAR LOGIC ---
 function changeMonth(delta: number) {
@@ -282,7 +285,7 @@ function openAddDialog() {
     isCompleted: false,
   })
   isAddDialogOpen.value = true
-  nextTick(() => titleInputRef.value?.focus())
+  nextTick(() => titleInputRef.value?.$el.focus())
 }
 
 function openEditDialog(id: number) {
@@ -309,7 +312,7 @@ function openEditDialog(id: number) {
     isCompleted: event.isCompleted,
   })
   isAddDialogOpen.value = true
-  nextTick(() => titleInputRef.value?.focus())
+  nextTick(() => titleInputRef.value?.$el.focus())
 }
 
 function openDeleteDialog(id: number) {
@@ -318,25 +321,34 @@ function openDeleteDialog(id: number) {
     return notifications.error(t('calendar.deleteLocked'), '')
   }
   eventToDeleteId.value = id
+  rpeLossWarning.value = undefined
   isDeleteDialogOpen.value = true
 }
 
 async function confirmDelete() {
-  if (!eventToDeleteId.value)
+  if (!eventToDeleteId.value || isDeleting.value)
     return
   isDeleting.value = true
+  const confirmRpeLoss = !!rpeLossWarning.value
   try {
-    await athleteApi.deleteEvent(eventToDeleteId.value)
+    await athleteApi.deleteEvent(eventToDeleteId.value, confirmRpeLoss)
     notifications.success('', t('calendar.toast.deleted'))
     await fetchEvents()
     isDeleteDialogOpen.value = false
   }
-  catch {
-    handler.handleError(new Error(t('calendar.errors.deleteEvent')))
+  catch (error) {
+    const code = getServerErrorCode(error)
+    if (code === 'EVENT_HAS_RPE') {
+      rpeLossWarning.value = getServerErrorMessage(error) || t('calendar.delete.rpeWarning')
+      return
+    }
+    // Con i risultati di test l'eliminazione non si può confermare
+    if (code === 'EVENT_LOCKED')
+      rpeLossWarning.value = undefined
+    notifications.error(getRequestErrorMessage(error) || t('calendar.errors.deleteEvent'))
   }
   finally {
     isDeleting.value = false
-    eventToDeleteId.value = null
   }
 }
 
@@ -394,7 +406,7 @@ async function handleSaveEvent() {
   if (!newEvent.athleteIds.length || !newEvent.title.trim()) {
     notifications.error(t('calendar.validation.validationError'), '')
     // focus title to speed up correction
-    nextTick(() => titleInputRef.value?.focus())
+    nextTick(() => titleInputRef.value?.$el.focus())
     return
   }
 
@@ -405,7 +417,7 @@ async function handleSaveEvent() {
       athleteIds: newEvent.athleteIds,
       date: `${newEvent.date}T${newEvent.time}:00`,
       type: newEvent.type,
-      targetRPE: newEvent.targetRpe ?? undefined,
+      targetRPE: ['Recovery', 'Checkup'].includes(newEvent.type) ? undefined : (newEvent.targetRpe ?? undefined),
       testDefinitionId: newEvent.type === 'Test' ? (newEvent.testDefinitionId ?? undefined) : undefined,
       duration: timeUtils.toHMS(newEvent.duration) ?? null,
       isCompleted: newEvent.isCompleted,
@@ -428,8 +440,8 @@ async function handleSaveEvent() {
     if (payload.isCompleted && savedEventId)
       await openStaffRpeIfNeeded(savedEventId)
   }
-  catch {
-    handler.handleError(new Error(t('calendar.errors.saveEvent')))
+  catch (error) {
+    notifications.error(getRequestErrorMessage(error) || t('calendar.errors.saveEvent'))
   }
   finally {
     isLoading.value = false
@@ -759,6 +771,7 @@ onMounted(async () => {
               <select
                 v-model="newEvent.type" :disabled="isLocked"
                 class="w-full border rounded-md p-2 text-sm bg-background"
+                @change="onTypeChange"
               >
                 <option v-for="type in EVENT_TYPES" :key="type" :value="type">
                   {{ t(`eventTypes.${type}`) }}
@@ -984,7 +997,10 @@ onMounted(async () => {
       v-model:open="isDeleteDialogOpen"
       :title="t('calendar.delete.title')"
       :description="t('calendar.delete.description')"
+      :warning="rpeLossWarning"
+      :confirm-label="rpeLossWarning ? t('calendar.delete.anyway') : undefined"
       :loading="isDeleting"
+      lock-while-loading
       @confirm="confirmDelete"
     />
   </div>

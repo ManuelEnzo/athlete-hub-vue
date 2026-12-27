@@ -14,6 +14,7 @@ import {
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { athleteApi } from '@/api/business'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
@@ -24,6 +25,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import { useAuthStore } from '~/stores/auth'
 import { useNotificationStore } from '~/stores/notificationStore'
+import { getServerErrorCode } from '~/utils/getServerErrorCode'
+import { getRequestErrorMessage } from '~/utils/getServerErrorMessage'
 
 const { t } = useI18n()
 const handler = useErrorHandler({ component: 'MailCompLayout' })
@@ -80,14 +83,40 @@ async function fetchStatuses() {
 }
 
 // RESEND
-async function handleResend(emailId: number) {
+// Riga in attesa di conferma: reinviare cancella l'RPE già inserito
+const overwriteRow = ref<any>(null)
+const overwriteOpen = ref(false)
+const isResending = ref(false)
+
+function askOverwrite(row: any) {
+  overwriteRow.value = row
+  overwriteOpen.value = true
+}
+
+function handleResend(row: any) {
+  if (row.dataInserimento)
+    askOverwrite(row)
+  else
+    resend(row, false)
+}
+
+async function resend(row: any, confirmOverwrite: boolean) {
+  isResending.value = true
   try {
-    await athleteApi.resendRpeEmail(emailId)
-    notifications.success('', t('rpe.messages.resendSuccess', { emailId }))
+    await athleteApi.resendRpeEmail(row.emailId, confirmOverwrite)
+    overwriteOpen.value = false
+    notifications.success('', t('rpe.messages.resendSuccess', { email: row.emailAtleta }))
     fetchStatuses()
   }
   catch (err) {
-    handler.handleError(err instanceof Error ? err : new Error(t('rpe.errors.resend')))
+    // Compilato dopo il caricamento della lista: serve la conferma
+    if (!confirmOverwrite && getServerErrorCode(err) === 'RPE_ALREADY_COMPLETED')
+      askOverwrite(row)
+    else
+      notifications.error('', getRequestErrorMessage(err) ?? t('rpe.errors.resend'))
+  }
+  finally {
+    isResending.value = false
   }
 }
 
@@ -337,7 +366,8 @@ const stats = computed(() => {
                       size="icon"
                       class="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/10 hover:text-primary"
                       :title="t('rpe.actions.resend')"
-                      @click="handleResend(row.emailId)"
+                      :disabled="isResending"
+                      @click="handleResend(row)"
                     >
                       <Send class="h-3.5 w-3.5" />
                     </Button>
@@ -433,7 +463,8 @@ const stats = computed(() => {
                 variant="outline"
                 size="sm"
                 class="w-full h-8 text-xs font-medium gap-1.5 border-border/60"
-                @click="handleResend(row.emailId)"
+                :disabled="isResending"
+                @click="handleResend(row)"
               >
                 <Send class="h-3 w-3" />{{ t('rpe.actions.resend') }}
               </Button>
@@ -470,5 +501,16 @@ const stats = computed(() => {
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      v-model:open="overwriteOpen"
+      :title="t('rpe.resendConfirm.title')"
+      :description="overwriteRow?.nomeAtleta"
+      :warning="t('rpe.resendConfirm.warning')"
+      :confirm-label="t('rpe.actions.resend')"
+      :loading="isResending"
+      lock-while-loading
+      @confirm="resend(overwriteRow, true)"
+    />
   </div>
 </template>

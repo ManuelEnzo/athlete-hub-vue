@@ -696,7 +696,9 @@
     },
     "delete": {
       "title": "Elimina Sessione",
-      "description": "Sei sicuro? Questa azione non può essere annullata."
+      "description": "Sei sicuro? Questa azione non può essere annullata.",
+      "anyway": "Elimina comunque",
+      "rpeWarning": "Eliminando la sessione si perdono gli RPE già compilati."
     },
     "test": {
       "gridDescription": "Inserimento dati massivo per la sessione di test",
@@ -999,7 +1001,7 @@
       "waiting": "In attesa di compilazione"
     },
     "validation": {
-      "range": "L'RPE deve essere compreso tra 1 e 10",
+      "range": "L'RPE deve essere compreso tra 0 e 10",
       "duration": "La durata deve essere compresa tra 0 e 600 minuti"
     },
     "success": {
@@ -1009,7 +1011,9 @@
     "error": {
       "sending": "Errore durante l’invio",
       "invalidToken": "Link non valido o scaduto",
-      "contactCoach": "Contatta il tuo allenatore per ricevere un nuovo link di inserimento."
+      "contactCoach": "Contatta il tuo allenatore per ricevere un nuovo link di inserimento.",
+      "loadFailed": "Impossibile caricare la pagina. Riprova.",
+      "retry": "Riprova"
     },
     "labels": {
       "0": "Nessuno sforzo 😴",
@@ -1039,6 +1043,10 @@
     },
     "messages": {
       "resendSuccess": "Email reinviata con successo a {email}"
+    },
+    "resendConfirm": {
+      "title": "Reinviare l'email?",
+      "warning": "L'RPE già inserito verrà cancellato finché l'atleta non risponde di nuovo."
     },
     "filters": {
       "allAthletes": "Tutti gli atleti",
