@@ -20,6 +20,11 @@ export function italianToday(now: Date = new Date()): string {
   return romeParts(now).day
 }
 
+/** L'ultimo istante del giorno, per i confronti del server con date che hanno anche l'ora. */
+export function endOfDay(iso: string): string {
+  return `${iso}T23:59:59Z`
+}
+
 /** La data spostata di n giorni di calendario. */
 export function addDays(iso: string, n: number): string {
   const date = new Date(`${iso}T00:00:00Z`)

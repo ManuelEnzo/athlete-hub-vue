@@ -30,7 +30,6 @@ export {
   usePerformanceForecast,
   useRealtimeUpdates,
   useRiskAssessment,
-  useWorkloadAnalysis,
 } from '~/composables/useDashboardComposables'
 
 // ============================================
@@ -40,7 +39,6 @@ export type {
   HealthMetrics,
   PerformanceForecast,
   RiskAssessment,
-  WorkloadAnalysis,
 } from '~/composables/useDashboardComposables'
 
 // ============================================

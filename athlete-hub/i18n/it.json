@@ -35,6 +35,8 @@
       "fatigue": "Fatica",
       "from": "Da",
       "metrics": "Metriche",
+      "next30Days": "Prossimi 30 giorni",
+      "next7Days": "Prossimi 7 giorni",
       "presetNamePlaceholder": "Nome preset",
       "presets": "Preset",
       "readiness": "Readiness",
@@ -171,6 +173,7 @@
         "1m": "1 minuto",
         "5m": "5 minuti",
         "10m": "10 minuti",
+        "15m": "15 minuti",
         "30m": "30 minuti"
       }
     },

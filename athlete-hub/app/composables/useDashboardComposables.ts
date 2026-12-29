@@ -110,49 +110,6 @@ export function useHealthMetrics(athlete: { readiness?: number, acwr?: number, r
 }
 
 // ============================================
-// WORKLOAD ANALYSIS
-// ============================================
-export interface WorkloadAnalysis {
-  current: number
-  trend: number // percentage change
-  status: 'optimal' | 'high' | 'low'
-  recommendation: string
-}
-
-export function useWorkloadAnalysis(current: number, historical: number[] = []): WorkloadAnalysis {
-  let trend = 0
-  if (historical.length > 0) {
-    const previous = historical[0]!
-    if (previous !== 0) {
-      trend = ((current - previous) / previous) * 100
-    }
-  }
-
-  let status: WorkloadAnalysis['status'] = 'optimal'
-  let recommendation = ''
-
-  if (current > 100) {
-    status = 'high'
-    recommendation = t('health.workload.high')
-  }
-  else if (current < 50) {
-    status = 'low'
-    recommendation = t('health.workload.low')
-  }
-  else {
-    status = 'optimal'
-    recommendation = t('health.workload.optimal')
-  }
-
-  return {
-    current,
-    trend,
-    status,
-    recommendation,
-  }
-}
-
-// ============================================
 // PERFORMANCE PREDICTION
 // ============================================
 export interface PerformanceForecast {
@@ -363,7 +320,6 @@ export function useRiskAssessment(athlete: any): RiskAssessment {
 export default {
   useChartOptions,
   useHealthMetrics,
-  useWorkloadAnalysis,
   usePerformanceForecast,
   useRealtimeUpdates,
   useDataFormatting,

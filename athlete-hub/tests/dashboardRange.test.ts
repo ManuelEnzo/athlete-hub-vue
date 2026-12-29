@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 // I test girano con node:test (nessuna dipendenza in più), non con vitest
 // eslint-disable-next-line test/no-import-node-test
 import { test } from 'node:test'
-import { axisLabels, filterAgendaByDate, rangeDates, toTimeRange } from '../app/lib/dashboardRange.ts'
+import { axisLabels, filterAgendaByDate, nextDays, rangeDates, rangeOfDates, toTimeRange } from '../app/lib/dashboardRange.ts'
 
 const noon = new Date('2026-12-29T11:00Z')
 
@@ -52,4 +52,20 @@ test('axisLabels: con molte barre ne scrive al massimo N, compresa l\'ultima', (
   assert.equal(shown.length, 90)
   assert.ok(shown.filter(Boolean).length <= 6)
   assert.equal(shown[89], '89')
+})
+
+test('rangeOfDates: dall\'intervallo dei dati si risale all\'opzione scelta', () => {
+  for (const range of ['1d', '7d', '30d', '90d'] as const)
+    assert.equal(rangeOfDates(rangeDates(range, noon)), range)
+})
+
+test('nextDays: i prossimi N giorni, oggi compreso, sul giorno italiano', () => {
+  assert.deepEqual(nextDays(7, noon), { from: '2026-12-29', to: '2027-01-04' })
+  assert.deepEqual(nextDays(30, noon), { from: '2026-12-29', to: '2027-01-27' })
+  assert.equal(nextDays(7, new Date('2026-12-29T23:00Z')).from, '2026-12-30')
+})
+
+test('axisLabels: con 7 etichette una settimana le scrive tutte', () => {
+  const week = ['1', '2', '3', '4', '5', '6', '7']
+  assert.deepEqual(axisLabels(week, 7), week)
 })

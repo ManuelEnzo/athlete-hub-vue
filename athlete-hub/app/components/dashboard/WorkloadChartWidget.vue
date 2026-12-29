@@ -57,7 +57,7 @@ const chartOptions = computed<ApexOptions>(() => ({
   stroke: { width: 0 },
   // Con molte barre si scrivono solo alcune date, orizzontali: il tooltip le ha tutte
   xaxis: {
-    categories: axisLabels(data.value.map(d => d.label), 6),
+    categories: axisLabels(data.value.map(d => d.label), 7),
     labels: { rotate: 0, trim: false, hideOverlappingLabels: false },
   },
   yaxis: { min: 0, max: maxValue.value, tickAmount: 4, labels: { formatter: (v: number) => `${Math.round(v)}` } },

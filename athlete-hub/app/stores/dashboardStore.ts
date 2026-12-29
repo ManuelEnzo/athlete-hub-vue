@@ -15,7 +15,7 @@ import type { CoachDashboardSummaryDto, FilterState } from '~/types/api'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useErrorHandler } from '~/composables/useErrorHandler'
-import { filterAgendaByDate, rangeDates, toTimeRange } from '~/lib/dashboardRange'
+import { filterAgendaByDate, rangeDates, rangeOfDates, toTimeRange } from '~/lib/dashboardRange'
 import { useDashboardService } from '~/services/dataService'
 
 export const useDashboardStore = defineStore('dashboard', () => {
@@ -29,10 +29,19 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   // State
   const data = computed<CoachDashboardSummaryDto | null>(() => dataService.data.value)
-  const autoRefreshEnabled = ref(true)
+  // 'disabled' = aggiornamento manuale
   const refreshIntervalKey = ref('5m')
+  const autoRefreshEnabled = computed(() => refreshIntervalKey.value !== 'disabled')
+  let previousIntervalKey = '5m'
 
-  const reportError = (err: unknown) => handler.handleError(err instanceof Error ? err : new Error(String(err)))
+  // Arriva qui solo l'errore della richiesta più recente: il selettore torna all'intervallo
+  // dei dati a video. Senza dati resta la scelta fatta.
+  const reportError = (err: unknown) => {
+    const shown = dataService.dataRange.value
+    if (shown)
+      selectedTimeRange.value = rangeOfDates(shown)
+    handler.handleError(err instanceof Error ? err : new Error(String(err)))
+  }
 
   // Load data and setup auto-refresh
   const initialize = async () => {
@@ -72,17 +81,21 @@ export const useDashboardStore = defineStore('dashboard', () => {
     pollingInterval = dataService.startPolling(intervalMs(refreshIntervalKey.value))
   }
 
-  const startAutoRefresh = () => {
-    autoRefreshEnabled.value = true
-    if (!active)
+  // Applica l'intervallo di aggiornamento scelto, se la dashboard è aperta
+  function setRefreshKey(key: string) {
+    if (key === 'disabled' && refreshIntervalKey.value !== 'disabled')
+      previousIntervalKey = refreshIntervalKey.value
+    refreshIntervalKey.value = key
+    stopPolling()
+    if (!active || !autoRefreshEnabled.value)
       return
     startPolling()
     dataService.fetch().catch(reportError)
   }
 
-  const stopAutoRefresh = () => {
-    autoRefreshEnabled.value = false
-    stopPolling()
+  const toggleAutoRefresh = () => {
+    setRefreshKey(autoRefreshEnabled.value ? 'disabled' : previousIntervalKey)
+    savePreferences()
   }
 
   const dispose = () => {
@@ -162,10 +175,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
         selectedTimeRange.value = toTimeRange(prefs.timeRange)
       if (prefs.filters)
         filters.value = prefs.filters
-      if (prefs.refreshIntervalKey) {
+      if (prefs.refreshIntervalKey)
         refreshIntervalKey.value = prefs.refreshIntervalKey
-        autoRefreshEnabled.value = prefs.refreshIntervalKey !== 'disabled'
-      }
       if (prefs.visibleWidgets && prefs.visibleWidgets.length > 0)
         visibleWidgets.value = prefs.visibleWidgets
     }
@@ -265,11 +276,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   // Apply settings from DashboardSettings modal
   const applySettings = (s: { refreshInterval: string, defaultTimeRange: string, visibleWidgets?: string[] }) => {
-    refreshIntervalKey.value = s.refreshInterval
-    if (s.refreshInterval === 'disabled')
-      stopAutoRefresh()
-    else
-      startAutoRefresh()
+    setRefreshKey(s.refreshInterval)
     if (s.defaultTimeRange && s.defaultTimeRange !== selectedTimeRange.value)
       setTimeRange(s.defaultTimeRange)
     if (s.visibleWidgets)
@@ -327,6 +334,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     return []
   })
 
+  // Anche chi modifica le impostazioni prima di aprire la dashboard parte da quelle salvate
+  restorePreferences()
+
   return {
     // State
     data,
@@ -341,8 +351,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     initialize,
     dispose,
     refresh,
-    startAutoRefresh,
-    stopAutoRefresh,
+    toggleAutoRefresh,
     setTimeRange,
     // Methods + compatibility
     setFilter,

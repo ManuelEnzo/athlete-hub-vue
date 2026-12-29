@@ -17,6 +17,17 @@ export function rangeDates(range: TimeRange, now: Date = new Date()): { from: st
   return { from: addDays(to, 1 - RANGE_DAYS[range]), to }
 }
 
+/** L'opzione a cui corrisponde un intervallo già richiesto. */
+export function rangeOfDates({ from, to }: { from: string, to: string }): TimeRange {
+  return toTimeRange(`${(Date.parse(to) - Date.parse(from)) / 86400000 + 1}d`)
+}
+
+/** I prossimi n giorni italiani, oggi compreso. */
+export function nextDays(n: number, now: Date = new Date()): { from: string, to: string } {
+  const from = italianToday(now)
+  return { from, to: addDays(from, n - 1) }
+}
+
 /** Appuntamenti tra le due date YYYY-MM-DD, estremi compresi; un estremo vuoto non limita. */
 export function filterAgendaByDate<T extends { scheduledAt: string }>(items: T[], from: string, to: string): T[] {
   return items.filter((item) => {

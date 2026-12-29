@@ -109,6 +109,8 @@ export function useDashboardService(range: () => { from: string, to: string }) {
   let lastTo: string | undefined
   let requestId = 0
   let latest: Promise<CoachDashboardSummaryDto | null> | undefined
+  // Intervallo a cui appartengono i dati a video
+  const dataRange = ref<{ from: string, to: string } | null>(null)
   // I dati restano a video, ma vanno richiesti di nuovo
   let invalidated = false
 
@@ -157,6 +159,7 @@ export function useDashboardService(range: () => { from: string, to: string }) {
         return superseded()
 
       data.value = result
+      dataRange.value = { from, to }
       lastUpdated.value = new Date()
       invalidated = false
       return result
@@ -205,6 +208,7 @@ export function useDashboardService(range: () => { from: string, to: string }) {
     loading: computed(() => loading.value),
     error: computed(() => error.value),
     lastUpdated: computed(() => lastUpdated.value),
+    dataRange: computed(() => dataRange.value),
     fetch,
     refresh,
     invalidate,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 // I test girano con node:test (nessuna dipendenza in più), non con vitest
 // eslint-disable-next-line test/no-import-node-test
 import { test } from 'node:test'
-import { addDays, italianToday, keepNight, lastNights, nightDayLabel, selectableNights } from '../app/lib/italianDay.ts'
+import { addDays, endOfDay, italianToday, keepNight, lastNights, nightDayLabel, selectableNights } from '../app/lib/italianDay.ts'
 
 function at(iso: string) {
   return new Date(iso)
@@ -69,4 +69,8 @@ test('keepNight: resta la notte scelta se è ancora offerta, altrimenti la più 
   const nights = selectableNights(at('2026-12-20T10:00Z'))
   assert.equal(keepNight('2026-12-15', nights), '2026-12-15')
   assert.equal(keepNight('2026-12-01', nights), '2026-12-19')
+})
+
+test('endOfDay: l\'ultimo istante del giorno, per non perdere gli eventi con un orario', () => {
+  assert.equal(endOfDay('2026-12-29'), '2026-12-29T23:59:59Z')
 })

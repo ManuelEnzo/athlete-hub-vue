@@ -15,7 +15,7 @@
 import { Filter, RotateCcw, Save, X } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { addDays, italianToday } from '~/lib/italianDay'
+import { nextDays } from '~/lib/dashboardRange'
 import { useAthletesStore } from '~/stores/athletesStore'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
@@ -59,43 +59,38 @@ interface FilterState {
   presetName?: string
 }
 
-const filters = ref<FilterState>({
-  athletes: [],
-  athleteNames: [],
-  // Vuote: l'agenda elenca appuntamenti futuri, un intervallo passato predefinito la svuoterebbe
-  dateRange: {
-    from: '',
-    to: '',
-  },
-  metrics: {
-    readiness: [0, 100],
-    workload: [0, 100],
-    fatigue: [0, 100],
-    soreness: [0, 100],
-  },
-  groups: [],
-  presetName: undefined,
-})
+// Date vuote: l'agenda elenca appuntamenti futuri, un intervallo predefinito ne nasconderebbe
+function defaultFilters(dateRange = { from: '', to: '' }): FilterState {
+  return {
+    athletes: [],
+    athleteNames: [],
+    dateRange,
+    metrics: {
+      readiness: [0, 100],
+      workload: [0, 100],
+      fatigue: [0, 100],
+      soreness: [0, 100],
+    },
+    groups: [],
+  }
+}
 
-const savedPresets = ref<Record<string, FilterState>>({
-  'Last 7 Days': {
-    ...filters.value,
-    dateRange: {
-      from: addDays(italianToday(), -6),
-      to: italianToday(),
-    },
-  },
-  'This Month': {
-    ...filters.value,
-    dateRange: {
-      from: addDays(italianToday(), -29),
-      to: italianToday(),
-    },
-  },
-})
+const filters = ref<FilterState>(defaultFilters())
+
+// Preset fissi: le date si calcolano al clic, così dopo mezzanotte partono dal giorno nuovo
+const builtInPresets = [
+  { days: 7, label: 'dashboard.filters.next7Days' },
+  { days: 30, label: 'dashboard.filters.next30Days' },
+]
+const savedPresets = ref<Record<string, FilterState>>({})
 
 const presetName = ref('')
 const filterModified = ref(false)
+
+function loadDays(days: number) {
+  filters.value = defaultFilters(nextDays(days))
+  filterModified.value = false
+}
 
 // Computed
 const selectedAthletesCount = computed(() => filters.value.athletes.length)
@@ -164,21 +159,7 @@ function applyFilters() {
 }
 
 function resetFilters() {
-  filters.value = {
-    athletes: [],
-    athleteNames: [],
-    dateRange: {
-      from: '',
-      to: '',
-    },
-    metrics: {
-      readiness: [0, 100],
-      workload: [0, 100],
-      fatigue: [0, 100],
-      soreness: [0, 100],
-    },
-    groups: [],
-  }
+  filters.value = defaultFilters()
   filterModified.value = false
 }
 
@@ -248,6 +229,14 @@ watch(() => props.isOpen, (newVal) => {
             {{ t('dashboard.filters.presets') }}
           </h3>
           <div class="grid grid-cols-2 gap-2">
+            <button
+              v-for="preset in builtInPresets"
+              :key="preset.days"
+              class="px-3 py-2 rounded border text-sm hover:bg-secondary transition"
+              @click="loadDays(preset.days)"
+            >
+              {{ t(preset.label) }}
+            </button>
             <button
               v-for="(preset, name) in savedPresets"
               :key="name"

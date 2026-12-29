@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDashboardStore } from '~/stores/dashboardStore'
 
 const emit = defineEmits<{
   close: []
@@ -9,8 +10,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const colorMode = useColorMode()
+// La finestra si ricrea a ogni apertura: intervallo, aggiornamento e riquadri sono quelli in uso
+const dashboardStore = useDashboardStore()
 
-// Single unified settings key — same key used by the store's PERSIST_KEY for timeRange/interval
+// Preferenze proprie della finestra
 const SETTINGS_KEY = 'dashboardSettings'
 
 function loadStoredSettings() {
@@ -23,27 +26,17 @@ function loadStoredSettings() {
 }
 
 const stored = loadStoredSettings()
-// Also read refreshIntervalKey/timeRange from the store's key if not in our own key
-const storePrefs = (() => {
-  try {
-    return (JSON.parse(localStorage.getItem('dashboard:preferences') ?? 'null') ?? {}) as Record<string, unknown>
-  }
-  catch { return {} as Record<string, unknown> }
-})()
-
 const settings = ref({
   showMetrics: (stored?.showMetrics as boolean) ?? true,
   compactMode: (stored?.compactMode as boolean) ?? false,
   darkMode: colorMode.preference === 'dark',
-  refreshInterval: (stored?.refreshInterval as string) ?? (storePrefs.refreshIntervalKey as string) ?? '5m',
-  defaultTimeRange: (stored?.defaultTimeRange as string) ?? (storePrefs.timeRange as string) ?? '7d',
+  refreshInterval: dashboardStore.refreshIntervalKey,
+  defaultTimeRange: dashboardStore.selectedTimeRange as string,
   enableAlerts: (stored?.enableAlerts as boolean) ?? true,
   enableSounds: (stored?.enableSounds as boolean) ?? false,
 })
 
-const visibleWidgets = ref<string[]>(
-  (stored?.visibleWidgets as string[]) ?? ['kpi', 'workload', 'risk', 'athleteTable', 'health', 'agenda'],
-)
+const visibleWidgets = ref<string[]>([...dashboardStore.visibleWidgets])
 
 const availableWidgets = [
   { id: 'kpi', name: t('dashboard.widget.kpi') },
@@ -169,6 +162,9 @@ function exportSettings() {
               </option>
               <option value="10m">
                 {{ t('dashboard.settings.interval.10m') }}
+              </option>
+              <option value="15m">
+                {{ t('dashboard.settings.interval.15m') }}
               </option>
               <option value="30m">
                 {{ t('dashboard.settings.interval.30m') }}

@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatInjuryDate, injuryDaysOut, isoDatePart } from '@/lib/injuryDays'
-import { addDays, italianToday } from '@/lib/italianDay'
+import { addDays, endOfDay, italianToday } from '@/lib/italianDay'
 import { athleteApi } from '~/api/business'
 import { useMonitoring } from '~/composables/useMonitoring'
 import { useAnalyticsService } from '~/services/dataService'
@@ -42,7 +42,7 @@ enum RiskManagementAction {
 async function fetchAnalytics() {
   if (!props.athleteId) return
   const today = italianToday()
-  const dateTo = props.to ?? `${today}T00:00:00Z`
+  const dateTo = props.to ?? endOfDay(today)
   const dateFrom = props.from ?? `${addDays(today, -42)}T00:00:00Z`
   await analyticsSvc.fetch(props.athleteId, dateFrom, dateTo).catch(() => {})
   athleteApi.getHistoricalAnalysis(props.athleteId, 0, 10)

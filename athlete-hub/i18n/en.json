@@ -92,6 +92,8 @@
       "fatigue": "Fatigue",
       "from": "From",
       "metrics": "Metrics",
+      "next30Days": "Next 30 days",
+      "next7Days": "Next 7 days",
       "presetNamePlaceholder": "Preset name",
       "presets": "Presets",
       "readiness": "Readiness",
@@ -231,6 +233,7 @@
         "1m": "1 minute",
         "5m": "5 minutes",
         "10m": "10 minutes",
+        "15m": "15 minutes",
         "30m": "30 minutes"
       }
     },

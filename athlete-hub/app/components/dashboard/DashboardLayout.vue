@@ -157,10 +157,6 @@ function onSettingsApply(s: { refreshInterval: string, defaultTimeRange: string 
   showSettings.value = false
 }
 
-function toggleAutoRefresh() {
-  autoRefreshEnabled.value ? dashboardStore.stopAutoRefresh() : dashboardStore.startAutoRefresh()
-}
-
 const activeFilterCount = computed(() => dashboardStore.activeFilterCount)
 
 onMounted(async () => {
@@ -235,7 +231,7 @@ onUnmounted(() => dashboardStore.dispose())
           <button
             :class="autoRefreshEnabled ? 'text-success-ink' : 'text-muted-foreground'"
             class="hover:underline"
-            @click="toggleAutoRefresh"
+            @click="dashboardStore.toggleAutoRefresh()"
           >
             {{ autoRefreshEnabled ? t('dashboard.autoRefresh.auto') : t('dashboard.autoRefresh.manual') }}
           </button>
