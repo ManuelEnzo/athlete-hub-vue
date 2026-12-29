@@ -14,6 +14,8 @@ import RiskAssessmentWidget from '~/components/dashboard/RiskAssessmentWidget.vu
 import WorkloadChartWidget from '~/components/dashboard/WorkloadChartWidget.vue'
 import LoadingSpinner from '~/components/ui/LoadingSpinner.vue'
 
+import { isoDatePart } from '~/lib/injuryDays'
+import { addDays, italianToday } from '~/lib/italianDay'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
 const { t, locale } = useI18n()
@@ -80,22 +82,23 @@ const agendaByDate = computed(() => {
   const groups: { dateKey: string; dateLabel: string; items: typeof items }[] = []
   const seen = new Map<string, number>()
   for (const item of items) {
-    const d = new Date(item.scheduledAt)
-    const key = d.toISOString().split('T')[0]!
+    // scheduledAt porta la data e l'ora italiane dell'evento: il giorno è quello scritto
+    const key = isoDatePart(item.scheduledAt)
     if (!seen.has(key)) {
-      const today = new Date()
-      const tomorrow = new Date(today)
-      tomorrow.setDate(today.getDate() + 1)
+      const today = italianToday()
       let dateLabel: string
-      if (d.toDateString() === today.toDateString()) {
+      if (key === today) {
         dateLabel = t('dashboard.agenda.today')
       }
-      else if (d.toDateString() === tomorrow.toDateString()) {
+      else if (key === addDays(today, 1)) {
         dateLabel = t('dashboard.agenda.tomorrow')
       }
       else {
-        dateLabel = d.toLocaleDateString(locale.value === 'it' ? 'it-IT' : 'en-US', {
-          weekday: 'long', day: 'numeric', month: 'long',
+        dateLabel = new Date(`${key}T00:00:00Z`).toLocaleDateString(locale.value === 'it' ? 'it-IT' : 'en-US', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          timeZone: 'UTC',
         })
       }
       seen.set(key, groups.length)

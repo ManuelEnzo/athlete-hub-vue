@@ -14,6 +14,7 @@ import type { CoachDashboardSummaryDto, FilterState } from '~/types/api'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useErrorHandler } from '~/composables/useErrorHandler'
+import { addDays, italianToday } from '~/lib/italianDay'
 import { useDashboardService } from '~/services/dataService'
 
 export const useDashboardStore = defineStore('dashboard', () => {
@@ -34,8 +35,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
       // Fetch with the restored (or default) time range
       const days: Record<string, number> = { '1d': 1, '7d': 7, '30d': 30, '90d': 90 }
       const d = days[selectedTimeRange.value] ?? 7
-      const to = new Date().toISOString().split('T')[0]!
-      const from = new Date(Date.now() - d * 86400000).toISOString().split('T')[0]!
+      const to = italianToday()
+      const from = addDays(to, -d)
       const result = await dataService.fetch(from, to)
       data.value = result
       if (autoRefreshEnabled.value) {
@@ -90,8 +91,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
     dataService.invalidate()
     const days: Record<string, number> = { '1d': 1, '7d': 7, '30d': 30, '90d': 90 }
     const d = days[range] ?? 7
-    const to = new Date().toISOString().split('T')[0]!
-    const from = new Date(Date.now() - d * 86400000).toISOString().split('T')[0]!
+    const to = italianToday()
+    const from = addDays(to, -d)
     dataService.refresh(from, to)
       .then(result => { if (result) data.value = result })
       .catch(err => handler.handleError(err instanceof Error ? err : new Error(String(err))))

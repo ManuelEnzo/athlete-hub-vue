@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { addDays, italianToday } from '@/lib/italianDay'
 import notifications from '@/lib/notificationService'
 import { useSleepService } from '~/services/dataService'
 import SleepDistributionChart from './SleepDistributionChart.vue'
@@ -36,12 +37,10 @@ const selectedDate = ref<string | null>(null)
 
 // Default range: last 30 days
 function defaultFrom(): string {
-  const d = new Date()
-  d.setDate(d.getDate() - 30)
-  return d.toISOString().split('T')[0]!
+  return addDays(italianToday(), -30)
 }
 function defaultTo(): string {
-  return new Date().toISOString().split('T')[0]!
+  return italianToday()
 }
 
 const filterFrom = ref(defaultFrom())

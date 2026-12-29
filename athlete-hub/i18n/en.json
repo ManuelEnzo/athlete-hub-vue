@@ -1984,8 +1984,11 @@
       "sent": "Sent",
       "success": "Thank you — questionnaire submitted successfully.",
       "noNotes": "No notes recorded",
+      "nightLabel": "Which night?",
+      "night": "Night from {from} to {to}",
       "errors": {
         "requireHours": "Please enter hours slept.",
+        "hoursRange": "Hours slept must be more than 0 and at most 24.",
         "requireQuality": "Please enter sleep quality (0-100).",
         "qualityRange": "Sleep quality must be a number between 0 and 100.",
         "sending": "Error sending questionnaire. Please try again later."

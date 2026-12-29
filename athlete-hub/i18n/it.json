@@ -2015,8 +2015,11 @@
       "sent": "Inviato",
       "success": "Grazie — questionario inviato con successo.",
       "noNotes": "Nessuna nota registrata",
+      "nightLabel": "Quale notte?",
+      "night": "Notte tra {from} e {to}",
       "errors": {
         "requireHours": "Per favore inserisci le ore di sonno.",
+        "hoursRange": "Le ore di sonno devono essere più di 0 e al massimo 24.",
         "requireQuality": "Per favore inserisci la qualità del sonno (0-100).",
         "qualityRange": "La qualità del sonno deve essere un numero compreso tra 0 e 100.",
         "sending": "Errore durante l'invio del questionario. Riprova più tardi."

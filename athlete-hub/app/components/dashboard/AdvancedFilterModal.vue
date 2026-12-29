@@ -15,6 +15,7 @@
 import { Filter, RotateCcw, Save, X } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { addDays, italianToday } from '~/lib/italianDay'
 import { useAthletesStore } from '~/stores/athletesStore'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
@@ -62,8 +63,8 @@ const filters = ref<FilterState>({
   athletes: [],
   athleteNames: [],
   dateRange: {
-    from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-    to: new Date().toISOString().split('T')[0]!,
+    from: addDays(italianToday(), -7),
+    to: italianToday(),
   },
   metrics: {
     readiness: [0, 100],
@@ -80,8 +81,8 @@ const savedPresets = ref<Record<string, FilterState>>({
   'This Month': {
     ...filters.value,
     dateRange: {
-      from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-      to: new Date().toISOString().split('T')[0]!,
+      from: addDays(italianToday(), -30),
+      to: italianToday(),
     },
   },
 })
@@ -155,8 +156,8 @@ function resetFilters() {
     athletes: [],
     athleteNames: [],
     dateRange: {
-      from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-      to: new Date().toISOString().split('T')[0]!,
+      from: addDays(italianToday(), -7),
+      to: italianToday(),
     },
     metrics: {
       readiness: [0, 100],

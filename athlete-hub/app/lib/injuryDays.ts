@@ -1,13 +1,9 @@
 // Date degli infortuni: sono date di calendario (senza ora), si confrontano come tali.
+import { italianToday } from './italianDay'
 
-function pad(n: number) {
-  return String(n).padStart(2, '0')
-}
-
-/** Data di oggi (fuso del browser) in formato YYYY-MM-DD, per i campi <input type="date">. */
+/** Data di oggi (giorno italiano) in formato YYYY-MM-DD, per i campi <input type="date">. */
 export function localIsoToday(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return italianToday()
 }
 
 /** Parte data (YYYY-MM-DD) di un valore ISO restituito dall'API. */
@@ -25,8 +21,7 @@ export function formatInjuryDate(value: string): string {
 export function daysSince(value: string): number {
   const [y, m, d] = isoDatePart(value).split('-').map(Number)
   const start = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)
-  const now = new Date()
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const today = Date.parse(italianToday())
   return Math.max(0, Math.round((today - start) / 86400000))
 }
 
