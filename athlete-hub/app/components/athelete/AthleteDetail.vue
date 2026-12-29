@@ -11,7 +11,8 @@ import LoadBaselineDialog from '@/components/athelete/LoadBaselineDialog.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { formatInjuryDate, injuryDaysOut } from '@/lib/injuryDays'
+import { formatInjuryDate, injuryDaysOut, isoDatePart } from '@/lib/injuryDays'
+import { addDays, endOfDay, italianToday } from '@/lib/italianDay'
 import { athleteApi } from '~/api/business'
 import { useMonitoring } from '~/composables/useMonitoring'
 import { useAnalyticsService } from '~/services/dataService'
@@ -40,12 +41,9 @@ enum RiskManagementAction {
 
 async function fetchAnalytics() {
   if (!props.athleteId) return
-  const dateTo = props.to ?? new Date().toISOString()
-  const dateFrom = props.from ?? (() => {
-    const d = new Date()
-    d.setDate(d.getDate() - 42)
-    return d.toISOString()
-  })()
+  const today = italianToday()
+  const dateTo = props.to ?? endOfDay(today)
+  const dateFrom = props.from ?? `${addDays(today, -42)}T00:00:00Z`
   await analyticsSvc.fetch(props.athleteId, dateFrom, dateTo).catch(() => {})
   athleteApi.getHistoricalAnalysis(props.athleteId, 0, 10)
     .then(res => { if (res.data.isSuccess) rpeHistory.value = res.data.value?.items ?? [] })
@@ -241,11 +239,11 @@ function translateInjuryStatus(status: string) {
 }
 
 const injuryTimeline = computed(() => {
-  const today = new Date()
+  const today = new Date(`${italianToday()}T00:00:00Z`)
   const rangeMs = 90 * 24 * 60 * 60 * 1000
   const rangeStart = new Date(today.getTime() - rangeMs)
   return injuries.value.map((i) => {
-    const start = new Date(i.date)
+    const start = new Date(`${isoDatePart(i.date)}T00:00:00Z`)
     const isActive = i.status.toLowerCase() === 'active'
     const isRehab = i.status.toLowerCase().includes('rehab')
     // Attivo o in riabilitazione: ancora fuori, la barra arriva a oggi
@@ -730,7 +728,7 @@ const rpeLoadSessions = computed(() =>
                 </div>
                 <div class="flex justify-between text-[10px] text-muted-foreground mt-2 pt-1 border-t">
                   <span>-90{{ t('common.days_short') }}</span>
-                  <span>{{ new Date().toLocaleDateString() }}</span>
+                  <span>{{ formatInjuryDate(italianToday()) }}</span>
                 </div>
               </div>
               <div v-else class="flex flex-col items-center justify-center py-8 text-center">

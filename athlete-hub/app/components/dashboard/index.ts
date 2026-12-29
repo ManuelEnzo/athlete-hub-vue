@@ -19,14 +19,12 @@ export { default as DashboardLayout } from './DashboardLayout.vue'
 export { default as DashboardSettings } from './DashboardSettings.vue'
 export { default as HealthAssessment } from './HealthAssessment.vue'
 export { default as NotificationCenter } from './NotificationCenter.vue'
-export { default as PerformanceTrendsWidget } from './PerformanceTrendsWidget.vue'
 
 export { default as RiskAssessmentWidget } from './RiskAssessmentWidget.vue'
 export { default as TeamComparisonWidget } from './TeamComparisonWidget.vue'
 export { default as AIInsightsWidget } from './widgets/AIInsightsWidget.vue'
 // Widget Components
 export { default as ReadinessWidget } from './widgets/ReadinessWidget.vue'
-export { default as WorkloadAnalysisWidget } from './WorkloadAnalysisWidget.vue'
 
 // Types
 export type { FilterState } from '~/types/api'

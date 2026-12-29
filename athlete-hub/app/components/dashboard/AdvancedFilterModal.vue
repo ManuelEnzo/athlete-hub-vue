@@ -15,6 +15,7 @@
 import { Filter, RotateCcw, Save, X } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { nextDays } from '~/lib/dashboardRange'
 import { useAthletesStore } from '~/stores/athletesStore'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
@@ -58,36 +59,38 @@ interface FilterState {
   presetName?: string
 }
 
-const filters = ref<FilterState>({
-  athletes: [],
-  athleteNames: [],
-  dateRange: {
-    from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-    to: new Date().toISOString().split('T')[0]!,
-  },
-  metrics: {
-    readiness: [0, 100],
-    workload: [0, 100],
-    fatigue: [0, 100],
-    soreness: [0, 100],
-  },
-  groups: [],
-  presetName: undefined,
-})
-
-const savedPresets = ref<Record<string, FilterState>>({
-  'Last 7 Days': filters.value,
-  'This Month': {
-    ...filters.value,
-    dateRange: {
-      from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-      to: new Date().toISOString().split('T')[0]!,
+// Date vuote: l'agenda elenca appuntamenti futuri, un intervallo predefinito ne nasconderebbe
+function defaultFilters(dateRange = { from: '', to: '' }): FilterState {
+  return {
+    athletes: [],
+    athleteNames: [],
+    dateRange,
+    metrics: {
+      readiness: [0, 100],
+      workload: [0, 100],
+      fatigue: [0, 100],
+      soreness: [0, 100],
     },
-  },
-})
+    groups: [],
+  }
+}
+
+const filters = ref<FilterState>(defaultFilters())
+
+// Preset fissi: le date si calcolano al clic, così dopo mezzanotte partono dal giorno nuovo
+const builtInPresets = [
+  { days: 7, label: 'dashboard.filters.next7Days' },
+  { days: 30, label: 'dashboard.filters.next30Days' },
+]
+const savedPresets = ref<Record<string, FilterState>>({})
 
 const presetName = ref('')
 const filterModified = ref(false)
+
+function loadDays(days: number) {
+  filters.value = defaultFilters(nextDays(days))
+  filterModified.value = false
+}
 
 // Computed
 const selectedAthletesCount = computed(() => filters.value.athletes.length)
@@ -98,9 +101,14 @@ const isFiltersActive = computed(() => {
 })
 
 const daysInRange = computed(() => {
-  const from = new Date(filters.value.dateRange.from)
-  const to = new Date(filters.value.dateRange.to)
-  return Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24))
+  const { from, to } = filters.value.dateRange
+  return from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : null
+})
+
+const agendaRangeLabel = computed(() => {
+  const day = (iso: string) => iso ? iso.split('-').reverse().join('/') : '…'
+  const { from, to } = filters.value.dateRange
+  return t('dashboard.filters.agendaRange', { from: day(from), to: day(to) })
 })
 
 // Methods
@@ -151,21 +159,7 @@ function applyFilters() {
 }
 
 function resetFilters() {
-  filters.value = {
-    athletes: [],
-    athleteNames: [],
-    dateRange: {
-      from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
-      to: new Date().toISOString().split('T')[0]!,
-    },
-    metrics: {
-      readiness: [0, 100],
-      workload: [0, 100],
-      fatigue: [0, 100],
-      soreness: [0, 100],
-    },
-    groups: [],
-  }
+  filters.value = defaultFilters()
   filterModified.value = false
 }
 
@@ -236,6 +230,14 @@ watch(() => props.isOpen, (newVal) => {
           </h3>
           <div class="grid grid-cols-2 gap-2">
             <button
+              v-for="preset in builtInPresets"
+              :key="preset.days"
+              class="px-3 py-2 rounded border text-sm hover:bg-secondary transition"
+              @click="loadDays(preset.days)"
+            >
+              {{ t(preset.label) }}
+            </button>
+            <button
               v-for="(preset, name) in savedPresets"
               :key="name"
               class="px-3 py-2 rounded border text-sm hover:bg-secondary transition"
@@ -297,7 +299,7 @@ watch(() => props.isOpen, (newVal) => {
         <!-- Date Range -->
         <div>
           <h3 class="text-sm font-semibold mb-3">
-            {{ t('dashboard.filters.dateRange') }}
+            {{ agendaRangeLabel }}
           </h3>
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -318,7 +320,10 @@ watch(() => props.isOpen, (newVal) => {
             </div>
           </div>
           <p class="text-xs text-muted-foreground mt-2">
-            {{ daysInRange }} {{ t('dashboard.filters.days') }}
+            {{ t('dashboard.filters.agendaOnly') }}
+            <template v-if="daysInRange !== null">
+              ({{ daysInRange }} {{ t('dashboard.filters.days') }})
+            </template>
           </p>
         </div>
 

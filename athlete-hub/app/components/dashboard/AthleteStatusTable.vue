@@ -40,6 +40,7 @@ const sortedAthletes = computed(() => {
     <div class="flex items-center justify-between shrink-0">
       <h3 class="text-base font-semibold text-foreground">
         {{ t('dashboard.widget.athleteStatus') }}
+        <span class="ml-1 text-[11px] font-normal text-muted-foreground">{{ t('dashboard.statusToday') }}</span>
       </h3>
       <span class="text-xs text-muted-foreground">
         {{ athletes.length }} {{ t('dashboard.athletes') }}

@@ -32,6 +32,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { useErrorHandler } from '~/composables/useErrorHandler'
 import useToast from '~/composables/useToast'
+import { italianToday } from '~/lib/italianDay'
 import { getServerErrorCode } from '~/utils/getServerErrorCode'
 import { getRequestErrorMessage, getServerErrorMessage } from '~/utils/getServerErrorMessage'
 import { isSecondsTime, parseTestValue, testValueInputMode } from '~/utils/testValue'
@@ -59,7 +60,7 @@ const timeUtils = {
     const m = minutes % 60
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`
   },
-  getTodayStr: () => new Date().toISOString().split('T')[0] ?? '',
+  getTodayStr: () => italianToday(),
 }
 
 interface CalendarDay {
@@ -102,9 +103,9 @@ const isSavingResults = ref(false)
 const isClearResultsOpen = ref(false)
 
 // Date Management
-const dateNow = new Date()
-const currentMonth = ref(dateNow.getMonth())
-const currentYear = ref(dateNow.getFullYear())
+const [todayYear, todayMonth] = italianToday().split('-').map(Number)
+const currentMonth = ref(todayMonth! - 1)
+const currentYear = ref(todayYear!)
 const selectedDate = ref<string>(timeUtils.getTodayStr())
 
 const newEvent = reactive({

@@ -10,91 +10,103 @@
  * Save as: app/stores/dashboardStore.ts
  */
 
+import type { TimeRange } from '~/lib/dashboardRange'
 import type { CoachDashboardSummaryDto, FilterState } from '~/types/api'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useErrorHandler } from '~/composables/useErrorHandler'
+import { filterAgendaByDate, rangeDates, rangeOfDates, toTimeRange } from '~/lib/dashboardRange'
 import { useDashboardService } from '~/services/dataService'
 
 export const useDashboardStore = defineStore('dashboard', () => {
-  const dataService = useDashboardService()
+  // Unica fonte dell'intervallo (selectedTimeRange) e dei dati (dataService)
+  const selectedTimeRange = ref<TimeRange>('7d')
+  const dataService = useDashboardService(() => rangeDates(selectedTimeRange.value))
   const handler = useErrorHandler({ component: 'DashboardStore' })
   let pollingInterval: ReturnType<typeof setInterval> | null = null
+  // Il polling gira solo mentre la dashboard è aperta
+  let active = false
 
   // State
-  const data = ref<CoachDashboardSummaryDto | null>(null)
-  const autoRefreshEnabled = ref(true)
-  const refreshInterval = ref(30000) // 30 seconds
-  const selectedTimeRange = ref('7d')
+  const data = computed<CoachDashboardSummaryDto | null>(() => dataService.data.value)
+  // 'disabled' = aggiornamento manuale
+  const refreshIntervalKey = ref('5m')
+  const autoRefreshEnabled = computed(() => refreshIntervalKey.value !== 'disabled')
+  let previousIntervalKey = '5m'
+
+  // Arriva qui solo l'errore della richiesta più recente: il selettore torna all'intervallo
+  // dei dati a video. Senza dati resta la scelta fatta.
+  const reportError = (err: unknown) => {
+    const shown = dataService.dataRange.value
+    if (shown)
+      selectedTimeRange.value = rangeOfDates(shown)
+    handler.handleError(err instanceof Error ? err : new Error(String(err)))
+  }
 
   // Load data and setup auto-refresh
   const initialize = async () => {
     restorePreferences()
+    active = true
     try {
-      // Fetch with the restored (or default) time range
-      const days: Record<string, number> = { '1d': 1, '7d': 7, '30d': 30, '90d': 90 }
-      const d = days[selectedTimeRange.value] ?? 7
-      const to = new Date().toISOString().split('T')[0]!
-      const from = new Date(Date.now() - d * 86400000).toISOString().split('T')[0]!
-      const result = await dataService.fetch(from, to)
-      data.value = result
-      if (autoRefreshEnabled.value) {
-        startAutoRefresh()
-      }
+      await dataService.fetch()
     }
     catch (err) {
-      handler.handleError(err instanceof Error ? err : new Error(String(err)))
+      reportError(err)
     }
+    // Anche dopo un errore: il polling riprova da solo
+    if (active && autoRefreshEnabled.value)
+      startPolling()
   }
 
   // Fetch fresh data
   const refresh = async () => {
     try {
-      const result = await dataService.refresh()
-      data.value = result
+      await dataService.refresh()
     }
     catch (err) {
-      handler.handleError(err instanceof Error ? err : new Error(String(err)))
+      reportError(err)
     }
   }
 
   // Auto-refresh with polling
-  function startAutoRefresh() {
-    if (pollingInterval)
-      clearInterval(pollingInterval)
-
-    pollingInterval = dataService.startPolling(refreshInterval.value)
-    if (pollingInterval) {
-      dataService.fetch().catch(err => handler.handleError(err instanceof Error ? err : new Error(String(err))))
-    }
-  }
-
-  const stopAutoRefresh = () => {
+  function stopPolling() {
     if (pollingInterval) {
       clearInterval(pollingInterval)
       pollingInterval = null
     }
   }
 
-  // Change refresh interval
-  const setRefreshInterval = (ms: number) => {
-    refreshInterval.value = ms
-    if (autoRefreshEnabled.value) {
-      startAutoRefresh()
-    }
+  function startPolling() {
+    stopPolling()
+    pollingInterval = dataService.startPolling(intervalMs(refreshIntervalKey.value))
   }
 
-  // Change time range — also triggers a refresh with the matching date range
+  // Applica l'intervallo di aggiornamento scelto, se la dashboard è aperta
+  function setRefreshKey(key: string) {
+    if (key === 'disabled' && refreshIntervalKey.value !== 'disabled')
+      previousIntervalKey = refreshIntervalKey.value
+    refreshIntervalKey.value = key
+    stopPolling()
+    if (!active || !autoRefreshEnabled.value)
+      return
+    startPolling()
+    dataService.fetch().catch(reportError)
+  }
+
+  const toggleAutoRefresh = () => {
+    setRefreshKey(autoRefreshEnabled.value ? 'disabled' : previousIntervalKey)
+    savePreferences()
+  }
+
+  const dispose = () => {
+    active = false
+    stopPolling()
+  }
+
+  // Change time range — also loads the matching data
   const setTimeRange = (range: string) => {
-    selectedTimeRange.value = range
-    dataService.invalidate()
-    const days: Record<string, number> = { '1d': 1, '7d': 7, '30d': 30, '90d': 90 }
-    const d = days[range] ?? 7
-    const to = new Date().toISOString().split('T')[0]!
-    const from = new Date(Date.now() - d * 86400000).toISOString().split('T')[0]!
-    dataService.refresh(from, to)
-      .then(result => { if (result) data.value = result })
-      .catch(err => handler.handleError(err instanceof Error ? err : new Error(String(err))))
+    selectedTimeRange.value = toTimeRange(range)
+    dataService.fetch().catch(reportError)
   }
 
   // Summary analytics
@@ -125,7 +137,12 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
   // ─── Persistence ─────────────────────────────────────────────────────────
   const PERSIST_KEY = 'dashboard:preferences'
-  const refreshIntervalKey = ref('5m')
+  const INTERVAL_MS: Record<string, number> = {
+    '1m': 60000, '5m': 300000, '10m': 600000, '15m': 900000, '30m': 1800000,
+  }
+  function intervalMs(key: string): number {
+    return INTERVAL_MS[key] ?? 300000
+  }
   const visibleWidgets = ref<string[]>(['kpi', 'workload', 'risk', 'athleteTable', 'health', 'agenda'])
 
   // Local filters (from AdvancedFilterModal)
@@ -155,7 +172,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
         visibleWidgets?: string[]
       }
       if (prefs.timeRange)
-        selectedTimeRange.value = prefs.timeRange
+        selectedTimeRange.value = toTimeRange(prefs.timeRange)
       if (prefs.filters)
         filters.value = prefs.filters
       if (prefs.refreshIntervalKey)
@@ -185,7 +202,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     let n = 0
     if (f.athletes.length > 0)
       n++
-    if (f.dateRange?.from)
+    if (f.dateRange?.from || f.dateRange?.to)
       n++
     if (f.metrics.readiness[0] !== 0 || f.metrics.readiness[1] !== 100)
       n++
@@ -199,7 +216,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const f = filters.value
     const hasAthleteFilter = f && f.athletes.length > 0
     const hasReadinessFilter = f && (f.metrics.readiness[0] !== 0 || f.metrics.readiness[1] !== 100)
-    const hasDateFilter = f && f.dateRange?.from
+    const hasDateFilter = f && (f.dateRange?.from || f.dateRange?.to)
     if (!hasAthleteFilter && !hasReadinessFilter && !hasDateFilter)
       return data.value
 
@@ -250,39 +267,16 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (selectedNames && selectedNames.size > 0)
       result.riskAlerts = (data.value.riskAlerts ?? []).filter(r => selectedNames!.has(r.athleteName))
 
-    // Filter upcomingAgenda
-    let agenda = data.value.upcomingAgenda ?? []
-    if (hasDateFilter) {
-      const from = new Date(f!.dateRange.from)
-      const to = new Date(f!.dateRange.to)
-      to.setHours(23, 59, 59, 999)
-      agenda = agenda.filter((item) => {
-        const d = new Date(item.scheduledAt)
-        return d >= from && d <= to
-      })
-    }
-    if (hasAthleteFilter)
-      agenda = agenda.filter(item => f!.athletes.includes(item.athleteId))
-    result.upcomingAgenda = agenda
+    // Le date filtrano solo l'agenda; la scelta degli atleti no: i suoi elementi non dicono di chi sono
+    if (hasDateFilter)
+      result.upcomingAgenda = filterAgendaByDate(data.value.upcomingAgenda ?? [], f!.dateRange.from, f!.dateRange.to)
 
     return result
   })
 
   // Apply settings from DashboardSettings modal
   const applySettings = (s: { refreshInterval: string, defaultTimeRange: string, visibleWidgets?: string[] }) => {
-    refreshIntervalKey.value = s.refreshInterval
-    const intervalMap: Record<string, number> = {
-      'disabled': 0, '1m': 60000, '5m': 300000, '10m': 600000, '30m': 1800000,
-    }
-    const ms = intervalMap[s.refreshInterval] ?? 300000
-    if (ms === 0) {
-      autoRefreshEnabled.value = false
-      stopAutoRefresh()
-    }
-    else {
-      autoRefreshEnabled.value = true
-      setRefreshInterval(ms)
-    }
+    setRefreshKey(s.refreshInterval)
     if (s.defaultTimeRange && s.defaultTimeRange !== selectedTimeRange.value)
       setTimeRange(s.defaultTimeRange)
     if (s.visibleWidgets)
@@ -340,9 +334,12 @@ export const useDashboardStore = defineStore('dashboard', () => {
     return []
   })
 
+  // Anche chi modifica le impostazioni prima di aprire la dashboard parte da quelle salvate
+  restorePreferences()
+
   return {
     // State
-    data: computed(() => data.value),
+    data,
     loading,
     error,
     lastUpdated,
@@ -352,10 +349,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
     // Methods
     initialize,
+    dispose,
     refresh,
-    startAutoRefresh,
-    stopAutoRefresh,
-    setRefreshInterval,
+    toggleAutoRefresh,
     setTimeRange,
     // Methods + compatibility
     setFilter,

@@ -99,7 +99,8 @@ async function withRetry<T>(
 // ============================================
 // DASHBOARD DATA SERVICE
 // ============================================
-export function useDashboardService() {
+// L'intervallo è chiesto a ogni richiesta: chi resta sulla pagina oltre la mezzanotte passa al giorno nuovo
+export function useDashboardService(range: () => { from: string, to: string }) {
   const data = ref<CoachDashboardSummaryDto | null>(null)
   const loading = ref(false)
   const error = ref<DataServiceError | null>(null)
@@ -108,37 +109,38 @@ export function useDashboardService() {
   let lastTo: string | undefined
   let requestId = 0
   let latest: Promise<CoachDashboardSummaryDto | null> | undefined
+  // Intervallo a cui appartengono i dati a video
+  const dataRange = ref<{ from: string, to: string } | null>(null)
+  // I dati restano a video, ma vanno richiesti di nuovo
+  let invalidated = false
 
-  const isStale = computed(() => {
-    if (!lastUpdated.value)
-      return true
-    const ageMs = Date.now() - lastUpdated.value.getTime()
-    return ageMs > 2 * 60 * 1000 // 2 minutes
-  })
+  const isStale = () => invalidated
+    || !lastUpdated.value
+    || Date.now() - lastUpdated.value.getTime() > 2 * 60 * 1000 // 2 minutes
 
-  const fetch = async (from?: string, to?: string) => {
-    // La cache vale solo per lo stesso intervallo (senza argomenti = l'ultimo richiesto)
-    const rangeChanged = (!!from && from !== lastFrom) || (!!to && to !== lastTo)
-    if (rangeChanged) {
+  const fetch = async () => {
+    // La cache vale solo per lo stesso intervallo
+    const { from, to } = range()
+    if (from !== lastFrom || to !== lastTo) {
       // Anche se la richiesta fallisce, i dati vecchi non valgono per il nuovo intervallo
-      lastUpdated.value = null
+      invalidated = true
     }
-    else if (!isStale.value && data.value) {
+    else if (!isStale() && data.value) {
       return data.value
     }
-    if (from) lastFrom = from
-    if (to) lastTo = to
+    lastFrom = from
+    lastTo = to
 
     loading.value = true
     error.value = null
 
-    latest = load(++requestId, lastFrom, lastTo)
+    latest = load(++requestId, from, to)
     return latest
   }
 
   // Scrive lo stato solo la richiesta più recente: una risposta superata
   // restituisce al chiamante l'esito di quella nuova
-  async function load(id: number, from?: string, to?: string): Promise<CoachDashboardSummaryDto | null> {
+  async function load(id: number, from: string, to: string): Promise<CoachDashboardSummaryDto | null> {
     const superseded = () => latest!.catch(() => data.value)
 
     try {
@@ -157,7 +159,9 @@ export function useDashboardService() {
         return superseded()
 
       data.value = result
+      dataRange.value = { from, to }
       lastUpdated.value = new Date()
+      invalidated = false
       return result
     }
     catch (err) {
@@ -176,9 +180,9 @@ export function useDashboardService() {
     }
   }
 
-  const refresh = async (from?: string, to?: string) => {
-    lastUpdated.value = null
-    return fetch(from ?? lastFrom, to ?? lastTo)
+  const refresh = async () => {
+    invalidated = true
+    return fetch()
   }
 
   // Real-time updates (polling)
@@ -196,7 +200,7 @@ export function useDashboardService() {
   }
 
   const invalidate = () => {
-    lastUpdated.value = null
+    invalidated = true
   }
 
   return {
@@ -204,7 +208,7 @@ export function useDashboardService() {
     loading: computed(() => loading.value),
     error: computed(() => error.value),
     lastUpdated: computed(() => lastUpdated.value),
-    isStale,
+    dataRange: computed(() => dataRange.value),
     fetch,
     refresh,
     invalidate,

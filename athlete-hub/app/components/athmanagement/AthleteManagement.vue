@@ -5,6 +5,7 @@ import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useErrorHandler } from '~/composables/useErrorHandler'
+import { italianToday } from '~/lib/italianDay'
 
 import { useNotificationStore } from '~/stores/notificationStore'
 import { useAthletesStore } from '~/stores/athletesStore'
@@ -80,12 +81,11 @@ function isMinor(birthDate: string): boolean {
   const birth = new Date(y, m - 1, d)
   if (birth.getFullYear() !== y || birth.getMonth() !== m - 1 || birth.getDate() !== d)
     return false
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  if (birth > today)
+  const today = italianToday()
+  if (birthDate > today)
     return false
-  const eighteenth = new Date(y + 18, m - 1, d)
-  return eighteenth > today
+  // Date YYYY-MM-DD: si confrontano come testo
+  return `${y + 18}${birthDate.slice(4)}` > today
 }
 
 // Solo per un nuovo atleta e finché l'utente non ha toccato il campo: minorenne => Staff
@@ -163,10 +163,7 @@ function validateForm(): boolean {
     return false
   }
 
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  if (birthDate > today) {
+  if (form.birthDate > italianToday()) {
     handler.handleError(new Error(t('athlete.errors.birthDateFuture')))
     return false
   }
