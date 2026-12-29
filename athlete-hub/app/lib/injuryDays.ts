@@ -1,5 +1,5 @@
 // Date degli infortuni: sono date di calendario (senza ora), si confrontano come tali.
-import { italianToday } from './italianDay'
+import { italianToday } from './italianDay.ts'
 
 /** Data di oggi (giorno italiano) in formato YYYY-MM-DD, per i campi <input type="date">. */
 export function localIsoToday(): string {

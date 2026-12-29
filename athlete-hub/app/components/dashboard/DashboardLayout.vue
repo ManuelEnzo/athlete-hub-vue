@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FilterState } from '~/types/api'
 import { Filter, LayoutDashboard, MailWarning, RefreshCw, Settings, TriangleAlert, Users, Zap } from 'lucide-vue-next'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import PageHeader from '~/components/common/PageHeader.vue'
@@ -23,12 +23,17 @@ const dashboardStore = useDashboardStore()
 
 const isInitializing = ref(true)
 const isRefreshing = ref(false)
-const selectedTimeRange = ref('7d')
 const showFilterModal = ref(false)
 const showSettings = ref(false)
-const lastUpdateTime = ref('--:--')
-const autoRefreshEnabled = ref(true)
-let refreshInterval: ReturnType<typeof setInterval> | null = null
+
+const selectedTimeRange = computed({
+  get: () => dashboardStore.selectedTimeRange,
+  set: range => dashboardStore.setTimeRange(range),
+})
+const autoRefreshEnabled = computed(() => dashboardStore.autoRefreshEnabled)
+const lastUpdateTime = computed(() =>
+  dashboardStore.lastUpdated?.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) ?? '--:--',
+)
 
 const kpiCards = computed(() => {
   const d = dashboardStore.filteredData
@@ -48,6 +53,7 @@ const kpiCards = computed(() => {
       title: t('dashboard.metrics.averageReadinessScore'),
       value: `${Math.round(d.averageReadinessScore ?? 0)}%`,
       icon: Zap,
+      hint: t('dashboard.statusToday'),
       trend: '',
       trendPositive: (d.averageReadinessScore ?? 0) >= 70,
     },
@@ -56,6 +62,7 @@ const kpiCards = computed(() => {
       title: t('dashboard.metrics.criticalAcwrCount'),
       value: d.criticalAcwrCount ?? 0,
       icon: TriangleAlert,
+      hint: t('dashboard.statusToday'),
       trend: '',
       trendPositive: (d.criticalAcwrCount ?? 0) === 0,
     },
@@ -125,25 +132,14 @@ function isVisible(id: string): boolean {
   return visibleWidgets.value.includes(id)
 }
 
-function updateLastTime() {
-  const now = new Date()
-  lastUpdateTime.value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
-}
-
 async function refreshAll() {
   isRefreshing.value = true
   try {
     await dashboardStore.refresh()
-    updateLastTime()
   }
   finally {
     isRefreshing.value = false
   }
-}
-
-function onTimeRangeChange() {
-  dashboardStore.setTimeRange(selectedTimeRange.value)
-  refreshAll()
 }
 
 function onFilterApply(filter: FilterState) {
@@ -162,44 +158,21 @@ function onSettingsApply(s: { refreshInterval: string, defaultTimeRange: string 
 }
 
 function toggleAutoRefresh() {
-  autoRefreshEnabled.value = !autoRefreshEnabled.value
-  autoRefreshEnabled.value ? startAutoRefresh() : stopAutoRefresh()
+  autoRefreshEnabled.value ? dashboardStore.stopAutoRefresh() : dashboardStore.startAutoRefresh()
 }
 
 const activeFilterCount = computed(() => dashboardStore.activeFilterCount)
 
-// Sync local time range selector when store updates (e.g. from DashboardSettings)
-watch(() => dashboardStore.selectedTimeRange, (v) => {
-  if (v !== selectedTimeRange.value) {
-    selectedTimeRange.value = v
-  }
-})
-
-function startAutoRefresh() {
-  if (refreshInterval)
-    return
-  refreshInterval = setInterval(refreshAll, 300000) // 5 min
-}
-
-function stopAutoRefresh() {
-  if (refreshInterval) {
-    clearInterval(refreshInterval)
-    refreshInterval = null
-  }
-}
-
 onMounted(async () => {
   try {
     await dashboardStore.initialize()
-    updateLastTime()
-    startAutoRefresh()
   }
   finally {
     isInitializing.value = false
   }
 })
 
-onUnmounted(stopAutoRefresh)
+onUnmounted(() => dashboardStore.dispose())
 </script>
 
 <template>
@@ -211,7 +184,6 @@ onUnmounted(stopAutoRefresh)
           v-model="selectedTimeRange"
           class="h-9 flex-1 sm:flex-none px-3 rounded-md border border-input bg-background text-foreground text-sm"
           :aria-label="t('dashboard.timeRange.select')"
-          @change="onTimeRangeChange"
         >
           <option value="1d">{{ t('dashboard.timeRange.1d') }}</option>
           <option value="7d">{{ t('dashboard.timeRange.7d') }}</option>
@@ -308,6 +280,7 @@ onUnmounted(stopAutoRefresh)
             :label="kpi.title"
             :value="kpi.value"
             :icon="kpi.icon"
+            :hint="kpi.hint"
             :delta="kpi.trend || undefined"
             :delta-positive="kpi.trendPositive"
           />
@@ -315,10 +288,10 @@ onUnmounted(stopAutoRefresh)
 
         <!-- Row 2 â”€â”€ Workload chart + Risk alerts -->
         <div v-if="isVisible('workload') || isVisible('risk')" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div v-if="isVisible('workload')" :class="isVisible('risk') ? 'lg:col-span-7' : 'lg:col-span-12'" class="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-5 min-h-56 sm:h-72">
+          <div v-if="isVisible('workload')" :class="isVisible('risk') ? 'lg:col-span-7' : 'lg:col-span-12'" class="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-5 min-h-56 sm:h-80">
             <WorkloadChartWidget />
           </div>
-          <div v-if="isVisible('risk')" :class="isVisible('workload') ? 'lg:col-span-5' : 'lg:col-span-12'" class="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-5 min-h-56 sm:h-72">
+          <div v-if="isVisible('risk')" :class="isVisible('workload') ? 'lg:col-span-5' : 'lg:col-span-12'" class="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-5 min-h-56 sm:h-80">
             <RiskAssessmentWidget />
           </div>
         </div>

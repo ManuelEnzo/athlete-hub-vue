@@ -12,7 +12,6 @@ import { useDashboardStore } from '~/stores/dashboardStore'
 
 export { default as AdvancedFilterModal } from '~/components/dashboard/AdvancedFilterModal.vue'
 export { default as HealthAssessment } from '~/components/dashboard/HealthAssessment.vue'
-export { default as PerformanceTrendsWidget } from '~/components/dashboard/PerformanceTrendsWidget.vue'
 export { default as RiskAssessmentWidget } from '~/components/dashboard/RiskAssessmentWidget.vue'
 export { default as TeamComparisonWidget } from '~/components/dashboard/TeamComparisonWidget.vue'
 export { default as AIInsightsWidget } from '~/components/dashboard/widgets/AIInsightsWidget.vue'
@@ -20,7 +19,6 @@ export { default as AIInsightsWidget } from '~/components/dashboard/widgets/AIIn
 // WIDGET COMPONENTS
 // ============================================
 export { default as ReadinessWidget } from '~/components/dashboard/widgets/ReadinessWidget.vue'
-export { default as WorkloadAnalysisWidget } from '~/components/dashboard/WorkloadAnalysisWidget.vue'
 
 // ============================================
 // COMPOSABLES

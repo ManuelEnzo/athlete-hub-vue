@@ -62,9 +62,10 @@ interface FilterState {
 const filters = ref<FilterState>({
   athletes: [],
   athleteNames: [],
+  // Vuote: l'agenda elenca appuntamenti futuri, un intervallo passato predefinito la svuoterebbe
   dateRange: {
-    from: addDays(italianToday(), -7),
-    to: italianToday(),
+    from: '',
+    to: '',
   },
   metrics: {
     readiness: [0, 100],
@@ -77,11 +78,17 @@ const filters = ref<FilterState>({
 })
 
 const savedPresets = ref<Record<string, FilterState>>({
-  'Last 7 Days': filters.value,
+  'Last 7 Days': {
+    ...filters.value,
+    dateRange: {
+      from: addDays(italianToday(), -6),
+      to: italianToday(),
+    },
+  },
   'This Month': {
     ...filters.value,
     dateRange: {
-      from: addDays(italianToday(), -30),
+      from: addDays(italianToday(), -29),
       to: italianToday(),
     },
   },
@@ -99,9 +106,14 @@ const isFiltersActive = computed(() => {
 })
 
 const daysInRange = computed(() => {
-  const from = new Date(filters.value.dateRange.from)
-  const to = new Date(filters.value.dateRange.to)
-  return Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24))
+  const { from, to } = filters.value.dateRange
+  return from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : null
+})
+
+const agendaRangeLabel = computed(() => {
+  const day = (iso: string) => iso ? iso.split('-').reverse().join('/') : '…'
+  const { from, to } = filters.value.dateRange
+  return t('dashboard.filters.agendaRange', { from: day(from), to: day(to) })
 })
 
 // Methods
@@ -156,8 +168,8 @@ function resetFilters() {
     athletes: [],
     athleteNames: [],
     dateRange: {
-      from: addDays(italianToday(), -7),
-      to: italianToday(),
+      from: '',
+      to: '',
     },
     metrics: {
       readiness: [0, 100],
@@ -298,7 +310,7 @@ watch(() => props.isOpen, (newVal) => {
         <!-- Date Range -->
         <div>
           <h3 class="text-sm font-semibold mb-3">
-            {{ t('dashboard.filters.dateRange') }}
+            {{ agendaRangeLabel }}
           </h3>
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -319,7 +331,10 @@ watch(() => props.isOpen, (newVal) => {
             </div>
           </div>
           <p class="text-xs text-muted-foreground mt-2">
-            {{ daysInRange }} {{ t('dashboard.filters.days') }}
+            {{ t('dashboard.filters.agendaOnly') }}
+            <template v-if="daysInRange !== null">
+              ({{ daysInRange }} {{ t('dashboard.filters.days') }})
+            </template>
           </p>
         </div>
 

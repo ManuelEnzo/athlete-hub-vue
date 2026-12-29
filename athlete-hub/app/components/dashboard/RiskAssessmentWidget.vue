@@ -77,9 +77,14 @@ function trendTextClass(trend: number): string {
   <div class="h-full flex flex-col gap-3 overflow-hidden">
     <!-- Header -->
     <div class="flex items-center justify-between shrink-0">
-      <h3 class="text-base font-semibold text-foreground">
-        {{ t('dashboard.risk.title') }}
-      </h3>
+      <div>
+        <h3 class="text-base font-semibold text-foreground">
+          {{ t('dashboard.risk.title') }}
+        </h3>
+        <p class="text-[11px] text-muted-foreground">
+          {{ t('dashboard.statusToday') }}
+        </p>
+      </div>
       <span class="text-xs text-muted-foreground">{{ riskAlerts.length }} {{ t('dashboard.athletes') }}</span>
     </div>
 

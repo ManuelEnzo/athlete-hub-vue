@@ -1,3 +1,7 @@
 {
-  "extends": "./.nuxt/tsconfig.json"
+  "extends": "./.nuxt/tsconfig.json",
+  "compilerOptions": {
+    // I test girano con node, che vuole l'estensione negli import tra file di lib
+    "allowImportingTsExtensions": true
+  }
 }

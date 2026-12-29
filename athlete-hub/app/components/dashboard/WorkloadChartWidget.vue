@@ -4,6 +4,7 @@ import type { WorkloadDataPointDto } from '~/types/api'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppChart from '~/components/charts/AppChart.vue'
+import { axisLabels } from '~/lib/dashboardRange'
 import { useDashboardStore } from '~/stores/dashboardStore'
 
 const { t } = useI18n()
@@ -17,12 +18,12 @@ const maxValue = computed(() => {
   return Math.ceil(max / 100) * 100
 })
 
-const totalWeekly = computed(() => data.value.reduce((s, d) => s + d.value, 0))
+const total = computed(() => data.value.reduce((s, d) => s + d.value, 0))
 
 const avgDaily = computed(() => {
   if (!data.value.length)
     return 0
-  return Math.round(totalWeekly.value / data.value.length)
+  return Math.round(total.value / data.value.length)
 })
 
 const peakDay = computed(() => {
@@ -52,25 +53,33 @@ const series = computed(() => [{ name: t('dashboard.widget.workloadAnalysis'), d
 
 const chartOptions = computed<ApexOptions>(() => ({
   colors: data.value.map(d => bandColor.value[band(d.value)]),
-  plotOptions: { bar: { distributed: true, columnWidth: '60%' } },
-  xaxis: { categories: data.value.map(d => d.label) },
+  plotOptions: { bar: { distributed: true, columnWidth: '60%', borderRadius: data.value.length > 31 ? 1 : 4 } },
+  stroke: { width: 0 },
+  // Con molte barre si scrivono solo alcune date, orizzontali: il tooltip le ha tutte
+  xaxis: {
+    categories: axisLabels(data.value.map(d => d.label), 6),
+    labels: { rotate: 0, trim: false, hideOverlappingLabels: false },
+  },
   yaxis: { min: 0, max: maxValue.value, tickAmount: 4, labels: { formatter: (v: number) => `${Math.round(v)}` } },
   legend: { show: false },
-  tooltip: { y: { formatter: (v: number) => `${v}` } },
+  tooltip: {
+    x: { formatter: (v: number, opts?: { dataPointIndex: number }) => data.value[opts?.dataPointIndex ?? -1]?.label ?? String(v) },
+    y: { formatter: (v: number) => `${v}` },
+  },
 }))
 </script>
 
 <template>
   <div class="h-full flex flex-col gap-3">
     <!-- Header -->
-    <div class="flex items-center justify-between shrink-0">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 shrink-0">
       <h3 class="text-base font-semibold text-foreground">
         {{ t('dashboard.widget.workloadAnalysis') }}
       </h3>
       <div class="flex items-center gap-4 text-xs text-muted-foreground">
         <span>
-          <span class="font-semibold text-foreground">{{ totalWeekly }}</span>
-          {{ t('dashboard.workload.totalWeekly') }}
+          <span class="font-semibold text-foreground">{{ total }}</span>
+          {{ t('dashboard.workload.total') }}
         </span>
         <span>
           <span class="font-semibold text-foreground">{{ avgDaily }}</span>
@@ -83,7 +92,7 @@ const chartOptions = computed<ApexOptions>(() => ({
     <AppChart
       type="bar"
       class="flex-1 min-h-0"
-      :height="190"
+      :height="180"
       :options="chartOptions"
       :series="series"
       :empty-title="t('dashboard.noData')"
