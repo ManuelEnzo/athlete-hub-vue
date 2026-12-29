@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Night } from '@/lib/italianDay'
-import { computed, ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { athleteApi } from '@/api/business'
-import { nightDayLabel, selectableNights } from '@/lib/italianDay'
+import { keepNight, nightDayLabel, selectableNights } from '@/lib/italianDay'
 import notifications from '@/lib/notificationService'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -22,8 +22,8 @@ const token = (route.query.token as string) || null
 const loading = ref(false)
 const submitted = ref(false)
 
-// Fissate all'apertura: l'elenco non cambia sotto gli occhi di chi sta compilando
-const nights = selectableNights()
+// L'elenco non cambia sotto gli occhi di chi sta compilando: si ricalcola solo quando la pagina torna visibile
+const nights = ref(selectableNights())
 
 function nightLabel({ date, wakeDate }: Night) {
   const twoMonths = date.slice(0, 7) !== wakeDate.slice(0, 7)
@@ -34,13 +34,20 @@ function nightLabel({ date, wakeDate }: Night) {
 }
 
 const form = reactive({
-  date: nights[0]!.date,
+  date: nights.value[0]!.date,
   hoursSlept: '' as string,
   sleepQuality: '' as string,
   notes: '' as string,
 })
 
-const selectedNightLabel = computed(() => nightLabel(nights.find(night => night.date === form.date)!))
+const selectedNightLabel = computed(() => nightLabel(nights.value.find(night => night.date === form.date)!))
+
+useEventListener(document, 'visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || submitted.value)
+    return
+  nights.value = selectableNights()
+  form.date = keepNight(form.date, nights.value)
+})
 
 function validate() {
   // Athlete ID is no longer required or submitted
@@ -91,10 +98,6 @@ async function submitForm() {
     loading.value = false
   }
 }
-
-onMounted(() => {
-  // nothing special on mount for athlete id (removed requirement)
-})
 </script>
 
 <template>
@@ -131,7 +134,7 @@ onMounted(() => {
         </div>
 
         <div>
-          <Label class="text-xs">{{ t('sleep.fields.sleepQuality') }} (0-100)</Label>
+          <Label class="text-xs">{{ t('sleep.fields.sleepQuality') }}</Label>
           <Input v-model="form.sleepQuality" type="number" min="0" max="100" step="1" placeholder="70" />
         </div>
 

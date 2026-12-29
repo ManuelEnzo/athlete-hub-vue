@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 // I test girano con node:test (nessuna dipendenza in più), non con vitest
 // eslint-disable-next-line test/no-import-node-test
 import { test } from 'node:test'
-import { addDays, italianToday, lastNights, nightDayLabel, selectableNights } from '../app/lib/italianDay.ts'
+import { addDays, italianToday, keepNight, lastNights, nightDayLabel, selectableNights } from '../app/lib/italianDay.ts'
 
 function at(iso: string) {
   return new Date(iso)
@@ -63,4 +63,10 @@ test('nightDayLabel: giorno della settimana e numero, mese a richiesta, senza sp
   assert.equal(nightDayLabel('2026-11-30', 'it', true), 'lunedì 30 novembre')
   assert.equal(nightDayLabel('2026-12-14', 'en', false), 'Monday 14')
   assert.equal(nightDayLabel('2026-12-15', 'en', true), 'Tuesday 15 December')
+})
+
+test('keepNight: resta la notte scelta se è ancora offerta, altrimenti la più recente', () => {
+  const nights = selectableNights(at('2026-12-20T10:00Z'))
+  assert.equal(keepNight('2026-12-15', nights), '2026-12-15')
+  assert.equal(keepNight('2026-12-01', nights), '2026-12-19')
 })

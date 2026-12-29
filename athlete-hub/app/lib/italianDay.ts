@@ -52,6 +52,11 @@ export function selectableNights(now: Date = new Date()): Night[] {
   return lastNights(7, now).filter(night => night.date >= oldest)
 }
 
+/** La notte già scelta, se è ancora tra quelle offerte; altrimenti la più recente. */
+export function keepNight(chosen: string, nights: Night[]): string {
+  return nights.some(night => night.date === chosen) ? chosen : nights[0]!.date
+}
+
 /** Es. "lunedì 14" o, con il mese, "lunedì 14 dicembre". */
 export function nightDayLabel(iso: string, locale: string, withMonth: boolean): string {
   const date = new Date(`${iso}T00:00:00Z`)

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { italianToday } from '@/lib/italianDay'
 import notifications from '@/lib/notificationService'
 import { athleteApi } from '~/api/business'
 
@@ -15,12 +16,7 @@ const emit = defineEmits<{ saved: [] }>()
 const open = defineModel<boolean>('open', { default: false })
 const { t } = useI18n()
 
-function today() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-const form = reactive<AthleteLoadBaseline>({ sessionsPerWeek: 3, sessionMinutes: 60, rpe: 6, weeks: 4, endDate: today() })
+const form = reactive<AthleteLoadBaseline>({ sessionsPerWeek: 3, sessionMinutes: 60, rpe: 6, weeks: 4, endDate: italianToday() })
 const exists = ref(false)
 const saving = ref(false)
 const loading = ref(false)
@@ -32,7 +28,7 @@ const valid = computed(() =>
   && form.sessionMinutes >= 5 && form.sessionMinutes <= 600
   && form.rpe >= 1 && form.rpe <= 10
   && form.weeks >= 1 && form.weeks <= 8
-  && !!form.endDate && form.endDate <= today())
+  && !!form.endDate && form.endDate <= italianToday())
 
 async function load() {
   loading.value = true
@@ -43,7 +39,7 @@ async function load() {
     if (b)
       Object.assign(form, { ...b, endDate: String(b.endDate).slice(0, 10) })
     else
-      Object.assign(form, { sessionsPerWeek: 3, sessionMinutes: 60, rpe: 6, weeks: 4, endDate: today() })
+      Object.assign(form, { sessionsPerWeek: 3, sessionMinutes: 60, rpe: 6, weeks: 4, endDate: italianToday() })
   }
   catch {
     exists.value = false
@@ -130,7 +126,7 @@ async function remove() {
         </div>
         <div class="flex flex-col gap-1.5 col-span-2">
           <Label for="lb-end">{{ t('loadBaseline.endDate') }}</Label>
-          <Input id="lb-end" v-model="form.endDate" type="date" :max="today()" />
+          <Input id="lb-end" v-model="form.endDate" type="date" :max="italianToday()" />
           <p class="text-xs text-muted-foreground">
             {{ t('loadBaseline.endDateHint') }}
           </p>
